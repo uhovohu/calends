@@ -960,12 +960,15 @@ test('renewal rules: MCP create/update preview, read scope, dates, validation an
   const f = await setup();
   t.after(() => f.db.close());
   const before = await f.snapshot();
+  // 起始日按今天倒推 10 个月，续费日恒在两个月后，测试不随日期过期
+  const start = addMonths(todayIn('UTC'), -10);
+  const renewal = addMonths(start, 12);
   const args = {
     name: 'Fictional domain',
     category: 'Test',
     price: 12,
     currency: 'USD',
-    start: '2026-01-01',
+    start,
     cycle: { unit: 'year', every: 1 },
     chargeLeadDays: 30,
     cancelLeadDays: 1,
@@ -978,9 +981,9 @@ test('renewal rules: MCP create/update preview, read scope, dates, validation an
   assert.equal(saved.isError, undefined, JSON.stringify(saved));
   const domain = (await f.snapshot()).subscriptions.find((s) => s.name === args.name)!;
   const detail = await f.call('get_subscription', { subscription: domain.id }, f.read);
-  assert.equal(detail.structuredContent.next_charge, '2026-12-02');
-  assert.equal(detail.structuredContent.service_expires, '2027-01-01');
-  assert.equal(detail.structuredContent.cancel_by, '2026-12-01');
+  assert.equal(detail.structuredContent.next_charge, addDays(renewal, -30));
+  assert.equal(detail.structuredContent.service_expires, renewal);
+  assert.equal(detail.structuredContent.cancel_by, addDays(renewal, -31));
   const patch = { subscription: domain.id, set: { chargeLeadDays: 10, cancelLeadDays: 2 } };
   const original = await f.snapshot();
   assert.equal((await f.call('update_subscription', { ...patch, dry_run: true })).isError, undefined);
