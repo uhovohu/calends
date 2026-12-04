@@ -1,0 +1,20 @@
+// 线上配置（calends.uhovohu.com）。npm 脚本经 CALENDS_LOCAL=deploy 读取本文件。
+// 部署：CALENDS_LOCAL=deploy npm run deploy（Workers Builds 用同一条命令）
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "calends",
+  "main": "../worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "calends", "database_id": "b9465bed-0838-4f41-a728-c55bf41165bf", "migrations_dir": "../worker/migrations" }],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "routes": [{ "pattern": "calends.uhovohu.com", "custom_domain": true }],
+  "vars": { "SITE_URL": "https://calends.uhovohu.com", "CALENDS_TELEMETRY": "0" },
+  "observability": { "enabled": true },
+}
