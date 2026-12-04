@@ -1,5 +1,5 @@
 import { Composition } from '../components/Composition.tsx';
-import { chargesTotal, emptyTotal, formatTotal, scaleTotal, sumTotals, totalNote } from '../../../shared/fx-total.ts';
+import { chargesTotal, emptyTotal, formatTotal, scaleTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
 import { CopyImageButton } from '../components/CopyImageButton.tsx';
 import { snapshotCard } from '../snapshot.ts';
@@ -52,6 +52,7 @@ import { Picker } from '../components/Picker.tsx';
 import { waterfallDomain } from '../../../shared/chart-data.ts';
 import { FlowCard, ProfileCard } from '../components/ReportCharts.tsx';
 import { carpoolYear } from '../../../shared/carpool.ts';
+import { netAllOutlook, netCashVsAccrual, netNext90, netYearOutlook } from '../../../shared/net-spend.ts';
 import { proxyYear } from '../../../shared/proxy.ts';
 import { go } from '../router.ts';
 import { DayHeat, type DayHeatMode } from '../components/DayHeat.tsx';
@@ -169,6 +170,12 @@ export function Report({
         <div className="page fade-in stack" ref={pageRef}>
           {all ? (
             <>
+              <AllHero state={state} today={today} net />
+              <NetBreakdownCard state={state} today={today} year={null} onOpen={onOpen} />
+              <CashCard state={state} today={today} year={null} net />
+              <div className="report-divider" role="separator">
+                <span>{t('report.net.divider')}</span>
+              </div>
               <AllHero state={state} today={today} />
               <AllCard state={state} today={today} first={first} onOpen={onOpen} />
               <CashCard state={state} today={today} year={null} />
@@ -179,6 +186,12 @@ export function Report({
             </>
           ) : (
             <>
+              <Hero state={state} today={today} year={year} net />
+              <NetBreakdownCard state={state} today={today} year={year} onOpen={onOpen} />
+              <CashCard state={state} today={today} year={year} net />
+              <div className="report-divider" role="separator">
+                <span>{t('report.net.divider')}</span>
+              </div>
               <Hero state={state} today={today} year={year} />
               <YearCard state={state} today={today} year={year} onOpen={onOpen} />
               <CashCard state={state} today={today} year={year} />
@@ -230,12 +243,15 @@ function YearStep({ value, options, onChange }: { value: string; options: Array<
 }
 
 /** 头部：所选年份全年已付加预计，与上一年比较（今年比同期）；走势为逐月累计，今天所在月起是预计 */
-function Hero({ state, today, year }: { state: AppState; today: string; year: number }) {
+function Hero({ state, today, year, net = false }: { state: AppState; today: string; year: number; net?: boolean }) {
   const base = state.settings.baseCurrency;
-  const r = useMemo(() => yearOutlook(state, today, year), [state, today, year]);
+  const netData = useMemo(() => (net ? netYearOutlook(state, today, year) : undefined), [net, state, today, year]);
+  const seatData = useMemo(() => (net ? undefined : yearOutlook(state, today, year)), [net, state, today, year]);
+  const r = netData ?? seatData!;
   const cur = Number(today.slice(0, 4));
   const change = r.samePeriod.change;
   const delta = change?.amount ?? NaN;
+  const hasDelta = !!change && Number.isFinite(delta);
   const trend = useMemo(() => cumulativeTrend(r.months, today), [r, today]);
   const peak = r.months.reduce((a, m) => (m.total > a.total ? m : a), r.months[0]);
   const amount = (total: Parameters<typeof formatTotal>[0]) => formatTotal(total, base, { direction: -1, compact: true });
@@ -248,25 +264,41 @@ function Hero({ state, today, year }: { state: AppState; today: string; year: nu
       </div>
       <div className="hero-l">
         <CardTitle as="div" className="stat-label">
-          {t('report.hero.label')}
+          {t(net ? 'report.net.heroLabel' : 'report.hero.label')}
         </CardTitle>
         <div className="hero-num">
           <FxAmount total={r.current.partial.total} ccy={base} direction={-1} />
         </div>
-        <div className="hero-delta stmt-delta">
-          {change && Number.isFinite(delta) && (
-            <>
-              <span className={delta > 0.5 ? 'up' : delta < -0.5 ? 'down' : ''}>{copyParts(arrow(delta))}</span>
-              {t(year === cur ? 'report.year.vsLast' : 'report.year.vsPrev')}
-            </>
-          )}
-        </div>
+        {netData && (
+          <div className="hero-delta muted">
+            {t('report.net.breakdownSub', {
+              out: formatTotal(netData.outTotal, base, { compact: true }),
+              in: formatTotal(netData.inTotal, base, { compact: true }),
+            })}
+          </div>
+        )}
+        {(!net || hasDelta) && (
+          <div className="hero-delta stmt-delta">
+            {hasDelta && (
+              <>
+                <span className={delta > 0.5 ? 'up' : delta < -0.5 ? 'down' : ''}>{copyParts(arrow(delta))}</span>
+                {t(year === cur ? 'report.year.vsLast' : 'report.year.vsPrev')}
+              </>
+            )}
+          </div>
+        )}
         <MetricCards plain>
           {/* 往年全已付、明年全待扣，这两格会与大数字重复，只在今年出现；往年还有没缴的账单时也列出 */}
           {(year === cur || (year < cur && Math.abs(r.current.pending) > 0.005)) && (
             <>
-              <Metric label={t('scope.paid')} value={formatTotal(r.current.partial.paid, base, { direction: -1, compact: true, main: true })} />
-              <Metric label={t('scope.pending')} value={formatTotal(r.current.partial.pending, base, { direction: -1, compact: true, main: true })} />
+              <Metric
+                label={t(net ? 'report.net.paid' : 'scope.paid')}
+                value={formatTotal(r.current.partial.paid, base, { direction: -1, compact: true, main: true })}
+              />
+              <Metric
+                label={t(net ? 'report.net.pending' : 'scope.pending')}
+                value={formatTotal(r.current.partial.pending, base, { direction: -1, compact: true, main: true })}
+              />
             </>
           )}
           <Metric
@@ -291,11 +323,16 @@ function Hero({ state, today, year }: { state: AppState; today: string; year: nu
               <b>{monthLabel(r.months[i].month, { year: false })}</b> <span className="copy-gap" aria-hidden="true" />{' '}
               {copyParts(
                 // 今天所在月还有待扣时单列，免得当月数看着比已付多
-                t(r.months[i].month === today.slice(0, 7) && r.months[i].pending > 0.005 ? 'report.hero.tipNow' : 'report.hero.tip', {
-                  month: amount(r.months[i].partial.total),
-                  pending: amount(r.months[i].partial.pending),
-                  total: amount(sumTotals(r.months.slice(0, i + 1).map((m) => m.partial.total))),
-                }),
+                t(
+                  r.months[i].month === today.slice(0, 7) && (net ? Math.abs(r.months[i].pending) > 0.005 : r.months[i].pending > 0.005)
+                    ? 'report.hero.tipNow'
+                    : 'report.hero.tip',
+                  {
+                    month: amount(r.months[i].partial.total),
+                    pending: amount(r.months[i].partial.pending),
+                    total: amount(sumTotals(r.months.slice(0, i + 1).map((m) => m.partial.total))),
+                  },
+                ),
               )}
             </>
           )}
@@ -306,9 +343,11 @@ function Hero({ state, today, year }: { state: AppState; today: string; year: nu
 }
 
 /** 全部：从第一笔扣款到今天的累计支出；走势为逐月累计，全是已发生 */
-function AllHero({ state, today }: { state: AppState; today: string }) {
+function AllHero({ state, today, net = false }: { state: AppState; today: string; net?: boolean }) {
   const base = state.settings.baseCurrency;
-  const r = useMemo(() => allOutlook(state, today), [state, today]);
+  const netData = useMemo(() => (net ? netAllOutlook(state, today) : undefined), [net, state, today]);
+  const seatData = useMemo(() => (net ? undefined : allOutlook(state, today)), [net, state, today]);
+  const r = netData ?? seatData!;
   const cum = r.months.reduce<number[]>((acc, m) => [...acc, (acc[acc.length - 1] ?? 0) + (Number.isFinite(m.total) ? m.total : 0)], []);
   // 年均按实际经过的天数折算；不足一年时就是累计本身
   const years = Math.max(1, (diffDays(r.since, today) + 1) / 365);
@@ -323,11 +362,19 @@ function AllHero({ state, today }: { state: AppState; today: string }) {
       </div>
       <div className="hero-l">
         <CardTitle as="div" className="stat-label">
-          {t('report.all.label')}
+          {t(net ? 'report.net.allLabel' : 'report.all.label')}
         </CardTitle>
         <div className="hero-num">
           <FxAmount total={r.total} ccy={base} direction={-1} />
         </div>
+        {netData && (
+          <div className="hero-delta muted">
+            {t('report.net.breakdownSub', {
+              out: formatTotal(netData.outTotal, base, { compact: true }),
+              in: formatTotal(netData.inTotal, base, { compact: true }),
+            })}
+          </div>
+        )}
         <div className="hero-delta">{t('report.all.since', { date: monthLabel(r.since.slice(0, 7)) })}</div>
         <MetricCards plain>
           <Metric
@@ -368,6 +415,82 @@ function AllHero({ state, today }: { state: AppState; today: string }) {
   );
 }
 
+/** 项数在前，后面跟最多 3 个订阅图标，点开详情；一行放不下时截掉图标，不换行 */
+function SubsNote({ lead, subs, onOpen }: { lead: string | false; subs: Subscription[]; onOpen: (s: Subscription) => void }) {
+  return (
+    <div className="ins-subs" style={{ flexWrap: 'nowrap', alignItems: 'center', overflow: 'hidden' }} data-snapshot-list>
+      {lead && <small style={{ marginRight: 2, whiteSpace: 'nowrap' }}>{lead}</small>}
+      {subs.slice(0, 3).map((s) => (
+        <button type="button" data-snapshot-keep key={s.id} onClick={() => onOpen(s)} title={s.name} aria-label={s.name}>
+          <SubIcon sub={s} size={18} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 真实净支出明细：复用年度/累计明细的四格布局——付出去 / 合租收回 / 代付收回 / 净支出 */
+function NetBreakdownCard({ state, today, year, onOpen }: { state: AppState; today: string; year: number | null; onOpen: (s: Subscription) => void }) {
+  const base = state.settings.baseCurrency;
+  const b = useMemo(() => (year === null ? netAllOutlook(state, today).breakdown : netYearOutlook(state, today, year).breakdown), [state, today, year]);
+  const fmt = (total: FxTotal, direction: 1 | -1) =>
+    total.incomplete ? formatTotal(total, base, { direction, compact: true, main: true }) : flow(total.value * direction, base, { decimals: 0 });
+  const slots = [
+    {
+      key: 'out',
+      label: t('report.net.out'),
+      bucket: b.out,
+      direction: -1 as const,
+      cls: b.out.total.incomplete || Math.abs(b.out.total.value) < 0.5 ? '' : b.out.total.value > 0 ? 'loss' : 'gain',
+    },
+    {
+      key: 'carpool',
+      label: t('report.net.carpoolIn'),
+      bucket: b.carpool,
+      direction: 1 as const,
+      cls: b.carpool.total.incomplete || Math.abs(b.carpool.total.value) < 0.5 ? '' : b.carpool.total.value > 0 ? 'gain' : 'loss',
+    },
+    {
+      key: 'proxy',
+      label: t('report.net.proxyIn'),
+      bucket: b.proxy,
+      direction: 1 as const,
+      cls: b.proxy.total.incomplete || Math.abs(b.proxy.total.value) < 0.5 ? '' : b.proxy.total.value > 0 ? 'gain' : 'loss',
+    },
+    {
+      key: 'net',
+      label: t('report.net.netSpend'),
+      bucket: b.net,
+      direction: -1 as const,
+      cls: b.net.total.incomplete || b.net.total.value >= -0.5 ? '' : 'gain',
+    },
+  ];
+  return (
+    <div className="card copy-card" data-copy-card>
+      <div className="card-h">
+        <CardTitle as="h3">{t(year === null ? 'report.net.allDetailTitle' : 'report.net.detailTitle')}</CardTitle>
+        <div className="copy-tools">
+          <CopyImageButton hover />
+        </div>
+      </div>
+      <MetricCards inline>
+        {slots.map((s) => (
+          <Metric
+            key={s.key}
+            label={s.label}
+            value={fmt(s.bucket.total, s.direction)}
+            valueClassName={s.cls}
+            note={
+              totalNote(s.bucket.total) ||
+              (s.bucket.subs.length > 0 && <SubsNote lead={t('report.year.count', { count: s.bucket.subs.length })} subs={s.bucket.subs} onOpen={onOpen} />)
+            }
+          />
+        ))}
+      </MetricCards>
+    </div>
+  );
+}
+
 /** 全部：用过多少订阅、停了多少，以及合租、代付历年盈亏之和（今年含预计）；没有合租、代付就只有前两格 */
 function AllCard({ state, today, first, onOpen }: { state: AppState; today: string; first: number; onOpen: (s: Subscription) => void }) {
   const base = state.settings.baseCurrency;
@@ -382,16 +505,7 @@ function AllCard({ state, today, first, onOpen }: { state: AppState; today: stri
     const px = { subs: uniq(pxs.flatMap((p) => p.subs)), net: pxs.reduce((a, p) => a + p.diff, 0), total: sumTotals(pxs.map((p) => p.partial.diff)) };
     return [car.subs.length > 0 && { key: 'carpool' as const, ...car }, px.subs.length > 0 && { key: 'proxy' as const, ...px }].filter((x) => !!x);
   }, [state, today, first]);
-  const icons = (lead: string, list: Subscription[]) => (
-    <div className="ins-subs" style={{ flexWrap: 'nowrap', alignItems: 'center', overflow: 'hidden' }} data-snapshot-list>
-      <small style={{ marginRight: 2, whiteSpace: 'nowrap' }}>{lead}</small>
-      {list.slice(0, 3).map((s) => (
-        <button type="button" data-snapshot-keep key={s.id} onClick={() => onOpen(s)} title={s.name} aria-label={s.name}>
-          <SubIcon sub={s} size={18} />
-        </button>
-      ))}
-    </div>
-  );
+  const icons = (lead: string, list: Subscription[]) => <SubsNote lead={lead} subs={list} onOpen={onOpen} />;
   return (
     <div className="card copy-card" data-copy-card>
       <div className="card-h">
@@ -795,17 +909,7 @@ function YearCard({ state, today, year, onOpen }: { state: AppState; today: stri
   ];
   // 始终四格：比不出差额时变化来源各格写「—」，合租、代付照常显示；都没有就整张卡不出
   const slots = (ok && used.length > 0) || extras.some(Boolean) ? [groups[0], groups[1], extras[0] || groups[2], extras[1] || groups[3]] : [];
-  const subsNote = (lead: string | false, subs: Subscription[]) => (
-    // 项数在前，后面跟最多 3 个订阅图标，点开详情；一行放不下时截掉图标，不换行
-    <div className="ins-subs" style={{ flexWrap: 'nowrap', alignItems: 'center', overflow: 'hidden' }} data-snapshot-list>
-      {lead && <small style={{ marginRight: 2, whiteSpace: 'nowrap' }}>{lead}</small>}
-      {subs.slice(0, 3).map((s) => (
-        <button type="button" data-snapshot-keep key={s.id} onClick={() => onOpen(s)} title={s.name} aria-label={s.name}>
-          <SubIcon sub={s} size={18} />
-        </button>
-      ))}
-    </div>
-  );
+  const subsNote = (lead: string | false, subs: Subscription[]) => <SubsNote lead={lead} subs={subs} onOpen={onOpen} />;
   if (!slots.length) return null;
   return (
     <div className="card copy-card" data-copy-card>
@@ -884,20 +988,21 @@ function DailyCard({ state, today, year }: { state: AppState; today: string; yea
 }
 
 /** 现金 vs 权责：所选年份 1–12 月；全部（year 为 null）按年合并，从第一年到本月。预付余值与未来 90 天只在今年出现 */
-function CashCard({ state, today, year }: { state: AppState; today: string; year: number | null }) {
+function CashCard({ state, today, year, net = false }: { state: AppState; today: string; year: number | null; net?: boolean }) {
   const base = state.settings.baseCurrency;
   const cur = Number(today.slice(0, 4));
   const now = year === cur;
-  const from = year ?? Math.min(cur, Number(firstStart(ownState(state), today).slice(0, 4)));
+  const allNet = useMemo(() => (net && year === null ? netAllOutlook(state, today) : undefined), [net, year, state, today]);
+  const from = year ?? Math.min(cur, Number((allNet ? allNet.since : firstStart(ownState(state), today)).slice(0, 4)));
   // 相对今天所在月：往回到起始年 1 月，往后到所选年（全部为今年）12 月；往年 fwd 为负
   const back = (cur - from) * 12 + Number(today.slice(5, 7)) - 1;
   // 全部只到本月，与头部「到今天为止」同一口径
   const fwd = year === null ? 0 : (year - from) * 12 + 11 - back;
   const rows = useMemo(() => {
-    const list = cashVsAccrual(state, today, back, fwd);
+    const list = net ? netCashVsAccrual(state, today, back, fwd) : cashVsAccrual(state, today, back, fwd);
     if (year !== null) return list;
     // 按年合并；现金取累计口径（到今天为止、含转让），与头部最高年等数字一致
-    const paid = new Map(allOutlook(state, today).years.map((y) => [y.year, y]));
+    const paid = new Map((allNet ? allNet.years : allOutlook(state, today).years).map((y) => [y.year, y]));
     const years = [...new Set(list.map((r) => r.month.slice(0, 4)))];
     return years.map((y) => {
       const xs = list.filter((r) => r.month.startsWith(y));
@@ -910,28 +1015,42 @@ function CashCard({ state, today, year }: { state: AppState; today: string; year
         projected: xs.some((r) => r.projected),
       };
     });
-  }, [state, today, back, fwd, year]);
+  }, [state, today, back, fwd, year, net, allNet]);
   const pv = useMemo(() => prepaidValue(state, today), [state, today]);
   // 分开记时已预缴的账单（带 paidOn）不再是未来要付的钱
-  const next90 = chargesTotal(
-    state,
-    allCharges(state, addDays(today, 1), addDays(today, 90), today).filter((c) => !c.paidOn),
+  const next90 = useMemo(
+    () =>
+      net || !now
+        ? emptyTotal()
+        : chargesTotal(
+            state,
+            allCharges(state, addDays(today, 1), addDays(today, 90), today).filter((c) => !c.paidOn),
+          ),
+    [net, now, state, today],
   );
+  const net90 = useMemo(() => (net && now ? netNext90(state, today) : undefined), [net, now, state, today]);
+  const hasInflowBar = net && rows.some((r) => r.partial.cash.value <= -0.5);
   return (
-    <div className="card copy-card" data-copy-card>
+    <div className={`card copy-card${net ? ' net-cash' : ''}`} data-copy-card>
       <div className="card-h">
-        <CardTitle as="h3">{t('report.cash.title')}</CardTitle>
+        <CardTitle as="h3">{t(net ? 'report.net.cashTitle' : 'report.cash.title')}</CardTitle>
         <div className="copy-tools">
           <CopyImageButton hover />
           <div className="legend-inline">
             <span>
               <i style={{ background: 'var(--chart-ink)' }} />
-              {t('report.cash.legendCash')}
+              {t(net ? 'report.net.legendCash' : 'report.cash.legendCash')}
             </span>
             <span>
               <i className="legend-dash" />
-              {t('report.cash.legendAccrual')}
+              {t(net ? 'report.net.legendAccrual' : 'report.cash.legendAccrual')}
             </span>
+            {hasInflowBar && (
+              <span>
+                <i style={{ background: 'var(--gain)' }} />
+                {t('report.net.legendInflow')}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -940,6 +1059,7 @@ function CashCard({ state, today, year }: { state: AppState; today: string; year
           bars={rows.map((r) => r.partial.cash.value)}
           // 缺汇率的柱子只有部分金额，不标数字，完整金额看浮窗
           fmt={(v, i) => (rows[i].partial.cash.incomplete ? '' : moneyTick(v, base))}
+          showNegVal={net}
           // 点柱子去日历看这个月（全部模式是这一年）有哪几笔
           onPick={(i) => go(year === null ? `calendar?year=${rows[i].month}` : `calendar?month=${rows[i].month}`)}
           line={rows.map((r) => r.partial.accrual.value)}
@@ -952,7 +1072,7 @@ function CashCard({ state, today, year }: { state: AppState; today: string; year
               {copyParts(rows[i].projected ? t('report.cash.forecast') : '')}
               <br />
               {copyParts(
-                t('report.cash.tip', {
+                t(net ? 'report.net.cashTip' : 'report.cash.tip', {
                   cash: formatTotal(rows[i].partial.cash, base, { direction: -1, compact: true }),
                   cost: formatTotal(rows[i].partial.accrual, base, { direction: -1, compact: true }),
                 }),
@@ -977,11 +1097,27 @@ function CashCard({ state, today, year }: { state: AppState; today: string; year
               value={<FxAmount plain total={pv.partial} ccy={base} compact />}
               note={<small>{totalNote(pv.partial) || t('report.cash.prepaidSub', { count: pv.items.length })}</small>}
             />
-            <Metric
-              label={t('report.cash.next90')}
-              value={<FxAmount total={next90} direction={-1} ccy={base} compact />}
-              note={<small>{totalNote(next90) || t('report.cash.fullPaidHint')}</small>}
-            />
+            {net90 ? (
+              <Metric
+                {...tipProps(() =>
+                  copyParts(
+                    t('report.net.next90Tip', {
+                      out: formatTotal(net90.out, base, { compact: true }),
+                      in: formatTotal(net90.in, base, { compact: true }),
+                    }),
+                  ),
+                )}
+                label={t('report.net.next90')}
+                value={<FxAmount total={net90.net} direction={-1} ccy={base} compact />}
+                note={<small>{totalNote(net90.net) || t('report.net.next90Hint')}</small>}
+              />
+            ) : (
+              <Metric
+                label={t('report.cash.next90')}
+                value={<FxAmount total={next90} direction={-1} ccy={base} compact />}
+                note={<small>{totalNote(next90) || t('report.cash.fullPaidHint')}</small>}
+              />
+            )}
           </MetricCards>
         )}
       </div>

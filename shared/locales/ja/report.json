@@ -191,5 +191,27 @@
     "title": "支出構成の比較",
     "recent": "直近 12 か月",
     "before": "その前の 12 か月"
+  },
+  "net": {
+    "heroLabel": "年間純支出",
+    "allLabel": "累計純支出",
+    "breakdownSub": "支払 {out} − 回収 {in}",
+    "paid": "支払済（純額）",
+    "pending": "支払予定（純額）",
+    "detailTitle": "純支出の内訳",
+    "allDetailTitle": "累計純支出の内訳",
+    "out": "支払額",
+    "carpoolIn": "共有プラン回収",
+    "proxyIn": "立替回収",
+    "netSpend": "純支出",
+    "cashTitle": "キャッシュと純コスト",
+    "legendCash": "当月純支出",
+    "legendAccrual": "月次純コスト",
+    "legendInflow": "回収超過",
+    "cashTip": "純支出 {cash}\n純コスト {cost}",
+    "next90": "今後 90 日の純支払予定",
+    "next90Hint": "全額支払予定 − 同期間の回収予定",
+    "next90Tip": "全額支払予定 {out}\n回収予定 {in}",
+    "divider": "以下は自分の負担分ベース"
   }
 }

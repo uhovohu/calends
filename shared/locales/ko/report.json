@@ -191,5 +191,27 @@
     "title": "지출 구성 비교",
     "recent": "최근 12개월",
     "before": "이전 12개월"
+  },
+  "net": {
+    "heroLabel": "연간 순지출",
+    "allLabel": "누적 순지출",
+    "breakdownSub": "지출 {out} − 회수 {in}",
+    "paid": "결제됨 (순액)",
+    "pending": "예정 (순액)",
+    "detailTitle": "순지출 내역",
+    "allDetailTitle": "누적 순지출 내역",
+    "out": "지출",
+    "carpoolIn": "공유 회수",
+    "proxyIn": "대납 회수",
+    "netSpend": "순지출",
+    "cashTitle": "현금과 순비용",
+    "legendCash": "당월 순지출",
+    "legendAccrual": "월간 순비용",
+    "legendInflow": "순유입",
+    "cashTip": "순지출 {cash}\n순비용 {cost}",
+    "next90": "향후 90일 순결제 예정",
+    "next90Hint": "전체 결제 예정 − 기간 내 수금 예정",
+    "next90Tip": "전체 결제 예정 {out}\n수금 예정 {in}",
+    "divider": "아래: 내 좌석 지분 기준"
   }
 }

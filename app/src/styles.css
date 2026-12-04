@@ -2103,6 +2103,25 @@ a {
   font-size: var(--fs-2);
   flex-wrap: wrap;
 }
+.hero-delta + .hero-delta {
+  margin-top: 4px;
+}
+/* 真实净支出卡与原座位份额报表之间的分割线 */
+.report-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: var(--label-3);
+  font-size: var(--fs-1);
+}
+.report-divider::before,
+.report-divider::after {
+  content: '';
+  flex: 1;
+  height: var(--hairline);
+  background: var(--sep);
+}
 .chip-d {
   font-weight: 700;
   font-size: var(--fs-1);
@@ -2573,6 +2592,12 @@ a {
 /* 负值柱从横轴向下长：圆角在下 */
 .bl-col i.neg {
   border-radius: 0 0 var(--bar-radius) var(--bar-radius);
+}
+.net-cash .bl-col:not(.future) i.neg {
+  background: var(--gain);
+}
+.net-cash .bl-col:not(.future):hover i.neg {
+  background: color-mix(in srgb, var(--gain) 82%, var(--ink));
 }
 /* 柱顶金额：居中贴在柱子上方 */
 .bl-val {

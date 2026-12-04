@@ -198,5 +198,27 @@
     "title": "Ausgabenmix",
     "recent": "Letzte 12 Monate",
     "before": "Vorherige 12 Monate"
+  },
+  "net": {
+    "heroLabel": "Jahres-Nettoausgaben",
+    "allLabel": "Gesamte Nettoausgaben",
+    "breakdownSub": "Bezahlt {out} − Erhalten {in}",
+    "paid": "Bezahlt (netto)",
+    "pending": "Ausstehend (netto)",
+    "detailTitle": "Nettoausgaben-Übersicht",
+    "allDetailTitle": "Gesamt-Nettoübersicht",
+    "out": "Ausgezahlt",
+    "carpoolIn": "Aus geteilten Abos erhalten",
+    "proxyIn": "Für andere bezahlt erhalten",
+    "netSpend": "Nettoausgaben",
+    "cashTitle": "Cash vs. Nettokosten",
+    "legendCash": "Netto-Cashflow",
+    "legendAccrual": "Nettokosten pro Monat",
+    "legendInflow": "Nettozufluss",
+    "cashTip": "Netto-Cash {cash}\nNettokosten {cost}",
+    "next90": "Netto fällig in 90 Tagen",
+    "next90Hint": "Gesamtbetrag fällig − Forderungen im Zeitraum",
+    "next90Tip": "Gesamt fällig {out}\nForderungen {in}",
+    "divider": "Unten: mein Platzanteil"
   }
 }

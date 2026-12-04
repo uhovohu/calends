@@ -119,10 +119,14 @@ export function AreaChart({
   // 刻度至少到 10，小额时不出现取整后重复的标签；留 8% 余量，曲线不贴顶
   const ticks = fmt ? niceTicks(Math.max(10, ...values) * 1.08, 3).slice(1) : [];
   const max = fmt ? ticks[ticks.length - 1] : Math.max(1, ...values) * 1.12;
-  const grid = fmt ? ticks.map((v) => v / max) : [0.25, 0.5, 0.75];
+  const minVal = Math.min(0, ...values, now && now.at >= 0 ? now.value : 0);
+  const min = minVal < 0 ? minVal * 1.08 : 0;
+  const span = max - min;
+  const grid = fmt ? ticks.map((v) => (v - min) / span) : [0.25, 0.5, 0.75];
   const n = values.length;
   const x = (i: number) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
-  const y = (v: number) => height - (v / max) * height;
+  const y = (v: number) => ((max - v) / span) * height;
+  const baseY = y(0);
   // 实线终点：今天，或最后一个点
   const end = !n || (now && now.at < 0) ? undefined : now ? { at: Math.min(now.at, n - 1), value: now.value } : { at: n - 1, value: values[n - 1] };
   const path = (p: Array<[number, number]>) => p.map(([i, v], k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
@@ -133,7 +137,7 @@ export function AreaChart({
   ];
   const line = done.length ? path(done) : '';
   const rest = todo.length > 1 ? path(todo) : '';
-  const area = end && end.at > 0 ? `${line}L${x(end.at).toFixed(1)},${height}L0,${height}Z` : '';
+  const area = end && end.at > 0 ? `${line}L${x(end.at).toFixed(1)},${baseY.toFixed(1)}L0,${baseY.toFixed(1)}Z` : '';
   const step = Math.max(1, Math.ceil(n / 8));
   const [box, w] = useWidth();
   useSnapshotRender(box, () => <AreaChart values={values} labels={labels} height={height} tip={tip} markers={markers} months={months} now={now} fmt={fmt} />);
@@ -159,6 +163,7 @@ export function AreaChart({
             strokeDasharray="3 4"
           />
         ))}
+        {min < 0 && <line x1="0" x2={W} y1={baseY} y2={baseY} stroke="var(--sep)" vectorEffect="non-scaling-stroke" />}
         {area && <GlidePath d={area} fill="url(#area-fill)" />}
         {line && <GlidePath d={line} fill="none" stroke="var(--chart-ink)" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
         {rest && (
@@ -219,6 +224,7 @@ export function BarLine({
   months,
   fmt,
   onPick,
+  showNegVal = false,
 }: {
   bars: number[];
   line: number[];
@@ -232,6 +238,8 @@ export function BarLine({
   fmt?: (v: number, i: number) => string;
   /** 给了柱子就可点：鼠标点一下就触发；触屏第一下先弹浮窗看金额，同一根再点一下才触发 */
   onPick?: (i: number) => void;
+  /** 负值柱（如收回多于付出）也在柱顶标出金额 */
+  showNegVal?: boolean;
 }) {
   const max = Math.max(1, ...bars, ...line) * 1.08;
   const min = Math.min(0, ...bars, ...line) * 1.08;
@@ -244,7 +252,9 @@ export function BarLine({
   const path = line.map((v, i) => `${i ? 'L' : 'M'}${cx(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
   // 每个月份标签约占 44px，按实际宽度决定隔几根柱子标一次，窄屏不挤
   const [box, w] = useWidth();
-  useSnapshotRender(box, () => <BarLine bars={bars} line={line} labels={labels} future={future} height={height} tip={tip} months={months} fmt={fmt} />);
+  useSnapshotRender(box, () => (
+    <BarLine bars={bars} line={line} labels={labels} future={future} height={height} tip={tip} months={months} fmt={fmt} showNegVal={showNegVal} />
+  ));
   // 在按下时判断：触屏按下的是上次已点过的那根才放行。iOS 第一下可能只弹浮窗不派发 click，按下时记账两种情况都对
   const armed = useRef(-1);
   const ready = useRef(false);
@@ -281,7 +291,7 @@ export function BarLine({
   const Col = onPick ? 'button' : 'div';
   const step = Math.max(1, Math.ceil(n / Math.min(12, Math.max(2, Math.floor(w / 44) || 12))));
   // 柱顶金额：每格放得下就每根都标，放不下只标最高的一根
-  const vals = fmt ? bars.map((v, i) => (v >= 0.5 ? fmt(v, i) : '')) : [];
+  const vals = fmt ? bars.map((v, i) => (v >= 0.5 || (showNegVal && v <= -0.5) ? fmt(v, i) : '')) : [];
   // 加上左右 2px 内边距，再留 2px 间隔
   const fits = !!w && vals.every((s) => s.length * VAL_PX + 6 <= w / n);
   const top = bars.indexOf(Math.max(...bars));

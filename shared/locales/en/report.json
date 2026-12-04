@@ -198,5 +198,27 @@
     "title": "Spending mix",
     "recent": "Last 12 months",
     "before": "Previous 12 months"
+  },
+  "net": {
+    "heroLabel": "Full-year net spend",
+    "allLabel": "All-time net spend",
+    "breakdownSub": "Paid {out} − Received {in}",
+    "paid": "Paid (net)",
+    "pending": "Pending (net)",
+    "detailTitle": "Net spend breakdown",
+    "allDetailTitle": "All-time net breakdown",
+    "out": "Paid out",
+    "carpoolIn": "Shared plans received",
+    "proxyIn": "Paid-for-others received",
+    "netSpend": "Net spend",
+    "cashTitle": "Cash vs. net cost",
+    "legendCash": "Net cash",
+    "legendAccrual": "Net cost per month",
+    "legendInflow": "Net inflow",
+    "cashTip": "Net cash {cash}\nNet cost {cost}",
+    "next90": "Net due in next 90 days",
+    "next90Hint": "Full amount due − receivables in this window",
+    "next90Tip": "Full due {out}\nReceivables {in}",
+    "divider": "Below: my seat share"
   }
 }

@@ -198,5 +198,27 @@
     "title": "Distribución del gasto",
     "recent": "Últimos 12 meses",
     "before": "12 meses anteriores"
+  },
+  "net": {
+    "heroLabel": "Gasto neto anual",
+    "allLabel": "Gasto neto acumulado",
+    "breakdownSub": "Pagado {out} − Recibido {in}",
+    "paid": "Pagado (neto)",
+    "pending": "Pendiente (neto)",
+    "detailTitle": "Desglose de gasto neto",
+    "allDetailTitle": "Desglose neto acumulado",
+    "out": "Pagado",
+    "carpoolIn": "Recibido de planes compartidos",
+    "proxyIn": "Recibido de pagos por otros",
+    "netSpend": "Gasto neto",
+    "cashTitle": "Efectivo vs. costo neto",
+    "legendCash": "Efectivo neto",
+    "legendAccrual": "Costo neto mensual",
+    "legendInflow": "Ingreso neto",
+    "cashTip": "Efectivo neto {cash}\nCosto neto {cost}",
+    "next90": "Neto por pagar en 90 días",
+    "next90Hint": "Total por pagar − cobros en este periodo",
+    "next90Tip": "Total por pagar {out}\nPor cobrar {in}",
+    "divider": "Abajo: mi parte de plaza"
   }
 }

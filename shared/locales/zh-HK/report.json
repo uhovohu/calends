@@ -183,5 +183,27 @@
     "title": "支出結構對比",
     "recent": "近 12 個月",
     "before": "前 12 個月"
+  },
+  "net": {
+    "heroLabel": "全年淨支出",
+    "allLabel": "累計淨支出",
+    "breakdownSub": "付出 {out} − 收回 {in}",
+    "paid": "已扣款（淨）",
+    "pending": "待扣款（淨）",
+    "detailTitle": "淨支出明細",
+    "allDetailTitle": "累計淨支出明細",
+    "out": "付出去",
+    "carpoolIn": "合租收回",
+    "proxyIn": "代付收回",
+    "netSpend": "淨支出",
+    "cashTitle": "現金與淨成本",
+    "legendCash": "當月淨支出",
+    "legendAccrual": "攤到每月的淨成本",
+    "legendInflow": "收回多於付出",
+    "cashTip": "淨支出 {cash}\n淨成本 {cost}",
+    "next90": "未來 90 天淨要付",
+    "next90Hint": "全額要付 − 這期間應收",
+    "next90Tip": "全額要付 {out}\n這期間應收 {in}",
+    "divider": "以下按我的座位份額計算"
   }
 }

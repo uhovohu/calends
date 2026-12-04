@@ -191,5 +191,27 @@
     "title": "Cơ cấu chi tiêu",
     "recent": "12 tháng gần nhất",
     "before": "12 tháng trước đó"
+  },
+  "net": {
+    "heroLabel": "Chi tiêu ròng cả năm",
+    "allLabel": "Tổng chi tiêu ròng",
+    "breakdownSub": "Đã chi {out} − Đã thu {in}",
+    "paid": "Đã trừ (ròng)",
+    "pending": "Sắp trừ (ròng)",
+    "detailTitle": "Chi tiết chi tiêu ròng",
+    "allDetailTitle": "Chi tiết chi tiêu ròng tổng",
+    "out": "Đã chi",
+    "carpoolIn": "Thu từ gói dùng chung",
+    "proxyIn": "Thu từ thanh toán hộ",
+    "netSpend": "Chi tiêu ròng",
+    "cashTitle": "Tiền mặt và chi phí ròng",
+    "legendCash": "Chi ròng tháng",
+    "legendAccrual": "Chi phí ròng mỗi tháng",
+    "legendInflow": "Thu nhiều hơn chi",
+    "cashTip": "Chi ròng {cash}\nChi phí ròng {cost}",
+    "next90": "Cần trả ròng trong 90 ngày tới",
+    "next90Hint": "Tổng phải trả − khoản phải thu kỳ này",
+    "next90Tip": "Tổng phải trả {out}\nPhải thu {in}",
+    "divider": "Bên dưới: theo phần suất của tôi"
   }
 }
