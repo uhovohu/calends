@@ -211,14 +211,14 @@
     "carpoolIn": "Recebido de planos compartilhados",
     "proxyIn": "Recebido de pagamentos por terceiros",
     "netSpend": "Gasto líquido",
-    "cashTitle": "Caixa vs. custo líquido",
+    "cashTitle": "Fluxo de caixa líquido",
     "legendCash": "Caixa líquido",
-    "legendAccrual": "Custo líquido mensal",
     "legendInflow": "Entrada líquida",
-    "cashTip": "Caixa líquido {cash}\nCusto líquido {cost}",
-    "next90": "Líquido a pagar em 90 dias",
-    "next90Hint": "Total a pagar − recebíveis no período",
-    "next90Tip": "Total a pagar {out}\nA receber {in}",
+    "tipOut": "Despesas {amount}",
+    "tipIn": "Receitas {amount}",
+    "tipNet": "Gasto líquido {amount}",
+    "totalOut": "Total de despesas",
+    "totalIn": "Total de receitas",
     "divider": "Abaixo: minha cota"
   }
 }

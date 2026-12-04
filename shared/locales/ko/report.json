@@ -204,14 +204,14 @@
     "carpoolIn": "공유 회수",
     "proxyIn": "대납 회수",
     "netSpend": "순지출",
-    "cashTitle": "현금과 순비용",
+    "cashTitle": "순현금흐름",
     "legendCash": "당월 순지출",
-    "legendAccrual": "월간 순비용",
     "legendInflow": "순유입",
-    "cashTip": "순지출 {cash}\n순비용 {cost}",
-    "next90": "향후 90일 순결제 예정",
-    "next90Hint": "전체 결제 예정 − 기간 내 수금 예정",
-    "next90Tip": "전체 결제 예정 {out}\n수금 예정 {in}",
+    "tipOut": "지출 {amount}",
+    "tipIn": "수입 {amount}",
+    "tipNet": "순지출 {amount}",
+    "totalOut": "총지출",
+    "totalIn": "총수입",
     "divider": "아래: 내 좌석 지분 기준"
   }
 }

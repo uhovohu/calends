@@ -227,7 +227,7 @@ export function BarLine({
   showNegVal = false,
 }: {
   bars: number[];
-  line: number[];
+  line?: number[];
   labels: string[];
   future: boolean[];
   height?: number;
@@ -241,15 +241,16 @@ export function BarLine({
   /** 负值柱（如收回多于付出）也在柱顶标出金额 */
   showNegVal?: boolean;
 }) {
-  const max = Math.max(1, ...bars, ...line) * 1.08;
-  const min = Math.min(0, ...bars, ...line) * 1.08;
+  const pts = line ?? [];
+  const max = Math.max(1, ...bars, ...pts) * 1.08;
+  const min = Math.min(0, ...bars, ...pts) * 1.08;
   const span = max - min;
   const pad = fmt ? 18 : 0;
   const y = (v: number) => pad + ((max - v) / span) * (height - pad);
   const n = bars.length;
   const W = 1000;
   const cx = (i: number) => ((i + 0.5) / n) * W;
-  const path = line.map((v, i) => `${i ? 'L' : 'M'}${cx(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const path = pts.length ? pts.map((v, i) => `${i ? 'L' : 'M'}${cx(i).toFixed(1)},${y(v).toFixed(1)}`).join('') : '';
   // 每个月份标签约占 44px，按实际宽度决定隔几根柱子标一次，窄屏不挤
   const [box, w] = useWidth();
   useSnapshotRender(box, () => (
@@ -274,7 +275,7 @@ export function BarLine({
   // 提示贴着这一列最高的图形（柱顶或折线点），不跑到整列热区顶部
   const markTop = (i: number, col: HTMLElement) => {
     const c = col.getBoundingClientRect();
-    return { top: c.top + Math.min(y(Math.max(0, bars[i])), y(line[i] ?? bars[i])), bottom: c.bottom };
+    return { top: c.top + Math.min(y(Math.max(0, bars[i])), y(pts[i] ?? bars[i])), bottom: c.bottom };
   };
   // 手指按住左右滑动：浮窗换到手指下的那根（鼠标靠各柱自己的悬停）
   const slide = (e: { pointerType: string; clientX: number; currentTarget: HTMLElement }) => {
@@ -320,26 +321,30 @@ export function BarLine({
             <i className={v < 0 ? 'neg' : undefined} style={{ position: 'absolute', top: y(Math.max(0, v)), height: (Math.abs(v) / span) * (height - pad) }} />
             {shown(i) && (
               // 折线在柱顶之上时标到折线点上方，免得线穿过数字
-              <span className="bl-val" style={{ top: Math.min(y(Math.max(0, v)), y(line[i] ?? v)) - 3 }}>
+              <span className="bl-val" style={{ top: Math.min(y(Math.max(0, v)), y(pts[i] ?? v)) - 3 }}>
                 {vals[i]}
               </span>
             )}
           </Col>
         ))}
       </div>
-      <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" style={{ height }} className="bl-line">
-        {min < 0 && <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="var(--sep)" vectorEffect="non-scaling-stroke" />}
-        {/* 摊到每月的成本：与「变动」瀑布图的上月末参考线同一种灰色虚线，不描白边，直接压在柱上 */}
-        <GlidePath
-          d={path}
-          fill="none"
-          stroke="var(--label-3)"
-          strokeWidth="1"
-          strokeDasharray="3 3"
-          vectorEffect="non-scaling-stroke"
-          strokeLinejoin="round"
-        />
-      </svg>
+      {(min < 0 || path) && (
+        <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" style={{ height }} className="bl-line">
+          {min < 0 && <line x1="0" x2={W} y1={y(0)} y2={y(0)} stroke="var(--sep)" vectorEffect="non-scaling-stroke" />}
+          {/* 摊到每月的成本：与「变动」瀑布图的上月末参考线同一种灰色虚线，不描白边，直接压在柱上 */}
+          {path && (
+            <GlidePath
+              d={path}
+              fill="none"
+              stroke="var(--label-3)"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+              vectorEffect="non-scaling-stroke"
+              strokeLinejoin="round"
+            />
+          )}
+        </svg>
+      )}
       <XAxis labels={labels} months={months} w={w} pos={(i) => cx(i) / W} fallback={labels.flatMap((_, i) => (i % step === 0 ? [i] : []))} />
     </div>
   );

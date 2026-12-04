@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { carpoolYear } from './carpool.ts';
 import { cashVsAccrual } from './metrics.ts';
-import { netAllOutlook, netCashVsAccrual, netNext90, netYearOutlook } from './net-spend.ts';
+import { netAllOutlook, netMonthlyCash, netYearOutlook } from './net-spend.ts';
 import { proxyYear } from './proxy.ts';
 import { yearOutlook } from './scope-report.ts';
 import { DEFAULT_SETTINGS, type AppState, type FxHistory, type FxTable, type Subscription } from './types.ts';
@@ -97,12 +97,16 @@ test('owner carpool: counts full card outflow minus member receipts at receipt-d
   assert.equal(Math.round(net.months[0].total), 700);
   assert.equal(Math.round(net.months[1].total), -375);
 
-  // Cash vs net accrual: Feb cash bar is -375, while accrual spreads (700 - 375) = 325 across 12 months
-  const rows = netCashVsAccrual(state, today, 2, 9);
-  assert.equal(Math.round(rows[0].cash), 700);
-  assert.equal(Math.round(rows[1].cash), -375);
-  const totalAccrual = rows.reduce((a, r) => a + r.accrual, 0);
-  assert.ok(Math.abs(totalAccrual - 325) < 1, `expected annual net accrual ≈ 325, got ${totalAccrual}`);
+  // Monthly net cash: Jan out=700 / in=0 / net=700; Feb out=0 / in=375 / net=-375 (negative net inflow bar)
+  const rows = netMonthlyCash(state, today, 2, 9);
+  assert.equal(Math.round(rows[0].out), 700);
+  assert.equal(Math.round(rows[0].in), 0);
+  assert.equal(Math.round(rows[0].net), 700);
+  assert.equal(Math.round(rows[1].out), 0);
+  assert.equal(Math.round(rows[1].in), 375);
+  assert.equal(Math.round(rows[1].net), -375);
+  assert.equal(rows[0].projected, false);
+  assert.equal(rows[3].projected, true);
 
   // Existing seat-share functions stay on my-share basis (50% of 700 = 350)
   assert.equal(Math.round(yearOutlook(state, today, 2026).current.total), 350);
@@ -211,10 +215,17 @@ test('proxy subscription: includes actual proxy.charged outflow and proxy.receip
     ['px-1'],
   );
 
-  // Accrual: Jan nets to 0 (74 out - 74 in), Feb nets to -2 (70 out - 72 in)
-  const rows = netCashVsAccrual(state, today, 2, 0);
-  assert.ok(Math.abs(rows[0].accrual) < 0.01);
-  assert.ok(Math.abs(rows[1].accrual - -2) < 0.01);
+  // Monthly net cash: Jan out=74 / in=74 / net=0, Feb out=70 / in=72 / net=-2, Mar out=70 / in=0 / net=70 (opening excluded)
+  const rows = netMonthlyCash(state, today, 2, 0);
+  assert.equal(Math.round(rows[0].out), 74);
+  assert.equal(Math.round(rows[0].in), 74);
+  assert.equal(Math.round(rows[0].net), 0);
+  assert.equal(Math.round(rows[1].out), 70);
+  assert.equal(Math.round(rows[1].in), 72);
+  assert.equal(Math.round(rows[1].net), -2);
+  assert.equal(Math.round(rows[2].out), 70);
+  assert.equal(Math.round(rows[2].in), 0);
+  assert.equal(Math.round(rows[2].net), 70);
 
   // Existing yearOutlook still excludes proxy, and proxyYear still works
   assert.equal(yearOutlook(state, today, 2026).current.total, 0);
@@ -276,19 +287,21 @@ test('second-hand transfers: buy adds to outflow and sell reduces outflow by dat
   assert.equal(net.current.paid, 150);
   assert.equal(net.months[1].total, 500); // Feb buy
   assert.equal(net.months[4].total, -350); // May sell
-  // Cash bars include transfers; accrual excludes transfers
-  const rows = netCashVsAccrual(state, today, 5, 0);
-  assert.equal(rows[1].cash, 500);
-  assert.equal(rows[4].cash, -350);
-  assert.equal(rows[1].accrual, 0);
-  assert.equal(rows[4].accrual, 0);
+  // Monthly net cash includes transfers in out and net
+  const rows = netMonthlyCash(state, today, 5, 0);
+  assert.equal(rows[1].out, 500);
+  assert.equal(rows[1].in, 0);
+  assert.equal(rows[1].net, 500);
+  assert.equal(rows[4].out, -350);
+  assert.equal(rows[4].in, 0);
+  assert.equal(rows[4].net, -350);
 });
 
-test('future receivables & netNext90: unpaid future carpool/proxy periods reduce pending net spend and next 90 days net due; prepaid future periods are not double-counted', () => {
+test('future receivables: unpaid future carpool/proxy periods reduce pending net spend and monthly net cash; prepaid future periods are not double-counted', () => {
   const today = '2026-03-15';
   // Carpool owner: ¥100/mo on the 1st. Member pays ¥40/mo.
   // Member already prepaid April (2026-04-01) on 2026-03-10 -> counted in Mar paid, NOT in Apr future receivable!
-  // May (2026-05-01) and Jun (2026-06-01) are unpaid future receivables -> counted in May & Jun pending inflows and netNext90!
+  // May (2026-05-01) and Jun (2026-06-01) are unpaid future receivables -> counted in May & Jun pending inflows!
   const car = mkSub({
     id: 'car-fut',
     name: 'Suite Family',
@@ -340,14 +353,18 @@ test('future receivables & netNext90: unpaid future carpool/proxy periods reduce
   // July (carpool waived): out = 150; in = 0 + 50 = 50 -> Jul net = 100
   assert.equal(net.months[6].pending, 100);
 
-  // netNext90 from 2026-03-15 -> [2026-03-16, 2026-06-13] covers Apr 1, May 1, Jun 1 (3 months):
-  // Out = 3 * (100 + 50) = 450
-  // In = carpool (May 40 + Jun 40 = 80; Apr already prepaid!) + proxy (Apr 50 + May 50 + Jun 50 = 150) = 230
-  // Net = 450 - 230 = 220
-  const n90 = netNext90(state, today);
-  assert.equal(n90.out.value, 450);
-  assert.equal(n90.in.value, 230);
-  assert.equal(n90.net.value, 220);
+  // Monthly net cash matches per-month out / in / net (Mar: 150 / 130 / 20; Apr: 150 / 50 / 100; May: 150 / 90 / 60; Jul: 150 / 50 / 100)
+  const monthly = netMonthlyCash(state, today, 0, 4);
+  assert.deepEqual(
+    monthly.map((r) => [r.month, r.out, r.in, r.net, r.projected]),
+    [
+      ['2026-03', 150, 130, 20, false],
+      ['2026-04', 150, 50, 100, true],
+      ['2026-05', 150, 90, 60, true],
+      ['2026-06', 150, 90, 60, true],
+      ['2026-07', 150, 50, 100, true],
+    ],
+  );
 });
 
 test('year switching (past, current, next) and All mode with YoY net comparison', () => {
@@ -423,7 +440,11 @@ test('year switching (past, current, next) and All mode with YoY net comparison'
   assert.equal(all.total.value, 1040);
   assert.equal(all.years.length, 2);
   assert.equal(all.years[0].total, 840);
+  assert.equal(all.years[0].out.value, 1200);
+  assert.equal(all.years[0].in.value, 360);
   assert.equal(all.years[1].total, 200);
+  assert.equal(all.years[1].out.value, 400);
+  assert.equal(all.years[1].in.value, 200);
 });
 
 test('missing FX marks totals incomplete with unconverted amounts instead of silently treating as zero', () => {
@@ -499,15 +520,14 @@ test('missing FX marks totals incomplete with unconverted amounts instead of sil
   assert.equal(net.current.partial.total.unconverted.XYZ, 25);
   assert.equal(net.current.partial.total.unconverted.ZZZ, -10);
 
-  // netNext90 (covers 2026-04-01 QQQ 15 proxy out & in) is also marked incomplete
-  const n90 = netNext90(state, today);
-  assert.equal(n90.out.incomplete, true);
-  assert.equal(n90.in.incomplete, true);
-  assert.equal(n90.net.incomplete, true);
-
-  // Cash vs accrual keeps incomplete flag on affected months
-  const rows = netCashVsAccrual(state, today, 2, 3);
-  assert.equal(rows[0].partial.cash.incomplete, true); // Jan XYZ 25
-  assert.equal(rows[1].partial.cash.incomplete, true); // Feb ZZZ -10
-  assert.equal(rows[0].partial.accrual.incomplete, true);
+  // Monthly net cash keeps incomplete flag on affected months' out / in / net
+  const rows = netMonthlyCash(state, today, 2, 3);
+  assert.equal(rows[0].partial.out.incomplete, true); // Jan XYZ 25
+  assert.equal(rows[0].partial.net.incomplete, true);
+  assert.equal(rows[0].partial.in.incomplete, false);
+  assert.equal(rows[1].partial.in.incomplete, true); // Feb ZZZ 10
+  assert.equal(rows[1].partial.net.incomplete, true);
+  assert.equal(rows[3].partial.out.incomplete, true); // Apr QQQ 15 proxy out
+  assert.equal(rows[3].partial.in.incomplete, true); // Apr QQQ 15 proxy in
+  assert.equal(rows[3].partial.net.incomplete, true);
 });

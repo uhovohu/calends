@@ -1,23 +1,8 @@
-import {
-  addDays,
-  addMonths,
-  cashChargesBetween,
-  chargesBetween,
-  chargeServicePeriod,
-  collectCurrencyOf,
-  currentPhase,
-  cycleDays,
-  diffDays,
-  isSeparate,
-  memberLedger,
-  nthCharge,
-  phaseSubs,
-  type Charge,
-} from './billing.ts';
+import { addMonths, chargesBetween, collectCurrencyOf, memberLedger, type Charge } from './billing.ts';
 import { resolveState } from './bundle.ts';
 import { memberCashFlows } from './carpool.ts';
 import { amountTotal, chargeTotal, convertedTotal, emptyTotal, scaleTotal, sumTotals, type FxTotal } from './fx-total.ts';
-import { monthEnd, type CashAccrual } from './metrics.ts';
+import { monthEnd } from './metrics.ts';
 import { proxyLedger, withProxyCharged } from './proxy.ts';
 import { isSettled } from './receivables.ts';
 import type { CashSpan, Comparison, MonthCash } from './scope-report.ts';
@@ -60,15 +45,16 @@ export interface NetAllOutlook {
   inTotal: FxTotal;
   breakdown: NetBreakdown;
   months: MonthCash[];
-  years: Array<CashSpan & { year: string }>;
+  years: Array<CashSpan & { year: string; out: FxTotal; in: FxTotal }>;
 }
 
-export type NetCashAccrual = CashAccrual;
-
-export interface NetNext90 {
-  out: FxTotal;
-  in: FxTotal;
-  net: FxTotal;
+export interface NetMonthlyCash {
+  month: string;
+  out: number;
+  in: number;
+  net: number;
+  partial: { out: FxTotal; in: FxTotal; net: FxTotal };
+  projected: boolean;
 }
 
 interface NetFlowRow {
@@ -121,11 +107,6 @@ function netMonth(rows: readonly NetFlowRow[], month: string, today: string): Mo
 
 function subCharges(s: Subscription, from: string, to: string, today: string): Charge[] {
   const list = chargesBetween(s, from, to, today).filter((c) => c.kind !== 'failed');
-  return s.proxy ? withProxyCharged(s, list) : list;
-}
-
-function subCashCharges(s: Subscription, from: string, to: string, today: string): Charge[] {
-  const list = (phaseSubs(s).some(isSeparate) ? chargesBetween(s, from, to, today) : cashChargesBetween(s, from, to, today)).filter((c) => c.kind !== 'failed');
   return s.proxy ? withProxyCharged(s, list) : list;
 }
 
@@ -371,10 +352,15 @@ export function netAllOutlook(state: AppState, today: string): NetAllOutlook {
     const y = r.date.slice(0, 4);
     byYear.set(y, [...(byYear.get(y) ?? []), r]);
   }
-  const years = [...new Set(months.map((m) => m.month.slice(0, 4)))].map((year) => ({
-    year,
-    ...netSpan(byYear.get(year) ?? [], today),
-  }));
+  const years = [...new Set(months.map((m) => m.month.slice(0, 4)))].map((year) => {
+    const yrRows = byYear.get(year) ?? [];
+    return {
+      year,
+      ...netSpan(yrRows, today),
+      out: sumTotals(yrRows.filter((r) => r.kind === 'out').map((r) => r.bucketPartial)),
+      in: sumTotals(yrRows.filter((r) => r.kind === 'carpool' || r.kind === 'proxy').map((r) => r.bucketPartial)),
+    };
+  });
   const breakdown = buildBreakdown(rows);
   const inTotal = sumTotals([breakdown.carpool.total, breakdown.proxy.total]);
   return {
@@ -388,216 +374,40 @@ export function netAllOutlook(state: AppState, today: string): NetAllOutlook {
   };
 }
 
-/** Coverage [from, until) for a charge, matching metrics.ts `cashVsAccrual`. */
-function chargeCoverage(c: Charge): [string, string] {
-  const s = c.sub;
-  if (s.cycle.unit === 'lifetime') return [c.date, addDays(c.date, 1)];
-  if (s.chargeLeadDays || s.renewalHistory?.length) {
-    const period = chargeServicePeriod(s, c.date, c.serviceDate);
-    return [period.from, s.end && s.end < period.until ? addDays(s.end, 1) : period.until];
-  }
-  const horizon = addDays(c.date, Math.round(cycleDays(s.cycle) * 3) + 31);
-  const next = chargesBetween(
-    { ...s, stop: undefined, end: undefined, bundleAvail: undefined, status: s.status === 'paused' || s.status === 'terminated' ? 'active' : s.status },
-    addDays(c.date, 1),
-    horizon,
-    '9999-12-31',
-  ).find((charge) => !charge.kind)?.date;
-  let end = next ?? nthCharge(c.date, s.cycle, 1);
-  if (s.end && addDays(s.end, 1) < end) end = addDays(s.end, 1);
-  return [c.date, end];
-}
-
-/** Spread an FxTotal across monthly rows over half-open span [a, b). */
-function spreadAcrossMonths(rows: Map<string, NetCashAccrual>, a: string, b: string, part: FxTotal): void {
-  if (!part.known && !part.incomplete) return;
-  const days = Math.max(1, diffDays(a, b));
-  let cur = a;
-  while (cur < b) {
-    const mEnd = addDays(monthEnd(cur.slice(0, 7)), 1);
-    const segEnd = mEnd < b ? mEnd : b;
-    const row = rows.get(cur.slice(0, 7));
-    if (row) {
-      const slice = scaleTotal(part, diffDays(cur, segEnd) / days);
-      row.partial.accrual = sumTotals([row.partial.accrual, slice]);
-      row.accrual = row.partial.accrual.value;
-    }
-    cur = segEnd;
-  }
-}
-
 /**
- * Net cash vs net accrual:
- * - Cash bar = monthly net spend (full card outflows + transfers − carpool & proxy inflows; negative when inflows exceed outflows).
- * - Accrual line = net cost spread per month (full outflows spread by service coverage, minus carpool & proxy inflows spread by their covered periods).
+ * Monthly net cash flow:
+ * - out = full card outflows (all subscriptions + second-hand transfers).
+ * - in = carpool member & proxy inflows received (plus future unpaid receivables).
+ * - net = out − in (negative when inflows exceed outflows).
  */
-export function netCashVsAccrual(state: AppState, today: string, back: number, fwd: number): NetCashAccrual[] {
+export function netMonthlyCash(state: AppState, today: string, back: number, fwd: number): NetMonthlyCash[] {
   const full = resolveState(state);
   const first = addMonths(today.slice(0, 8) + '01', -back);
   const last = monthEnd(addMonths(today.slice(0, 8) + '01', fwd).slice(0, 7));
-  const rows = new Map<string, NetCashAccrual>();
+  const byMonth = new Map<string, NetFlowRow[]>();
+  const months: string[] = [];
   for (let i = 0; i <= back + fwd; i++) {
     const m = addMonths(first, i).slice(0, 7);
-    rows.set(m, {
+    months.push(m);
+    byMonth.set(m, []);
+  }
+
+  for (const r of collectRows(full, first, last, today, true)) {
+    byMonth.get(r.date.slice(0, 7))?.push(r);
+  }
+
+  return months.map((m) => {
+    const list = byMonth.get(m) ?? [];
+    const outPartial = list.length ? sumTotals(list.filter((r) => r.kind === 'out').map((r) => r.bucketPartial)) : emptyTotal();
+    const inPartial = list.length ? sumTotals(list.filter((r) => r.kind === 'carpool' || r.kind === 'proxy').map((r) => r.bucketPartial)) : emptyTotal();
+    const netPartial = list.length ? rowNetTotal(list) : emptyTotal();
+    return {
       month: m,
-      cash: 0,
-      accrual: 0,
-      partial: { cash: emptyTotal(), accrual: emptyTotal() },
+      out: outPartial.value,
+      in: inPartial.value,
+      net: netPartial.value,
+      partial: { out: outPartial, in: inPartial, net: netPartial },
       projected: m > today.slice(0, 7),
-    });
-  }
-
-  const addCash = (month: string, part: FxTotal) => {
-    const row = rows.get(month);
-    if (!row || (!part.known && !part.incomplete)) return;
-    row.partial.cash = sumTotals([row.partial.cash, part]);
-    row.cash = row.partial.cash.value;
-  };
-
-  // 1. Cash bars: full charges (same separate-settlement rule as cashVsAccrual) + transfers − inflows
-  for (const s of full.subscriptions) {
-    for (const c of subCashCharges(s, first, last, today)) {
-      addCash(c.date.slice(0, 7), chargeTotal(full, c));
-    }
-  }
-  for (const r of transferRows(full, first, last, today)) {
-    addCash(r.date.slice(0, 7), amountTotal(r.transfer.amount * transferSign(r.transfer), r.transfer.currency, r.amount));
-  }
-  // Inflows in cash bars: reuse collectRows's carpool + proxy rows so cash matches netYearOutlook exactly
-  const inflowRows = collectRows(full, first, last, today, true).filter((r) => r.kind === 'carpool' || r.kind === 'proxy');
-  for (const r of inflowRows) addCash(r.date.slice(0, 7), r.netPartial);
-
-  // 2. Accrual line: outflows spread over service coverage (skip lifetime, like cashVsAccrual)
-  const lookback = addMonths(first, -24);
-  for (const s of full.subscriptions) {
-    for (const c of subCharges(s, lookback, last, today)) {
-      if (c.sub.cycle.unit === 'lifetime') continue;
-      const part = chargeTotal(full, c);
-      if (!part.known && !part.incomplete) continue;
-      const [a, b] = chargeCoverage(c);
-      if (b <= first || a > last) continue;
-      spreadAcrossMonths(rows, a, b, part);
-    }
-  }
-
-  // 3. Accrual line: subtract carpool & proxy inflows spread over their covered periods
-  const collectCcy = collectCurrencyOf(full.settings);
-  for (const s of full.subscriptions) {
-    if (s.share?.role === 'owner') {
-      for (const m of s.share.members) {
-        const ledger = memberLedger(s, m, today, collectCcy, last);
-        for (const p of ledger.periods) {
-          if (currentPhase(s, p.from).cycle.unit === 'lifetime') continue;
-          const a = p.from;
-          const b = addDays(p.until, 1);
-          if (b <= first || a > last) continue;
-          if (p.status === 'paid') {
-            if (!p.receipt?.opening && p.share && p.share > 0) {
-              const fxDate = p.receipt!.date <= today ? p.receipt!.date : undefined;
-              const inflow = convertedTotal(full, p.share, p.receipt!.currency, fxDate);
-              spreadAcrossMonths(rows, a, b, scaleTotal(inflow, -1));
-            }
-          } else if (!isSettled(p) && p.due > 0 && p.from > today && !m.exempt) {
-            const inflow = convertedTotal(full, p.due, p.currency, undefined);
-            spreadAcrossMonths(rows, a, b, scaleTotal(inflow, -1));
-          }
-        }
-        // Unmatched receipts (e.g. join date moved) still reduce accrual in their receipt month
-        for (const rec of ledger.unmatched) {
-          if (!('amount' in rec) || rec.opening || rec.amount === 0 || rec.date < first || rec.date > last) continue;
-          const row = rows.get(rec.date.slice(0, 7));
-          if (!row) continue;
-          const fxDate = rec.date <= today ? rec.date : undefined;
-          const inflow = convertedTotal(full, rec.amount, rec.currency, fxDate);
-          row.partial.accrual = sumTotals([row.partial.accrual, scaleTotal(inflow, -1)]);
-          row.accrual = row.partial.accrual.value;
-        }
-        // Leave refund adds back cost in its refund month
-        if (m.leaveRefund && m.leaveRefund.amount > 0 && m.leaveRefund.date >= first && m.leaveRefund.date <= last) {
-          const row = rows.get(m.leaveRefund.date.slice(0, 7));
-          if (row) {
-            const fxDate = m.leaveRefund.date <= today ? m.leaveRefund.date : undefined;
-            const refund = convertedTotal(full, m.leaveRefund.amount, m.leaveRefund.currency, fxDate);
-            row.partial.accrual = sumTotals([row.partial.accrual, refund]);
-            row.accrual = row.partial.accrual.value;
-          }
-        }
-      }
-    }
-
-    if (s.proxy) {
-      const ledger = proxyLedger(s, today, last);
-      for (const p of ledger.periods) {
-        const ph = currentPhase(s, p.from);
-        if (ph.cycle.unit === 'lifetime') continue;
-        const a = p.from;
-        const b = p.until > p.from ? addDays(p.until, 1) : nthCharge(p.from, ph.cycle, 1);
-        if (b <= first || a > last) continue;
-        if (p.status === 'paid') {
-          if (!p.receipt?.opening && p.share && p.share > 0) {
-            const fxDate = p.receipt!.date <= today ? p.receipt!.date : undefined;
-            const inflow = convertedTotal(full, p.share, p.receipt!.currency, fxDate);
-            spreadAcrossMonths(rows, a, b, scaleTotal(inflow, -1));
-          }
-        } else if (!isSettled(p) && p.due > 0 && p.from > today) {
-          const inflow = convertedTotal(full, p.due, p.currency, undefined);
-          spreadAcrossMonths(rows, a, b, scaleTotal(inflow, -1));
-        }
-      }
-      for (const rec of ledger.unmatched) {
-        if (!('amount' in rec) || rec.opening || rec.amount === 0 || rec.date < first || rec.date > last) continue;
-        const row = rows.get(rec.date.slice(0, 7));
-        if (!row) continue;
-        const fxDate = rec.date <= today ? rec.date : undefined;
-        const inflow = convertedTotal(full, rec.amount, rec.currency, fxDate);
-        row.partial.accrual = sumTotals([row.partial.accrual, scaleTotal(inflow, -1)]);
-        row.accrual = row.partial.accrual.value;
-      }
-    }
-  }
-
-  return [...rows.values()];
-}
-
-/** Next 90 days net due = full scheduled charges (all subscriptions, excluding prepaid separate bills) minus unpaid receivables due in (today, today+90]. */
-export function netNext90(state: AppState, today: string): NetNext90 {
-  const full = resolveState(state);
-  const from = addDays(today, 1);
-  const to = addDays(today, 90);
-  const collectCcy = collectCurrencyOf(full.settings);
-
-  const outParts: FxTotal[] = [];
-  for (const s of full.subscriptions) {
-    for (const c of subCharges(s, from, to, today)) {
-      if (c.paidOn) continue;
-      outParts.push(chargeTotal(full, c));
-    }
-  }
-
-  const inParts: FxTotal[] = [];
-  for (const s of full.subscriptions) {
-    if (s.share?.role === 'owner') {
-      for (const m of s.share.members) {
-        if (m.exempt) continue;
-        for (const p of memberLedger(s, m, today, collectCcy, to).periods) {
-          if (isSettled(p) || !(p.due > 0) || p.from < from || p.from > to) continue;
-          inParts.push(convertedTotal(full, p.due, p.currency, undefined));
-        }
-      }
-    }
-    if (s.proxy) {
-      for (const p of proxyLedger(s, today, to).periods) {
-        if (isSettled(p) || !(p.due > 0) || p.from < from || p.from > to) continue;
-        inParts.push(convertedTotal(full, p.due, p.currency, undefined));
-      }
-    }
-  }
-
-  const outTotal = sumTotals(outParts);
-  const inTotal = sumTotals(inParts);
-  return {
-    out: outTotal,
-    in: inTotal,
-    net: sumTotals([outTotal, scaleTotal(inTotal, -1)]),
-  };
+    };
+  });
 }

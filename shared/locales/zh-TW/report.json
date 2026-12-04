@@ -196,14 +196,14 @@
     "carpoolIn": "合租收回",
     "proxyIn": "代付收回",
     "netSpend": "淨支出",
-    "cashTitle": "現金與淨成本",
+    "cashTitle": "淨現金流",
     "legendCash": "當月淨支出",
-    "legendAccrual": "攤到每月的淨成本",
     "legendInflow": "收回多於付出",
-    "cashTip": "淨支出 {cash}\n淨成本 {cost}",
-    "next90": "未來 90 天淨要付",
-    "next90Hint": "全額要付 − 這期間應收",
-    "next90Tip": "全額要付 {out}\n這期間應收 {in}",
+    "tipOut": "支出 {amount}",
+    "tipIn": "收入 {amount}",
+    "tipNet": "淨支出 {amount}",
+    "totalOut": "總支出",
+    "totalIn": "總收入",
     "divider": "以下按我的座位份額計算"
   }
 }

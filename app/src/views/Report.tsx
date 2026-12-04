@@ -52,7 +52,7 @@ import { Picker } from '../components/Picker.tsx';
 import { waterfallDomain } from '../../../shared/chart-data.ts';
 import { FlowCard, ProfileCard } from '../components/ReportCharts.tsx';
 import { carpoolYear } from '../../../shared/carpool.ts';
-import { netAllOutlook, netCashVsAccrual, netNext90, netYearOutlook } from '../../../shared/net-spend.ts';
+import { netAllOutlook, netMonthlyCash, netYearOutlook } from '../../../shared/net-spend.ts';
 import { proxyYear } from '../../../shared/proxy.ts';
 import { go } from '../router.ts';
 import { DayHeat, type DayHeatMode } from '../components/DayHeat.tsx';
@@ -987,7 +987,7 @@ function DailyCard({ state, today, year }: { state: AppState; today: string; yea
   );
 }
 
-/** 现金 vs 权责：所选年份 1–12 月；全部（year 为 null）按年合并，从第一年到本月。预付余值与未来 90 天只在今年出现 */
+/** 现金 vs 权责（net 模式仅画净支出柱与所选范围的总支出/总收入）：所选年份 1–12 月；全部（year 为 null）按年合并，从第一年到本月。原卡预付余值与未来 90 天只在今年出现 */
 function CashCard({ state, today, year, net = false }: { state: AppState; today: string; year: number | null; net?: boolean }) {
   const base = state.settings.baseCurrency;
   const cur = Number(today.slice(0, 4));
@@ -998,11 +998,35 @@ function CashCard({ state, today, year, net = false }: { state: AppState; today:
   const back = (cur - from) * 12 + Number(today.slice(5, 7)) - 1;
   // 全部只到本月，与头部「到今天为止」同一口径
   const fwd = year === null ? 0 : (year - from) * 12 + 11 - back;
-  const rows = useMemo(() => {
-    const list = net ? netCashVsAccrual(state, today, back, fwd) : cashVsAccrual(state, today, back, fwd);
+  const netRows = useMemo(() => {
+    if (!net) return undefined;
+    if (allNet) {
+      return allNet.years.map((y) => ({
+        month: y.year,
+        out: y.out,
+        in: y.in,
+        net: y.partial.total,
+        projected: false,
+      }));
+    }
+    return netMonthlyCash(state, today, back, fwd).map((r) => ({
+      month: r.month,
+      out: r.partial.out,
+      in: r.partial.in,
+      net: r.partial.net,
+      projected: r.projected,
+    }));
+  }, [net, allNet, state, today, back, fwd]);
+  const netSummary = useMemo(() => {
+    if (!netRows) return undefined;
+    return allNet ? { out: allNet.outTotal, in: allNet.inTotal } : { out: sumTotals(netRows.map((r) => r.out)), in: sumTotals(netRows.map((r) => r.in)) };
+  }, [netRows, allNet]);
+  const seatRows = useMemo(() => {
+    if (net) return undefined;
+    const list = cashVsAccrual(state, today, back, fwd);
     if (year !== null) return list;
     // 按年合并；现金取累计口径（到今天为止、含转让），与头部最高年等数字一致
-    const paid = new Map((allNet ? allNet.years : allOutlook(state, today).years).map((y) => [y.year, y]));
+    const paid = new Map(allOutlook(state, today).years.map((y) => [y.year, y]));
     const years = [...new Set(list.map((r) => r.month.slice(0, 4)))];
     return years.map((y) => {
       const xs = list.filter((r) => r.month.startsWith(y));
@@ -1015,8 +1039,8 @@ function CashCard({ state, today, year, net = false }: { state: AppState; today:
         projected: xs.some((r) => r.projected),
       };
     });
-  }, [state, today, back, fwd, year, net, allNet]);
-  const pv = useMemo(() => prepaidValue(state, today), [state, today]);
+  }, [net, state, today, back, fwd, year]);
+  const pv = useMemo(() => (net || !now ? undefined : prepaidValue(state, today)), [net, now, state, today]);
   // 分开记时已预缴的账单（带 paidOn）不再是未来要付的钱
   const next90 = useMemo(
     () =>
@@ -1028,8 +1052,8 @@ function CashCard({ state, today, year, net = false }: { state: AppState; today:
           ),
     [net, now, state, today],
   );
-  const net90 = useMemo(() => (net && now ? netNext90(state, today) : undefined), [net, now, state, today]);
-  const hasInflowBar = net && rows.some((r) => r.partial.cash.value <= -0.5);
+  const periods = netRows ? netRows.map((r) => r.month) : (seatRows ?? []).map((r) => r.month);
+  const hasInflowBar = !!netRows?.some((r) => r.net.value <= -0.5);
   return (
     <div className={`card copy-card${net ? ' net-cash' : ''}`} data-copy-card>
       <div className="card-h">
@@ -1041,10 +1065,12 @@ function CashCard({ state, today, year, net = false }: { state: AppState; today:
               <i style={{ background: 'var(--chart-ink)' }} />
               {t(net ? 'report.net.legendCash' : 'report.cash.legendCash')}
             </span>
-            <span>
-              <i className="legend-dash" />
-              {t(net ? 'report.net.legendAccrual' : 'report.cash.legendAccrual')}
-            </span>
+            {!net && (
+              <span>
+                <i className="legend-dash" />
+                {t('report.cash.legendAccrual')}
+              </span>
+            )}
             {hasInflowBar && (
               <span>
                 <i style={{ background: 'var(--gain)' }} />
@@ -1056,69 +1082,82 @@ function CashCard({ state, today, year, net = false }: { state: AppState; today:
       </div>
       <div className="cash-grid">
         <BarLine
-          bars={rows.map((r) => r.partial.cash.value)}
+          bars={netRows ? netRows.map((r) => r.net.value) : (seatRows ?? []).map((r) => r.partial.cash.value)}
           // 缺汇率的柱子只有部分金额，不标数字，完整金额看浮窗
-          fmt={(v, i) => (rows[i].partial.cash.incomplete ? '' : moneyTick(v, base))}
+          fmt={(v, i) => ((netRows ? netRows[i].net.incomplete : seatRows![i].partial.cash.incomplete) ? '' : moneyTick(v, base))}
           showNegVal={net}
           // 点柱子去日历看这个月（全部模式是这一年）有哪几笔
-          onPick={(i) => go(year === null ? `calendar?year=${rows[i].month}` : `calendar?month=${rows[i].month}`)}
-          line={rows.map((r) => r.partial.accrual.value)}
-          future={rows.map((r) => r.projected)}
-          labels={rows.map((r) => (year === null ? r.month : mLabel(r.month)))}
-          months={year === null ? undefined : rows.map((r) => r.month)}
-          tip={(i) => (
-            <>
-              <b>{year === null ? t('report.pick.year', { year: rows[i].month }) : monthLabel(rows[i].month)}</b>
-              {copyParts(rows[i].projected ? t('report.cash.forecast') : '')}
-              <br />
-              {copyParts(
-                t(net ? 'report.net.cashTip' : 'report.cash.tip', {
-                  cash: formatTotal(rows[i].partial.cash, base, { direction: -1, compact: true }),
-                  cost: formatTotal(rows[i].partial.accrual, base, { direction: -1, compact: true }),
-                }),
-              )}
-              {copyParts(t(year === null ? 'report.cash.openYear' : 'report.cash.open'))}
-            </>
-          )}
+          onPick={(i) => go(year === null ? `calendar?year=${periods[i]}` : `calendar?month=${periods[i]}`)}
+          line={netRows ? undefined : (seatRows ?? []).map((r) => r.partial.accrual.value)}
+          future={netRows ? netRows.map((r) => r.projected) : (seatRows ?? []).map((r) => r.projected)}
+          labels={periods.map((m) => (year === null ? m : mLabel(m)))}
+          months={year === null ? undefined : periods}
+          tip={(i) =>
+            netRows ? (
+              <>
+                <b>{year === null ? t('report.pick.year', { year: netRows[i].month }) : monthLabel(netRows[i].month)}</b>
+                {copyParts(netRows[i].projected ? t('report.cash.forecast') : '')}
+                <div>{t('report.net.tipOut', { amount: formatTotal(netRows[i].out, base, { direction: -1, compact: true }) })}</div>
+                <div>{t('report.net.tipIn', { amount: formatTotal(netRows[i].in, base, { direction: 1, compact: true }) })}</div>
+                <div>{t('report.net.tipNet', { amount: formatTotal(netRows[i].net, base, { direction: -1, compact: true }) })}</div>
+                <div>{t(year === null ? 'report.cash.openYear' : 'report.cash.open').trim()}</div>
+              </>
+            ) : (
+              <>
+                <b>{year === null ? t('report.pick.year', { year: seatRows![i].month }) : monthLabel(seatRows![i].month)}</b>
+                {copyParts(seatRows![i].projected ? t('report.cash.forecast') : '')}
+                <br />
+                {copyParts(
+                  t('report.cash.tip', {
+                    cash: formatTotal(seatRows![i].partial.cash, base, { direction: -1, compact: true }),
+                    cost: formatTotal(seatRows![i].partial.accrual, base, { direction: -1, compact: true }),
+                  }),
+                )}
+                {copyParts(t(year === null ? 'report.cash.openYear' : 'report.cash.open'))}
+              </>
+            )
+          }
         />
-        {now && (
+        {netSummary ? (
           <MetricCards inline>
             <Metric
-              {...tipProps(() =>
-                pv.items
-                  .slice(0, 6)
-                  .map((x) => (
-                    <div key={x.sub.id}>
-                      {copyParts(t('report.cash.prepaidItem', { name: x.sub.name, amount: formatTotal(x.partial, base, { compact: true }), until: x.until }))}
-                    </div>
-                  )),
-              )}
-              label={t('report.cash.prepaid')}
-              value={<FxAmount plain total={pv.partial} ccy={base} compact />}
-              note={<small>{totalNote(pv.partial) || t('report.cash.prepaidSub', { count: pv.items.length })}</small>}
+              label={t('report.net.totalOut')}
+              value={<FxAmount total={netSummary.out} direction={-1} ccy={base} compact />}
+              valueClassName={netSummary.out.incomplete || Math.abs(netSummary.out.value) < 0.5 ? '' : netSummary.out.value > 0 ? 'loss' : 'gain'}
+              note={totalNote(netSummary.out) ? <small>{totalNote(netSummary.out)}</small> : undefined}
             />
-            {net90 ? (
+            <Metric
+              label={t('report.net.totalIn')}
+              value={<FxAmount total={netSummary.in} direction={1} ccy={base} compact />}
+              valueClassName={netSummary.in.incomplete || Math.abs(netSummary.in.value) < 0.5 ? '' : netSummary.in.value > 0 ? 'gain' : 'loss'}
+              note={totalNote(netSummary.in) ? <small>{totalNote(netSummary.in)}</small> : undefined}
+            />
+          </MetricCards>
+        ) : (
+          now &&
+          pv && (
+            <MetricCards inline>
               <Metric
                 {...tipProps(() =>
-                  copyParts(
-                    t('report.net.next90Tip', {
-                      out: formatTotal(net90.out, base, { compact: true }),
-                      in: formatTotal(net90.in, base, { compact: true }),
-                    }),
-                  ),
+                  pv.items
+                    .slice(0, 6)
+                    .map((x) => (
+                      <div key={x.sub.id}>
+                        {copyParts(t('report.cash.prepaidItem', { name: x.sub.name, amount: formatTotal(x.partial, base, { compact: true }), until: x.until }))}
+                      </div>
+                    )),
                 )}
-                label={t('report.net.next90')}
-                value={<FxAmount total={net90.net} direction={-1} ccy={base} compact />}
-                note={<small>{totalNote(net90.net) || t('report.net.next90Hint')}</small>}
+                label={t('report.cash.prepaid')}
+                value={<FxAmount plain total={pv.partial} ccy={base} compact />}
+                note={<small>{totalNote(pv.partial) || t('report.cash.prepaidSub', { count: pv.items.length })}</small>}
               />
-            ) : (
               <Metric
                 label={t('report.cash.next90')}
                 value={<FxAmount total={next90} direction={-1} ccy={base} compact />}
                 note={<small>{totalNote(next90) || t('report.cash.fullPaidHint')}</small>}
               />
-            )}
-          </MetricCards>
+            </MetricCards>
+          )
         )}
       </div>
     </div>

@@ -208,14 +208,14 @@
     "carpoolIn": "Ortak plan tahsilatı",
     "proxyIn": "Başkası adına ödeme tahsilatı",
     "netSpend": "Net harcama",
-    "cashTitle": "Nakit ve net maliyet",
+    "cashTitle": "Net nakit akışı",
     "legendCash": "Aylık net nakit",
-    "legendAccrual": "Aylık net maliyet",
     "legendInflow": "Net giriş",
-    "cashTip": "Net nakit {cash}\nNet maliyet {cost}",
-    "next90": "Önümüzdeki 90 günde net ödeme",
-    "next90Hint": "Toplam ödenecek − bu dönemdeki alacaklar",
-    "next90Tip": "Toplam ödenecek {out}\nAlacaklar {in}",
+    "tipOut": "Gider {amount}",
+    "tipIn": "Gelir {amount}",
+    "tipNet": "Net harcama {amount}",
+    "totalOut": "Toplam gider",
+    "totalIn": "Toplam gelir",
     "divider": "Aşağıda: benim koltuk payım"
   }
 }

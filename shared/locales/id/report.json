@@ -204,14 +204,14 @@
     "carpoolIn": "Diterima dari patungan",
     "proxyIn": "Diterima dari talangan",
     "netSpend": "Pengeluaran bersih",
-    "cashTitle": "Kas vs. biaya bersih",
+    "cashTitle": "Arus kas bersih",
     "legendCash": "Kas bersih",
-    "legendAccrual": "Biaya bersih per bulan",
     "legendInflow": "Arus masuk bersih",
-    "cashTip": "Kas bersih {cash}\nBiaya bersih {cost}",
-    "next90": "Tagihan bersih 90 hari ke depan",
-    "next90Hint": "Total tagihan − piutang pada periode ini",
-    "next90Tip": "Total tagihan {out}\nPiutang {in}",
+    "tipOut": "Pengeluaran {amount}",
+    "tipIn": "Pemasukan {amount}",
+    "tipNet": "Pengeluaran bersih {amount}",
+    "totalOut": "Total pengeluaran",
+    "totalIn": "Total pemasukan",
     "divider": "Di bawah: porsi kursi saya"
   }
 }

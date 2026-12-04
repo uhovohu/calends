@@ -204,14 +204,14 @@
     "carpoolIn": "Thu từ gói dùng chung",
     "proxyIn": "Thu từ thanh toán hộ",
     "netSpend": "Chi tiêu ròng",
-    "cashTitle": "Tiền mặt và chi phí ròng",
+    "cashTitle": "Dòng tiền ròng",
     "legendCash": "Chi ròng tháng",
-    "legendAccrual": "Chi phí ròng mỗi tháng",
     "legendInflow": "Thu nhiều hơn chi",
-    "cashTip": "Chi ròng {cash}\nChi phí ròng {cost}",
-    "next90": "Cần trả ròng trong 90 ngày tới",
-    "next90Hint": "Tổng phải trả − khoản phải thu kỳ này",
-    "next90Tip": "Tổng phải trả {out}\nPhải thu {in}",
+    "tipOut": "Chi ra {amount}",
+    "tipIn": "Thu vào {amount}",
+    "tipNet": "Chi tiêu ròng {amount}",
+    "totalOut": "Tổng chi",
+    "totalIn": "Tổng thu",
     "divider": "Bên dưới: theo phần suất của tôi"
   }
 }

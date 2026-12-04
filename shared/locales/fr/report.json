@@ -211,14 +211,14 @@
     "carpoolIn": "Reçu des partages",
     "proxyIn": "Reçu des paiements pour tiers",
     "netSpend": "Dépense nette",
-    "cashTitle": "Trésorerie vs coût net",
+    "cashTitle": "Flux de trésorerie net",
     "legendCash": "Flux net",
-    "legendAccrual": "Coût net mensuel",
     "legendInflow": "Entrée nette",
-    "cashTip": "Flux net {cash}\nCoût net {cost}",
-    "next90": "Net à payer sous 90 jours",
-    "next90Hint": "Montant total dû − créances sur la période",
-    "next90Tip": "Total dû {out}\nCréances {in}",
+    "tipOut": "Dépenses {amount}",
+    "tipIn": "Revenus {amount}",
+    "tipNet": "Dépense nette {amount}",
+    "totalOut": "Total des dépenses",
+    "totalIn": "Total des revenus",
     "divider": "Ci-dessous : ma part de siège"
   }
 }

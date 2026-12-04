@@ -4633,6 +4633,19 @@ test('report charts: bar tops carry amounts, money gridlines never repeat', () =
   // 每格放不下时只标最高的一根
   const many = Array.from({ length: 30 }, (_, i) => (i === 7 ? 9000 : 6000));
   assert.deepEqual(vals(r.render('BarLine', { ...base, bars: many, future: many.map(() => false), fmt })), ['$9k']);
+  // 不传 line（真实净支出卡）：不画折线路径；出现负值柱时仍保留零轴线；传了 line（原卡）照常画虚线
+  const hasLine = (nodes: Node[]) => nodes.some((n) => n.props.strokeDasharray === '3 3');
+  const noLinePos = r.render('BarLine', { bars: [100, 200], labels: ['1月', '2月'], future: [false, false], tip: () => '' });
+  assert.equal(hasLine(noLinePos), false);
+  const noLineNeg = r.render('BarLine', { bars: [100, -50], labels: ['1月', '2月'], future: [false, false], tip: () => '', showNegVal: true, fmt });
+  assert.equal(hasLine(noLineNeg), false);
+  assert.equal(
+    noLineNeg.some((n) => n.type === 'line'),
+    true,
+  );
+  assert.deepEqual(vals(noLineNeg), ['$100', '−$50']);
+  const withLine = r.render('BarLine', { bars: [100, 200], line: [120, 120], labels: ['1月', '2月'], future: [false, false], tip: () => '' });
+  assert.equal(hasLine(withLine), true);
   // 走势图的金额刻度：全为 0、小额时也不出现重复标签
   const ticks = (values: number[]) =>
     r

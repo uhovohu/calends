@@ -211,14 +211,14 @@
     "carpoolIn": "Aus geteilten Abos erhalten",
     "proxyIn": "Für andere bezahlt erhalten",
     "netSpend": "Nettoausgaben",
-    "cashTitle": "Cash vs. Nettokosten",
+    "cashTitle": "Netto-Cashflow",
     "legendCash": "Netto-Cashflow",
-    "legendAccrual": "Nettokosten pro Monat",
     "legendInflow": "Nettozufluss",
-    "cashTip": "Netto-Cash {cash}\nNettokosten {cost}",
-    "next90": "Netto fällig in 90 Tagen",
-    "next90Hint": "Gesamtbetrag fällig − Forderungen im Zeitraum",
-    "next90Tip": "Gesamt fällig {out}\nForderungen {in}",
+    "tipOut": "Ausgaben {amount}",
+    "tipIn": "Einnahmen {amount}",
+    "tipNet": "Nettoausgaben {amount}",
+    "totalOut": "Gesamtausgaben",
+    "totalIn": "Gesamteinnahmen",
     "divider": "Unten: mein Platzanteil"
   }
 }

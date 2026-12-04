@@ -211,14 +211,14 @@
     "carpoolIn": "Shared plans received",
     "proxyIn": "Paid-for-others received",
     "netSpend": "Net spend",
-    "cashTitle": "Cash vs. net cost",
+    "cashTitle": "Net cash flow",
     "legendCash": "Net cash",
-    "legendAccrual": "Net cost per month",
     "legendInflow": "Net inflow",
-    "cashTip": "Net cash {cash}\nNet cost {cost}",
-    "next90": "Net due in next 90 days",
-    "next90Hint": "Full amount due − receivables in this window",
-    "next90Tip": "Full due {out}\nReceivables {in}",
+    "tipOut": "Paid out {amount}",
+    "tipIn": "Received {amount}",
+    "tipNet": "Net spend {amount}",
+    "totalOut": "Total paid out",
+    "totalIn": "Total received",
     "divider": "Below: my seat share"
   }
 }
