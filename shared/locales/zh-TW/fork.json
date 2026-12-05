@@ -5,8 +5,8 @@
     "mustTopUp": "{date} 前儲值 {amount}",
     "upcoming": "{end} 前要扣 {amount}，最近一筆 {date}",
     "noUpcoming": "{end} 前沒有扣款",
-    "next": "下次扣款 {date} {amount}",
-    "cardNext": "{date} 扣 {amount}",
+    "next": "{date} 前要扣 {amount}",
+    "cardNext": "{date} 前要扣 {amount}",
     "nextDate": "最近一筆 {date}",
     "topUp": "{date} 前儲值 {amount}",
     "dueBy": "{end} 前要扣"

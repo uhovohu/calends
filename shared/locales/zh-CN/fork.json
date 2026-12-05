@@ -1,14 +1,14 @@
 {
   "wallet": {
     "balance": "余额 {amount}\n{status}",
-    "covered": "还能扣 {count} 期，{date} 前充 {amount}",
-    "mustTopUp": "{date} 前充 {amount}",
+    "covered": "还能扣 {count} 期，{date} 前充值 {amount}",
+    "mustTopUp": "{date} 前充值 {amount}",
     "upcoming": "{end} 前要扣 {amount}，最近一笔 {date}",
     "noUpcoming": "{end} 前没有扣款",
-    "next": "下次扣款 {date} {amount}",
-    "cardNext": "{date} 扣 {amount}",
+    "next": "{date} 前要扣 {amount}",
+    "cardNext": "{date} 前要扣 {amount}",
     "nextDate": "最近一笔 {date}",
-    "topUp": "{date} 前充 {amount}",
+    "topUp": "{date} 前充值 {amount}",
     "dueBy": "{end} 前要扣"
   },
   "settings": {
