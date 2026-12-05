@@ -6,10 +6,11 @@
     "upcoming": "{end} 前要扣 {amount}，最近一笔 {date}",
     "noUpcoming": "{end} 前没有扣款",
     "next": "下次扣款 {date} {amount}",
-    "cardNext": "下次 {date} {amount}",
+    "cardNext": "{date} 扣 {amount}",
     "nextDate": "最近一笔 {date}",
-    "topUp": "{date} 前要充 {amount}",
-    "dueBy": "{end} 前要扣"
+    "topUp": "{date} 前充 {amount}",
+    "dueBy": "{end} 前要扣",
+    "nextYear": "明年 {date}"
   },
   "settings": {
     "title": "自定义功能",

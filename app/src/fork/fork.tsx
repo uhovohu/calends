@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { addDays, addMonths, chargeMethodId, diffDays, convert, runwayFor, type Charge, type Runway } from '../../../shared/billing.ts';
 import { amountTotal, formatTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
-import { cnDateAuto, money } from '../../../shared/format.ts';
+import { cnDateAuto, money, numericDate } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
 import type { AppState, PaymentMethod } from '../../../shared/types.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -98,6 +98,13 @@ export function nextLine(r: Runway, m: PaymentMethod, today: string): string {
   return next ? t('fork.wallet.next', { date: cnDateAuto(next.date, today), amount: money(-next.amountInMethod, m.currency) }) : t('wallet.card.noCharges');
 }
 
+/** 卡面上的短日期：今年「12/10」，明年「明年 11/25」，再往后带年份 */
+function shortDate(d: string, today: string): string {
+  const dy = Number(d.slice(0, 4)) - Number(today.slice(0, 4));
+  if (dy <= 0) return numericDate(d);
+  return dy === 1 ? t('fork.wallet.nextYear', { date: numericDate(d) }) : numericDate(d, { year: true });
+}
+
 /** 钱包页卡面：余额账户写余额、下一笔、要充多少；没记余额的写 30 天内要扣多少、最近一笔哪天 */
 export function cardFace(state: AppState, m: PaymentMethod, today: string, subs: number): { label: string; value: ReactNode; right: string; rightSub: string } {
   const r = runwayFor(m, state, today);
@@ -107,13 +114,13 @@ export function cardFace(state: AppState, m: PaymentMethod, today: string, subs:
       label: t('wallet.card.balance'),
       value: <FxAmount plain total={r.partial.current} ccy={m.currency} />,
       right: next
-        ? t('fork.wallet.cardNext', { date: cnDateAuto(next.date, today), amount: money(-next.amountInMethod, m.currency) })
+        ? t('fork.wallet.cardNext', { date: shortDate(next.date, today), amount: money(next.amountInMethod, m.currency) })
         : t('wallet.card.noCharges'),
       rightSub: r.incomplete
         ? totalNote(r.partial.current)
         : r.shortfall
           ? topUp != null
-            ? t('fork.wallet.topUp', { date: cnDateAuto(r.shortfall.date, today), amount: money(topUp, m.currency) })
+            ? t('fork.wallet.topUp', { date: shortDate(r.shortfall.date, today), amount: money(topUp, m.currency) })
             : t('wallet.card.low')
           : t('wallet.card.enough'),
     };
