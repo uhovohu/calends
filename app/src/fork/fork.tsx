@@ -1,7 +1,7 @@
 // 本仓库自加的钱包显示：不按月平均，只说真要扣的钱。
 // 原版逻辑不动，由设置里的开关切换；开着用这里，关掉回到原版。单独成文件，合并上游时不冲突。
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { addDays, chargeMethodId, convert, runwayFor, type Charge, type Runway } from '../../../shared/billing.ts';
+import { addDays, addMonths, chargeMethodId, convert, runwayFor, type Charge, type Runway } from '../../../shared/billing.ts';
 import { amountTotal, formatTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
 import { cnDateAuto, money } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
@@ -49,10 +49,14 @@ export const useNetReport = () => useSwitch('report-net');
 /** 钱包按真实扣款显示开没开；默认开 */
 export const useSimpleWallet = () => useSwitch('wallet-simple');
 
-/** 这个支付方式 days 天内（含今天）真要扣的钱：代付也从这张卡扣，一并算；退款、调整、失败的不算 */
-export function methodUpcoming(state: AppState, m: PaymentMethod, today: string, days = 30): { charges: Charge[]; total: FxTotal } {
-  const charges = allCharges(state, today, addDays(today, days), today, true).filter((c) => chargeMethodId(c) === m.id && !c.kind && c.amount > 0);
-  return { charges, total: sumTotals(charges.map((c) => amountTotal(c.amount, c.currency, convert(c.amount, c.currency, m.currency, state.fx)))) };
+/** 本月最后一天，如 2026-12-31 */
+export const monthEnd = (today: string) => addDays(addMonths(`${today.slice(0, 7)}-01`, 1), -1);
+
+/** 这个支付方式从今天到月底真要扣的钱：今天没过完，今天的也算；代付也从这张卡扣，一并算；退款、调整、失败的不算 */
+export function methodUpcoming(state: AppState, m: PaymentMethod, today: string): { charges: Charge[]; total: FxTotal; end: string } {
+  const end = monthEnd(today);
+  const charges = allCharges(state, today, end, today, true).filter((c) => chargeMethodId(c) === m.id && !c.kind && c.amount > 0);
+  return { charges, end, total: sumTotals(charges.map((c) => amountTotal(c.amount, c.currency, convert(c.amount, c.currency, m.currency, state.fx)))) };
 }
 
 /** 余额账户：下一笔扣款；余额不够时，要充多少才够付不够的那一笔（账户币种） */
@@ -68,9 +72,13 @@ export function runwayNext(r: Runway): { next?: Runway['forecast'][number]; topU
 /** 总览钱包一行的说明：余额账户写哪天前要充多少；没记余额的写 30 天内要扣多少 */
 export function briefStatus(state: AppState, m: PaymentMethod, r: Runway | undefined, today: string): string {
   if (!r) {
-    const { charges, total } = methodUpcoming(state, m, today);
-    if (!charges.length) return t('fork.wallet.noUpcoming');
-    return t('fork.wallet.upcoming', { amount: formatTotal(total, m.currency, { compact: true }), date: cnDateAuto(charges[0].date, today) });
+    const { charges, total, end } = methodUpcoming(state, m, today);
+    if (!charges.length) return t('fork.wallet.noUpcoming', { end: cnDateAuto(end, today) });
+    return t('fork.wallet.upcoming', {
+      end: cnDateAuto(end, today),
+      amount: formatTotal(total, m.currency, { compact: true }),
+      date: cnDateAuto(charges[0].date, today),
+    });
   }
   const balance = formatTotal(r.partial.current, m.currency, { compact: true });
   if (r.incomplete) return t('fork.wallet.balance', { amount: balance, status: totalNote(r.partial.current) });
@@ -109,9 +117,9 @@ export function cardFace(state: AppState, m: PaymentMethod, today: string, subs:
           : t('wallet.card.enough'),
     };
   }
-  const { charges, total } = methodUpcoming(state, m, today);
+  const { charges, total, end } = methodUpcoming(state, m, today);
   return {
-    label: t('fork.wallet.due30'),
+    label: t('fork.wallet.dueBy', { end: cnDateAuto(end, today) }),
     value: <FxAmount total={total} direction={-1} ccy={m.currency} />,
     right: charges.length ? t('fork.wallet.nextDate', { date: cnDateAuto(charges[0].date, today) }) : t('wallet.card.noCharges'),
     rightSub: total.incomplete ? totalNote(total) : m.last4 ? `•••• ${m.last4}` : subs ? t('wallet.card.subs', { count: subs }) : '',

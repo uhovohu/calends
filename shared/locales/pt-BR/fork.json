@@ -3,13 +3,13 @@
     "balance": "Balance {amount}\n{status}",
     "covered": "Covers {count} more, top up {amount} by {date}",
     "mustTopUp": "Top up {amount} by {date}",
-    "upcoming": "{amount} due in 30 days, next on {date}",
-    "noUpcoming": "No charges in 30 days",
+    "upcoming": "{amount} due by {end}, next on {date}",
+    "noUpcoming": "No charges by {end}",
     "next": "Next charge {date} {amount}",
     "cardNext": "Next {date} {amount}",
     "nextDate": "Next on {date}",
     "topUp": "Top up {amount} by {date}",
-    "due30": "Due in 30 days"
+    "dueBy": "Due by {end}"
   },
   "settings": {
     "title": "Custom features",

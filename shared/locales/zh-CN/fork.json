@@ -3,13 +3,13 @@
     "balance": "余额 {amount}\n{status}",
     "covered": "还能扣 {count} 期，{date} 前要充 {amount}",
     "mustTopUp": "{date} 前要充 {amount}",
-    "upcoming": "30 天内要扣 {amount}，最近一笔 {date}",
-    "noUpcoming": "30 天内没有扣款",
+    "upcoming": "{end} 前要扣 {amount}，最近一笔 {date}",
+    "noUpcoming": "{end} 前没有扣款",
     "next": "下次扣款 {date} {amount}",
     "cardNext": "下次 {date} {amount}",
     "nextDate": "最近一笔 {date}",
     "topUp": "{date} 前要充 {amount}",
-    "due30": "30 天内要扣"
+    "dueBy": "{end} 前要扣"
   },
   "settings": {
     "title": "自定义功能",
