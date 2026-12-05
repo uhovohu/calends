@@ -960,9 +960,10 @@ test('renewal rules: MCP create/update preview, read scope, dates, validation an
   const f = await setup();
   t.after(() => f.db.close());
   const before = await f.snapshot();
-  // 起始日按今天倒推 10 个月，续费日恒在两个月后，测试不随日期过期
-  const start = addMonths(todayIn('UTC'), -10);
-  const renewal = addMonths(start, 12);
+  const start = addDays(todayIn('UTC'), -10);
+  const expectedExpires = addMonths(start, 12);
+  const expectedNextCharge = addDays(expectedExpires, -30);
+  const expectedCancelBy = addDays(expectedNextCharge, -1);
   const args = {
     name: 'Fictional domain',
     category: 'Test',
@@ -981,9 +982,9 @@ test('renewal rules: MCP create/update preview, read scope, dates, validation an
   assert.equal(saved.isError, undefined, JSON.stringify(saved));
   const domain = (await f.snapshot()).subscriptions.find((s) => s.name === args.name)!;
   const detail = await f.call('get_subscription', { subscription: domain.id }, f.read);
-  assert.equal(detail.structuredContent.next_charge, addDays(renewal, -30));
-  assert.equal(detail.structuredContent.service_expires, renewal);
-  assert.equal(detail.structuredContent.cancel_by, addDays(renewal, -31));
+  assert.equal(detail.structuredContent.next_charge, expectedNextCharge);
+  assert.equal(detail.structuredContent.service_expires, expectedExpires);
+  assert.equal(detail.structuredContent.cancel_by, expectedCancelBy);
   const patch = { subscription: domain.id, set: { chargeLeadDays: 10, cancelLeadDays: 2 } };
   const original = await f.snapshot();
   assert.equal((await f.call('update_subscription', { ...patch, dry_run: true })).isError, undefined);

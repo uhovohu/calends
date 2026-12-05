@@ -4,6 +4,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { buildDaily, runScheduled, sendDigest, type Digest } from '../worker/notify.ts';
+import { sendTo } from '../worker/channels.ts';
+import { renderEmail } from '../worker/email.ts';
 import { MIGRATIONS } from '../worker/migrations.gen.ts';
 import type { Env } from '../worker/env.ts';
 import { DEFAULT_SETTINGS, type AppState } from './types.ts';
@@ -425,3 +427,160 @@ const addMonthsBack = () => {
   const d = new Date();
   return `${d.getUTCFullYear() - 1}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-15`;
 };
+
+test('自定义 Webhook 负载附带与邮件渠道一致的 html 正文，并保留 text 与 markdown', async () => {
+  const st = state();
+  st.subscriptions = [
+    {
+      id: 'sub-1',
+      name: 'Fictional Stream',
+      category: 'Tools',
+      tags: [],
+      price: 12.99,
+      currency: 'USD',
+      cycle: { unit: 'month', every: 1 },
+      start: '2026-01-04',
+      status: 'active',
+      icon: '/ai/claude.svg',
+    },
+  ];
+  const d = buildDaily(st, '2026-11-01')!;
+  assert.ok(d);
+  const site = 'https://calends.example.test';
+  const calls: Array<{ url: string; headers: Record<string, string>; body: Record<string, unknown> }> = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    calls.push({
+      url: String(input),
+      headers: (init?.headers ?? {}) as Record<string, string>,
+      body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>,
+    });
+    return new Response('ok', { status: 200 });
+  }) as typeof fetch;
+  try {
+    await sendTo(
+      { SITE_URL: site } as Env,
+      { id: 'wh', name: 'SMTP relay', kind: 'webhook', enabled: true, config: { url: 'https://relay.example.test/hook', header: 'Authorization: Bearer tok' } },
+      d,
+    );
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://relay.example.test/hook');
+  assert.equal(calls[0].headers.Authorization, 'Bearer tok');
+  const payload = calls[0].body;
+  assert.equal(payload.subject, d.subject);
+  assert.equal(payload.intro, d.intro);
+  assert.equal(payload.kind, 'daily');
+  assert.equal(payload.url, `${site}/`);
+  assert.equal(typeof payload.text, 'string');
+  assert.equal(typeof payload.markdown, 'string');
+  assert.equal(payload.html, renderEmail(d, site).html);
+  assert.equal(payload.inlineHtml, payload.html);
+  assert.deepEqual(payload.attachments, []);
+  assert.match(String(payload.html), /<!DOCTYPE html>/);
+  assert.ok(String(payload.html).includes(`${site}/icons/icon-192.png`));
+  assert.ok(String(payload.html).includes(`${site}/mail/ai/claude.png`));
+  assert.match(String(payload.html), /\$12\.99/);
+});
+
+test('自定义 Webhook 有静态资源绑定时同时提供 inlineHtml 与 CID base64 附件，内网 SITE_URL 也能正常内嵌图标', async () => {
+  const st = state();
+  st.subscriptions = [
+    {
+      id: 'sub-1',
+      name: 'Fictional Claude',
+      category: 'AI',
+      tags: [],
+      price: 20,
+      currency: 'USD',
+      cycle: { unit: 'month', every: 1 },
+      start: '2026-01-04',
+      status: 'active',
+      icon: '/ai/claude.svg',
+    },
+    {
+      id: 'sub-2',
+      name: 'Fictional Stream',
+      category: 'Tools',
+      tags: [],
+      price: 15,
+      currency: 'USD',
+      cycle: { unit: 'month', every: 1 },
+      start: '2026-01-04',
+      status: 'active',
+      icon: '/brands/netflix.webp',
+    },
+    {
+      id: 'sub-3',
+      name: 'External Icon',
+      category: 'Tools',
+      tags: [],
+      price: 5,
+      currency: 'USD',
+      cycle: { unit: 'month', every: 1 },
+      start: '2026-01-04',
+      status: 'active',
+      icon: 'https://cdn.example.test/ext.png',
+    },
+  ];
+  const d = buildDaily(st, '2026-11-01')!;
+  assert.ok(d);
+  const site = 'http://192.168.1.50:8787';
+  const pub = new URL('../app/public/', import.meta.url);
+  const assets = {
+    async fetch(req: Request) {
+      const { pathname } = new URL(req.url);
+      const bytes = readFileSync(new URL(pathname.slice(1), pub));
+      return new Response(bytes, {
+        status: 200,
+        headers: { 'content-type': pathname.endsWith('.webp') ? 'image/webp' : 'image/png', 'content-length': String(bytes.byteLength) },
+      });
+    },
+  } as unknown as Fetcher;
+
+  const calls: Array<{ body: Record<string, unknown> }> = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+    calls.push({ body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown> });
+    return new Response('ok', { status: 200 });
+  }) as typeof fetch;
+  try {
+    await sendTo(
+      { SITE_URL: site, ASSETS: assets } as Env,
+      { id: 'wh', name: 'Local SMTP relay', kind: 'webhook', enabled: true, config: { url: 'http://127.0.0.1:9000/hook' } },
+      d,
+    );
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+
+  assert.equal(calls.length, 1);
+  const payload = calls[0].body as {
+    html: string;
+    inlineHtml: string;
+    attachments: Array<{ cid: string; filename: string; contentType: string; encoding: string; content: string }>;
+  };
+  // html 保持原有绝对地址格式，兼容不处理附件的旧消费方
+  assert.equal(payload.html, renderEmail(d, site).html);
+  assert.ok(payload.html.includes(`${site}/icons/icon-192.png`));
+  assert.ok(payload.html.includes(`${site}/mail/ai/claude.png`));
+  assert.ok(payload.html.includes(`${site}/brands/netflix.webp`));
+  // inlineHtml 把所有站内资源改写成 cid:，并保留公网外链图片
+  assert.ok(payload.inlineHtml.includes('src="cid:calends-logo@calends"'));
+  assert.ok(payload.inlineHtml.includes('src="cid:mail-ai-claude@calends"'));
+  assert.ok(payload.inlineHtml.includes('src="cid:brands-netflix@calends"'));
+  assert.ok(payload.inlineHtml.includes('src="https://cdn.example.test/ext.png"'));
+  assert.ok(!payload.inlineHtml.includes(`src="${site}/`));
+  // attachments 与 inlineHtml 里的 cid 一一对应
+  const cidsInHtml = [...new Set([...payload.inlineHtml.matchAll(/src="cid:([^"]+)"/g)].map((m) => m[1]))];
+  assert.deepEqual(
+    payload.attachments.map((a) => a.cid),
+    cidsInHtml,
+  );
+  assert.equal(payload.attachments[0].filename, 'icon-192.png');
+  assert.equal(payload.attachments[0].contentType, 'image/png');
+  assert.equal(payload.attachments[0].encoding, 'base64');
+  assert.deepEqual(Buffer.from(payload.attachments[0].content, 'base64'), readFileSync(new URL('icons/icon-192.png', pub)));
+});

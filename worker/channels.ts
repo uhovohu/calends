@@ -3,7 +3,7 @@
 import { esc, relDays } from '../shared/format.ts';
 import { t } from '../shared/i18n.ts';
 import type { Channel } from '../shared/types.ts';
-import { renderEmail } from './email.ts';
+import { emailAssetPaths, loadEmailAttachments, renderEmail } from './email.ts';
 import type { Env } from './env.ts';
 import type { Digest, Row, Section } from './notify.ts';
 
@@ -213,14 +213,29 @@ export async function sendTo(env: Env, c: Channel, d: Digest): Promise<void> {
       return;
     }
     case 'webhook': {
+      const url = need(c, 'url', 'url');
       const headers: Record<string, string> = {};
       if (c.config.header?.includes(':')) {
         const [k, ...v] = c.config.header.split(':');
         headers[k.trim()] = v.join(':').trim();
       }
+      const html = renderEmail(d, site).html;
+      const { inline, attachments } = await loadEmailAttachments(env.ASSETS, emailAssetPaths(d));
+      const inlineHtml = attachments.length ? renderEmail(d, site, inline).html : html;
       await post(
-        need(c, 'url', 'url'),
-        { subject: d.subject, intro: d.intro, kind: d.kind, sections: d.sections, text: toText(d, site), markdown: toMarkdown(d, site), url: `${site}/` },
+        url,
+        {
+          subject: d.subject,
+          intro: d.intro,
+          kind: d.kind,
+          sections: d.sections,
+          text: toText(d, site),
+          markdown: toMarkdown(d, site),
+          html,
+          inlineHtml,
+          attachments,
+          url: `${site}/`,
+        },
         headers,
       );
       return;
