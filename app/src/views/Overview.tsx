@@ -1,3 +1,4 @@
+import { briefStatus, useSimpleWallet } from '../fork/fork.tsx';
 import { useSnapshotRender } from '../snapshot-render.tsx';
 import { chargeTotal, chargesTotal, formatTotal, scaleTotal, totalDifference, totalNote, totalRatio } from '../../../shared/fx-total.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -526,6 +527,7 @@ function DueSoon({ state, today, onOpen }: { state: AppState; today: string; onO
 
 /** 钱包小结：余额账户还能撑多久 */
 function WalletBrief({ state, today }: { state: AppState; today: string }) {
+  const [simple] = useSimpleWallet();
   const rows = state.methods
     .filter((m) => BALANCE_KINDS.includes(m.kind) && state.subscriptions.some((s) => s.methodId === m.id))
     .map((m) => ({ m, r: runwayFor(m, state, today) }));
@@ -547,7 +549,17 @@ function WalletBrief({ state, today }: { state: AppState; today: string }) {
             <MethodMark m={m} size={28} />
             <span className="nm">
               <b>{m.name}</b>
-              {r ? (
+              {simple ? (
+                // 本仓库自加：写清楚要充多少；没记余额的写 30 天内要扣多少（app/src/fork）
+                <>
+                  <small>{copyParts(briefStatus(state, m, r, today))}</small>
+                  {r && (
+                    <div className="wal-bar">
+                      <i className={days != null && days <= 7 ? 'out' : days != null && days <= 30 ? 'low' : ''} style={{ width: `${Math.max(3, pct)}%` }} />
+                    </div>
+                  )}
+                </>
+              ) : r ? (
                 <>
                   <small>
                     {copyParts(

@@ -1,3 +1,4 @@
+import { useNetReport } from '../fork/fork.tsx';
 import { Composition } from '../components/Composition.tsx';
 import { chargesTotal, emptyTotal, formatTotal, scaleTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -141,6 +142,8 @@ export function Report({
       </div>
     </>
   );
+  // 本仓库自加的真实净支出三张卡，设置里可关
+  const [netOn] = useNetReport();
   const pageRef = useRef<HTMLDivElement>(null);
   // 手机一行放不下长文案，只写「分享」
   const narrow = useMedia('(max-width: 860px)');
@@ -170,12 +173,16 @@ export function Report({
         <div className="page fade-in stack" ref={pageRef}>
           {all ? (
             <>
-              <AllHero state={state} today={today} net />
-              <NetBreakdownCard state={state} today={today} year={null} onOpen={onOpen} />
-              <CashCard state={state} today={today} year={null} net />
-              <div className="report-divider" role="separator">
-                <span>{t('report.net.divider')}</span>
-              </div>
+              {netOn && (
+                <>
+                  <AllHero state={state} today={today} net />
+                  <NetBreakdownCard state={state} today={today} year={null} onOpen={onOpen} />
+                  <CashCard state={state} today={today} year={null} net />
+                  <div className="report-divider" role="separator">
+                    <span>{t('report.net.divider')}</span>
+                  </div>
+                </>
+              )}
               <AllHero state={state} today={today} />
               <AllCard state={state} today={today} first={first} onOpen={onOpen} />
               <CashCard state={state} today={today} year={null} />
@@ -186,12 +193,16 @@ export function Report({
             </>
           ) : (
             <>
-              <Hero state={state} today={today} year={year} net />
-              <NetBreakdownCard state={state} today={today} year={year} onOpen={onOpen} />
-              <CashCard state={state} today={today} year={year} net />
-              <div className="report-divider" role="separator">
-                <span>{t('report.net.divider')}</span>
-              </div>
+              {netOn && (
+                <>
+                  <Hero state={state} today={today} year={year} net />
+                  <NetBreakdownCard state={state} today={today} year={year} onOpen={onOpen} />
+                  <CashCard state={state} today={today} year={year} net />
+                  <div className="report-divider" role="separator">
+                    <span>{t('report.net.divider')}</span>
+                  </div>
+                </>
+              )}
               <Hero state={state} today={today} year={year} />
               <YearCard state={state} today={today} year={year} onOpen={onOpen} />
               <CashCard state={state} today={today} year={year} />

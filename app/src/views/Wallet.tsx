@@ -1,3 +1,4 @@
+import { cardFace, nextLine, useSimpleWallet } from '../fork/fork.tsx';
 import { ConfirmButton } from '../components/ConfirmButton.tsx';
 import { formatTotal, sumTotals, totalNote } from '../../../shared/fx-total.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -45,7 +46,21 @@ import { t } from '../../../shared/i18n.ts';
 import { tx } from '../i18n.ts';
 import { useMoneyPair } from '../components/MoneyPair.tsx';
 
-function RunwayCard({ r, today, state, flat, detailsOnly }: { r: Runway; today: string; state: AppState; flat?: boolean; detailsOnly?: boolean }) {
+function RunwayCard({
+  r,
+  today,
+  state,
+  flat,
+  detailsOnly,
+  simple,
+}: {
+  r: Runway;
+  today: string;
+  state: AppState;
+  flat?: boolean;
+  detailsOnly?: boolean;
+  simple?: boolean;
+}) {
   // 大字 / 小字金额跟随显示货币设置
   const pair = useMoneyPair(state);
   const m = r.method;
@@ -61,7 +76,9 @@ function RunwayCard({ r, today, state, flat, detailsOnly }: { r: Runway; today: 
           <div style={{ fontWeight: 600 }}>{m.name}</div>
           {!detailsOnly && (
             <div className="muted" style={{ fontSize: 'var(--fs-1)' }}>
-              {t('wallet.runway.drain', { amount: formatTotal(r.partial.monthlyDrain, m.currency, { direction: -1, compact: true }) })}
+              {simple
+                ? nextLine(r, m, today)
+                : t('wallet.runway.drain', { amount: formatTotal(r.partial.monthlyDrain, m.currency, { direction: -1, compact: true }) })}
             </div>
           )}
         </div>
@@ -197,6 +214,7 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
   const [open, setOpen] = useState<string | null>(null);
   const ro = !!state.readonly;
   const live = liveSubs(state, today);
+  const [simple] = useSimpleWallet();
   const unassigned = live.filter((s) => !s.methodId || !state.methods.some((m) => m.id === s.methodId));
   const sharedCount = state.subscriptions.filter((s) => s.share).length;
   const opened = state.methods.find((m) => m.id === open);
@@ -251,24 +269,31 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
                   const monthly = sumTotals(liveHere.map((s) => monthlyTotal(state, s, today, m.id, false, m.currency)));
                   return (
                     <SortableCard key={m.id} m={m} onOpen={() => setOpen(m.id)}>
-                      <CardFace
-                        m={m}
-                        // 设了余额的账户主数字是余额，右下是每月扣多少、还能扣几期；没有余额的卡主数字是每月支出
-                        label={r ? t('wallet.card.balance') : t('wallet.card.monthlySpend')}
-                        value={r ? <FxAmount plain total={r.partial.current} ccy={m.currency} /> : <FxAmount total={monthly} direction={-1} ccy={m.currency} />}
-                        right={
-                          r && r.monthlyDrain > 0
-                            ? t('wallet.runway.drain', { amount: formatTotal(r.partial.monthlyDrain, m.currency, { direction: -1, compact: true }) })
-                            : t('wallet.card.subs', { count: liveHere.length })
-                        }
-                        rightSub={
-                          !r && monthly.incomplete
-                            ? totalNote(monthly)
-                            : r && r.monthlyDrain > 0
-                              ? t('wallet.card.subs', { count: liveHere.length })
-                              : cardHint(m, r)
-                        }
-                      />
+                      {simple ? (
+                        // 本仓库自加：不按月平均，写下一笔和要充多少（app/src/fork）
+                        <CardFace m={m} {...cardFace(state, m, today, liveHere.length)} />
+                      ) : (
+                        <CardFace
+                          m={m}
+                          // 设了余额的账户主数字是余额，右下是每月扣多少、还能扣几期；没有余额的卡主数字是每月支出
+                          label={r ? t('wallet.card.balance') : t('wallet.card.monthlySpend')}
+                          value={
+                            r ? <FxAmount plain total={r.partial.current} ccy={m.currency} /> : <FxAmount total={monthly} direction={-1} ccy={m.currency} />
+                          }
+                          right={
+                            r && r.monthlyDrain > 0
+                              ? t('wallet.runway.drain', { amount: formatTotal(r.partial.monthlyDrain, m.currency, { direction: -1, compact: true }) })
+                              : t('wallet.card.subs', { count: liveHere.length })
+                          }
+                          rightSub={
+                            !r && monthly.incomplete
+                              ? totalNote(monthly)
+                              : r && r.monthlyDrain > 0
+                                ? t('wallet.card.subs', { count: liveHere.length })
+                                : cardHint(m, r)
+                          }
+                        />
+                      )}
                     </SortableCard>
                   );
                 })}
@@ -375,6 +400,7 @@ function MethodSheet({
   onTopup: (current: number) => void;
   onOpen: (s: Subscription) => void;
 }) {
+  const [simple] = useSimpleWallet();
   const r = runwayFor(m, state, today);
   // 关联订阅：还在用的（含买断）在前，已退订、被停用的排到后面；同组内保持原有顺序
   const stopped = (s: Subscription) => isStopped(effectiveStatus(bundleView(s, state.subscriptions), today));
@@ -413,7 +439,7 @@ function MethodSheet({
       <div className="stack" style={{ gap: 18 }}>
         {r && (
           <div className="card">
-            <RunwayCard r={r} today={today} state={state} flat />
+            <RunwayCard r={r} today={today} state={state} flat simple={simple} />
           </div>
         )}
         {r && liveExpiry(m, today) && (

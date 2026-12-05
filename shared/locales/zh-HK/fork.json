@@ -1,0 +1,20 @@
+{
+  "wallet": {
+    "balance": "餘額 {amount}\n{status}",
+    "covered": "還能扣 {count} 期，{date} 前要增值 {amount}",
+    "mustTopUp": "{date} 前要增值 {amount}",
+    "upcoming": "30 日內要扣 {amount}，最近一筆 {date}",
+    "noUpcoming": "30 日內沒有扣款",
+    "next": "下次扣款 {date} {amount}",
+    "cardNext": "下次 {date} {amount}",
+    "nextDate": "最近一筆 {date}",
+    "topUp": "{date} 前要增值 {amount}",
+    "due30": "30 日內要扣"
+  },
+  "settings": {
+    "title": "自訂功能",
+    "hint": "關掉就恢復原版顯示。",
+    "wallet": "錢包按實際扣款顯示",
+    "netReport": "報表頂部的實際淨支出"
+  }
+}

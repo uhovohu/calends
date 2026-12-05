@@ -1,3 +1,4 @@
+import { ForkSettings } from '../fork/fork.tsx';
 import { collectCurrencyOf } from '../../../shared/billing.ts';
 import { copyParts } from '../components/copy.tsx';
 import { base } from '../base.ts';
@@ -476,6 +477,9 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
         </Group>
 
         <ChannelsGroup state={state} />
+
+        {/* 本仓库自加功能的开关（app/src/fork） */}
+        <ForkSettings />
 
         <Group title={t('settings.books.title')}>
           <Cell label={t('settings.books.defaultMethod')}>
