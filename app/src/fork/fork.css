@@ -1,0 +1,16 @@
+/* 本仓库自加：钱包按真实扣款显示时的卡面排版（开关关掉时 .fork-simple 不存在，全部回到原版） */
+
+/* 右上角的国旗、卡组织标、币种不被长名称挤出卡片 */
+.fork-simple .pc-top > :last-child {
+  flex-shrink: 0;
+}
+/* 名称（邮箱已在 @ 前换行）完整显示，不省略 */
+.fork-simple .pc-id .pc-name,
+.fork-simple .ac-name {
+  min-width: 0;
+  white-space: pre-line;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}

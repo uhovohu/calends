@@ -9,8 +9,7 @@
     "cardNext": "{amount} on {date}",
     "nextDate": "Next on {date}",
     "topUp": "Top up {amount} by {date}",
-    "dueBy": "Due by {end}",
-    "nextYear": "{date} next year"
+    "dueBy": "Due by {end}"
   },
   "settings": {
     "title": "Custom features",

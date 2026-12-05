@@ -1,4 +1,4 @@
-import { cardFace, nextLine, useSimpleWallet } from '../fork/fork.tsx';
+import { cardFace, nextLine, splitAccount, useSimpleWallet } from '../fork/fork.tsx';
 import { ConfirmButton } from '../components/ConfirmButton.tsx';
 import { formatTotal, sumTotals, totalNote } from '../../../shared/fx-total.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -261,7 +261,7 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
             }}
           >
             <SortableContext items={state.methods.map((m) => m.id)} strategy={rectSortingStrategy} disabled={ro}>
-              <div className={`wallet-grid ${dragging ? 'dragging' : ''}`}>
+              <div className={`wallet-grid ${dragging ? 'dragging' : ''} ${simple ? 'fork-simple' : ''}`}>
                 {state.methods.map((m) => {
                   const liveHere = live.filter((s) => paysWith(s, m, today));
                   const r = runwayFor(m, state, today);
@@ -271,7 +271,7 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
                     <SortableCard key={m.id} m={m} onOpen={() => setOpen(m.id)}>
                       {simple ? (
                         // 本仓库自加：不按月平均，写下一笔和要充多少（app/src/fork）
-                        <CardFace m={m} {...cardFace(state, m, today, liveHere.length)} />
+                        <CardFace m={{ ...m, name: splitAccount(m.name) }} {...cardFace(state, m, today, liveHere.length)} />
                       ) : (
                         <CardFace
                           m={m}
