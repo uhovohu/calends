@@ -2,53 +2,78 @@
 
 /* 手机一行两张卡：第一行左边图标、右边国旗 / 卡组织标 / 币种，第二行完整账号；两边的标识都缩小 */
 @media (max-width: 520px) {
-  /* 右上角标识一律贴卡片右边，不随账号长短左右漂 */
-  .fork-simple .pc-top {
+  /* <button class="paycard"> 在 Safari/WebKit 下 flex column 交叉轴默认不拉伸，显式 stretch 保证头尾满宽 */
+  .fork-simple .paycard {
+    align-items: stretch;
+  }
+  /* 顶部区域满宽，作为右上角标识的定位参照 */
+  .fork-simple .paycard .pc-top {
+    position: relative;
     align-items: flex-start;
     align-self: stretch;
     width: 100%;
   }
-  .fork-simple .pc-top > :last-child {
+  /* 右上角标识一律贴第一行最右边，既不随账号长短漂移，也不挤占第二行账号宽度 */
+  .fork-simple .paycard .pc-top > :last-child {
+    position: absolute;
+    top: 0;
+    right: 0;
     flex-shrink: 0;
     margin-left: auto;
   }
-  .fork-simple .pc-id,
-  .fork-simple.wallet-grid .paycard.apple .pc-id {
+  .fork-simple .paycard .pc-id,
+  .fork-simple .paycard.apple .pc-id {
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
+    width: 100%;
   }
-  /* 账号只占一行：字号按卡宽缩小到放得下，实在放不下才省略 */
-  .fork-simple .pc-id .pc-name,
-  .fork-simple .ac-name {
+  /* 无图标的卡（如未设 logo 的商家余额）：第一行留给右上角币种，账号从第二行满宽排起，与带图标卡片对齐且不撞币种 */
+  .fork-simple .paycard:not(.apple) .pc-top:not(:has(.pc-logo)) .pc-id {
+    padding-top: 26px;
+  }
+  /* 账号只占一行：满宽排布并按卡宽缩小字号，实在放不下才省略 */
+  .fork-simple .paycard .pc-id .pc-name,
+  .fork-simple .paycard .ac-name {
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: clamp(11px, 7.2cqw, 15px);
+    font-size: clamp(11px, 8cqw, 15px);
     line-height: 1.25;
   }
-  .fork-simple .pc-logo {
+  .fork-simple .paycard .ac-name {
+    letter-spacing: -0.01em;
+  }
+  /* 左侧图标和右侧标识均比电脑版小一号 */
+  .fork-simple .paycard .pc-logo {
     width: 20px;
     height: 20px;
   }
-  .fork-simple .pc-logo.wide {
+  .fork-simple .paycard .pc-logo.wide {
     width: 52px;
     height: 18px;
   }
-  .fork-simple .ac-logo {
+  .fork-simple .paycard .ac-logo {
     width: 22px;
     height: 22px;
   }
-  .fork-simple .ac-flag .flag-img {
+  .fork-simple .paycard .ac-flag {
+    display: flex;
+    align-items: center;
+    height: 22px;
+  }
+  .fork-simple .paycard .ac-flag .flag-img {
     width: 18px;
     height: 13px;
   }
-  .fork-simple .pc-top .net-mark {
+  .fork-simple .paycard .pc-top .net-mark {
     height: 18px !important;
+    width: auto;
   }
-  .fork-simple .pc-ccy {
+  .fork-simple .paycard .pc-ccy {
     font-size: 10px;
+    line-height: 1.2;
     padding: 2px 5px;
   }
 }
