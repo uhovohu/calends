@@ -2,11 +2,15 @@
 
 /* 手机一行两张卡：第一行左边图标、右边国旗 / 卡组织标 / 币种，第二行完整账号；两边的标识都缩小 */
 @media (max-width: 520px) {
+  /* 右上角标识一律贴卡片右边，不随账号长短左右漂 */
   .fork-simple .pc-top {
     align-items: flex-start;
+    align-self: stretch;
+    width: 100%;
   }
   .fork-simple .pc-top > :last-child {
     flex-shrink: 0;
+    margin-left: auto;
   }
   .fork-simple .pc-id,
   .fork-simple.wallet-grid .paycard.apple .pc-id {
@@ -14,14 +18,14 @@
     align-items: stretch;
     gap: 6px;
   }
-  /* 账号一行写完，太长就在卡内折行，不省略也不切掉 */
+  /* 账号只占一行：字号按卡宽缩小到放得下，实在放不下才省略 */
   .fork-simple .pc-id .pc-name,
   .fork-simple .ac-name {
     min-width: 0;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(11px, 7.2cqw, 15px);
     line-height: 1.25;
   }
   .fork-simple .pc-logo {
