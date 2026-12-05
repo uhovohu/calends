@@ -191,27 +191,5 @@
     "title": "Komposisi pengeluaran",
     "recent": "12 bulan terakhir",
     "before": "12 bulan sebelumnya"
-  },
-  "net": {
-    "heroLabel": "Pengeluaran bersih tahunan",
-    "allLabel": "Pengeluaran bersih total",
-    "breakdownSub": "Dibayar {out} − Diterima {in}",
-    "paid": "Dibayar (bersih)",
-    "pending": "Menunggu (bersih)",
-    "detailTitle": "Rincian pengeluaran bersih",
-    "allDetailTitle": "Rincian bersih total",
-    "out": "Dibayar",
-    "carpoolIn": "Diterima dari patungan",
-    "proxyIn": "Diterima dari talangan",
-    "netSpend": "Pengeluaran bersih",
-    "cashTitle": "Arus kas bersih",
-    "legendCash": "Kas bersih",
-    "legendInflow": "Arus masuk bersih",
-    "tipOut": "Pengeluaran {amount}",
-    "tipIn": "Pemasukan {amount}",
-    "tipNet": "Pengeluaran bersih {amount}",
-    "totalOut": "Total pengeluaran",
-    "totalIn": "Total pemasukan",
-    "divider": "Di bawah: porsi kursi saya"
   }
 }

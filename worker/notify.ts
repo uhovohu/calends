@@ -218,7 +218,7 @@ export function buildDaily(state: AppState, today: string): Digest | undefined {
     }
   }
 
-  // 合租：成员的「已付至」快到或已过，提醒去收下一期；到期前 3 天、当天，逾期后再提醒几次
+  // 合租：成员的「已付至」快到或已过，提醒去收下一期；到期前 7 天、3 天、当天，逾期后再提醒几次
   const collect = settings.collectCurrency ?? base;
   for (const s of state.subscriptions) {
     if (s.share?.role !== 'owner' || !['active', 'ending'].includes(effectiveStatus(s, today))) continue;
@@ -229,7 +229,7 @@ export function buildDaily(state: AppState, today: string): Digest | undefined {
       if ((s.end && due > s.end) || (m.left && due >= m.left)) continue;
       const d = diffDays(today, due);
       // 逾期后第 7、14 天提醒，之后每 30 天提醒一次，避免天天打扰
-      if (!(d === 3 || d === 0 || d === -7 || d === -14 || (d < 0 && -d % 30 === 0))) continue;
+      if (!((d === 7 && state.prefs?.['fork:carpool-no-7d'] === 'off') || d === 3 || d === 0 || d === -7 || d === -14 || (d < 0 && -d % 30 === 0))) continue;
       const every = memberBillMonths(s, m, due);
       const period = memberCollection(s, m, due, collect);
       // 缺汇率时显示「—」，不显示成 0

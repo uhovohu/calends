@@ -183,27 +183,5 @@
     "title": "支出结构对比",
     "recent": "近 12 个月",
     "before": "前 12 个月"
-  },
-  "net": {
-    "heroLabel": "全年净支出",
-    "allLabel": "累计净支出",
-    "breakdownSub": "付出 {out} − 收回 {in}",
-    "paid": "已扣款（净）",
-    "pending": "待扣款（净）",
-    "detailTitle": "净支出明细",
-    "allDetailTitle": "累计净支出明细",
-    "out": "付出去",
-    "carpoolIn": "合租收回",
-    "proxyIn": "代付收回",
-    "netSpend": "净支出",
-    "cashTitle": "净现金流",
-    "legendCash": "当月净支出",
-    "legendInflow": "收回多于付出",
-    "tipOut": "支出 {amount}",
-    "tipIn": "收入 {amount}",
-    "tipNet": "净支出 {amount}",
-    "totalOut": "总支出",
-    "totalIn": "总收入",
-    "divider": "以下按我的座位份额计算"
   }
 }

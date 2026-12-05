@@ -15,6 +15,31 @@
     "title": "Custom features",
     "hint": "Turn off to restore the original display.",
     "wallet": "Wallet shows actual charges",
-    "netReport": "Net spend at the top of Reports"
+    "netReport": "Net spend at the top of Reports",
+    "iconRadius": "Proportional subscription icon corners",
+    "domainIconFill": "Fill uploaded domain icons",
+    "carpoolNo7d": "Carpool reminders only 3 days before and on due date"
+  },
+  "net": {
+    "heroLabel": "Chi tiêu ròng cả năm",
+    "allLabel": "Tổng chi tiêu ròng",
+    "breakdownSub": "Đã chi {out} − Đã thu {in}",
+    "paid": "Đã trừ (ròng)",
+    "pending": "Sắp trừ (ròng)",
+    "detailTitle": "Chi tiết chi tiêu ròng",
+    "allDetailTitle": "Chi tiết chi tiêu ròng tổng",
+    "out": "Đã chi",
+    "carpoolIn": "Thu từ gói dùng chung",
+    "proxyIn": "Thu từ thanh toán hộ",
+    "netSpend": "Chi tiêu ròng",
+    "cashTitle": "Dòng tiền ròng",
+    "legendCash": "Chi ròng tháng",
+    "legendInflow": "Thu nhiều hơn chi",
+    "tipOut": "Chi ra {amount}",
+    "tipIn": "Thu vào {amount}",
+    "tipNet": "Chi tiêu ròng {amount}",
+    "totalOut": "Tổng chi",
+    "totalIn": "Tổng thu",
+    "divider": "Bên dưới: theo phần suất của tôi"
   }
 }

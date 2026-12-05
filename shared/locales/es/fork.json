@@ -15,6 +15,31 @@
     "title": "Custom features",
     "hint": "Turn off to restore the original display.",
     "wallet": "Wallet shows actual charges",
-    "netReport": "Net spend at the top of Reports"
+    "netReport": "Net spend at the top of Reports",
+    "iconRadius": "Proportional subscription icon corners",
+    "domainIconFill": "Fill uploaded domain icons",
+    "carpoolNo7d": "Carpool reminders only 3 days before and on due date"
+  },
+  "net": {
+    "heroLabel": "Gasto neto anual",
+    "allLabel": "Gasto neto acumulado",
+    "breakdownSub": "Pagado {out} − Recibido {in}",
+    "paid": "Pagado (neto)",
+    "pending": "Pendiente (neto)",
+    "detailTitle": "Desglose de gasto neto",
+    "allDetailTitle": "Desglose neto acumulado",
+    "out": "Pagado",
+    "carpoolIn": "Recibido de planes compartidos",
+    "proxyIn": "Recibido de pagos por otros",
+    "netSpend": "Gasto neto",
+    "cashTitle": "Flujo de efectivo neto",
+    "legendCash": "Efectivo neto",
+    "legendInflow": "Ingreso neto",
+    "tipOut": "Gastos {amount}",
+    "tipIn": "Ingresos {amount}",
+    "tipNet": "Gasto neto {amount}",
+    "totalOut": "Gasto total",
+    "totalIn": "Ingresos totales",
+    "divider": "Abajo: mi parte de plaza"
   }
 }

@@ -1,4 +1,5 @@
 import { isDataIcon, isImageIcon, registrarIcon } from '../../../shared/icon.ts';
+import { useDomainIconFill } from '../fork/fork.tsx';
 import './ui.css';
 import { base } from '../base.ts';
 import type { ReactNode as ComponentChildren } from 'react';
@@ -34,11 +35,11 @@ export function SubIcon({ sub, size = 40, proxied, parent }: { sub: IconSub; siz
 function SubIconBase({ sub, size = 40, proxied }: { sub: IconSub; size?: number; proxied?: boolean }) {
   // failed 是模块级的集合，React Compiler 看不到它的变化：用 tried 计数让「挑哪张图」随失败重新计算
   const [tried, force] = useState(0);
+  const [domainIconFill] = useDomainIconFill();
   const tint = catColor(sub.category);
   const style = { '--s': `${size}px`, '--tint': tint } as Record<string, string>;
-  // 域名用注册商的图标，不用各自的站点图标：默认 Cloudflare，其他注册商在 icon 里填它的图标；
-  // 上传的内嵌图片已是做好的整块图标，按普通订阅图标铺满显示
-  if (isDomainCat(sub.category) && !isDataIcon(sub.icon)) {
+  // 域名用注册商的图标，不用各自的站点图标：默认 Cloudflare，其他注册商在 icon 里填它的图标
+  if (isDomainCat(sub.category) && !(domainIconFill && isDataIcon(sub.icon))) {
     const reg = registrarIcon(sub.icon);
     return (
       <span className="ico domain" style={style}>

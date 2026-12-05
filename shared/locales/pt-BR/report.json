@@ -198,27 +198,5 @@
     "title": "Composição dos gastos",
     "recent": "Últimos 12 meses",
     "before": "12 meses anteriores"
-  },
-  "net": {
-    "heroLabel": "Gasto líquido anual",
-    "allLabel": "Gasto líquido total",
-    "breakdownSub": "Pago {out} − Recebido {in}",
-    "paid": "Pago (líquido)",
-    "pending": "Pendente (líquido)",
-    "detailTitle": "Detalhamento líquido",
-    "allDetailTitle": "Detalhamento líquido total",
-    "out": "Pago",
-    "carpoolIn": "Recebido de planos compartilhados",
-    "proxyIn": "Recebido de pagamentos por terceiros",
-    "netSpend": "Gasto líquido",
-    "cashTitle": "Fluxo de caixa líquido",
-    "legendCash": "Caixa líquido",
-    "legendInflow": "Entrada líquida",
-    "tipOut": "Despesas {amount}",
-    "tipIn": "Receitas {amount}",
-    "tipNet": "Gasto líquido {amount}",
-    "totalOut": "Total de despesas",
-    "totalIn": "Total de receitas",
-    "divider": "Abaixo: minha cota"
   }
 }

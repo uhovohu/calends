@@ -92,3 +92,45 @@
     flex-shrink: 0;
   }
 }
+
+/* 本仓库自加：订阅图标统一圆角（按边长 22.5%，macOS 图标比例；开关关掉时 .fork-icon-radius 不存在，回到原版） */
+html.fork-icon-radius .ico,
+html.fork-icon-radius .ico-parent .ico,
+html.fork-icon-radius .rc-row .ico,
+html.fork-icon-radius .sc-head .ico,
+html.fork-icon-radius .tlc-head .ico,
+html.fork-icon-radius .sp-icon .ico,
+html.fork-icon-radius .sy-head .ico,
+html.fork-icon-radius .ps-wall .ico,
+html.fork-icon-radius .ps-wall > span.s1 .ico,
+html.fork-icon-radius .dt-head > .ico,
+html.fork-icon-radius .dt-head > .ico-linked > .ico,
+html.fork-icon-radius .pubs-chip .ico {
+  border-radius: calc(var(--s) * 0.225);
+}
+
+/* 本仓库自加：报表顶部真实净支出三张卡的辅助样式与分割线 */
+.fork-net-hero .hero-delta + .hero-delta {
+  margin-top: 4px;
+}
+.report-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: var(--label-3);
+  font-size: var(--fs-1);
+}
+.report-divider::before,
+.report-divider::after {
+  content: '';
+  flex: 1;
+  height: var(--hairline);
+  background: var(--sep);
+}
+.net-cash .bl-col:not(.future) i.neg {
+  background: var(--gain);
+}
+.net-cash .bl-col:not(.future):hover i.neg {
+  background: color-mix(in srgb, var(--gain) 82%, var(--ink));
+}

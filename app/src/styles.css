@@ -506,8 +506,7 @@ a {
   width: var(--s);
   height: var(--s);
   flex-shrink: 0;
-  /* 圆角按边长比例（macOS 图标比例），大小图标一样圆 */
-  border-radius: calc(var(--s) * 0.225);
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -559,6 +558,7 @@ a {
   padding: 3px;
 }
 .ico-parent .ico {
+  border-radius: calc(var(--radius-sm) * 0.8);
 }
 
 /* 支付方式徽标 */
@@ -2103,25 +2103,6 @@ a {
   font-size: var(--fs-2);
   flex-wrap: wrap;
 }
-.hero-delta + .hero-delta {
-  margin-top: 4px;
-}
-/* 真实净支出卡与原座位份额报表之间的分割线 */
-.report-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 4px 0;
-  color: var(--label-3);
-  font-size: var(--fs-1);
-}
-.report-divider::before,
-.report-divider::after {
-  content: '';
-  flex: 1;
-  height: var(--hairline);
-  background: var(--sep);
-}
 .chip-d {
   font-weight: 700;
   font-size: var(--fs-1);
@@ -2592,12 +2573,6 @@ a {
 /* 负值柱从横轴向下长：圆角在下 */
 .bl-col i.neg {
   border-radius: 0 0 var(--bar-radius) var(--bar-radius);
-}
-.net-cash .bl-col:not(.future) i.neg {
-  background: var(--gain);
-}
-.net-cash .bl-col:not(.future):hover i.neg {
-  background: color-mix(in srgb, var(--gain) 82%, var(--ink));
 }
 /* 柱顶金额：居中贴在柱子上方 */
 .bl-val {
@@ -7272,6 +7247,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
 }
 .rc-row .ico {
   --s: 16px !important;
+  border-radius: var(--radius-sm);
   filter: grayscale(1) contrast(1.1);
 }
 .rc-n {
@@ -8363,6 +8339,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   gap: 12px;
 }
 .sc-head .ico {
+  border-radius: var(--radius-sm);
 }
 .sc-head b {
   display: block;
@@ -8421,6 +8398,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   margin-bottom: 18px;
 }
 .tlc-head .ico {
+  border-radius: var(--radius-sm);
 }
 .tlc-head b {
   display: block;
@@ -8512,6 +8490,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   place-items: center;
 }
 .sp-icon .ico {
+  border-radius: var(--radius-sm);
   box-shadow: none;
 }
 .sp-name {
@@ -8568,6 +8547,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   gap: 10px;
 }
 .sy-head .ico {
+  border-radius: var(--radius-sm);
 }
 .sy-head b {
   display: block;
@@ -8731,10 +8711,12 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
 .ps-wall .ico {
   width: 72% !important;
   height: 72% !important;
+  border-radius: var(--radius-sm);
 }
 .ps-wall > span.s1 .ico {
   width: 78% !important;
   height: 78% !important;
+  border-radius: var(--radius-sm);
 }
 
 /* 机打小票：热敏纸、等宽字、字符分隔线，墨迹略微晕开 */

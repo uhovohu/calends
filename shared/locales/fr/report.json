@@ -198,27 +198,5 @@
     "title": "Répartition des dépenses",
     "recent": "12 derniers mois",
     "before": "12 mois précédents"
-  },
-  "net": {
-    "heroLabel": "Dépense nette annuelle",
-    "allLabel": "Dépense nette cumulée",
-    "breakdownSub": "Payé {out} − Reçu {in}",
-    "paid": "Payé (net)",
-    "pending": "À venir (net)",
-    "detailTitle": "Détail des dépenses nettes",
-    "allDetailTitle": "Détail net cumulé",
-    "out": "Payé",
-    "carpoolIn": "Reçu des partages",
-    "proxyIn": "Reçu des paiements pour tiers",
-    "netSpend": "Dépense nette",
-    "cashTitle": "Flux de trésorerie net",
-    "legendCash": "Flux net",
-    "legendInflow": "Entrée nette",
-    "tipOut": "Dépenses {amount}",
-    "tipIn": "Revenus {amount}",
-    "tipNet": "Dépense nette {amount}",
-    "totalOut": "Total des dépenses",
-    "totalIn": "Total des revenus",
-    "divider": "Ci-dessous : ma part de siège"
   }
 }

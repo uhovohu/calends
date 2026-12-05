@@ -15,6 +15,31 @@
     "title": "Custom features",
     "hint": "Turn off to restore the original display.",
     "wallet": "Wallet shows actual charges",
-    "netReport": "Net spend at the top of Reports"
+    "netReport": "Net spend at the top of Reports",
+    "iconRadius": "Proportional subscription icon corners",
+    "domainIconFill": "Fill uploaded domain icons",
+    "carpoolNo7d": "Carpool reminders only 3 days before and on due date"
+  },
+  "net": {
+    "heroLabel": "Full-year net spend",
+    "allLabel": "All-time net spend",
+    "breakdownSub": "Paid {out} − Received {in}",
+    "paid": "Paid (net)",
+    "pending": "Pending (net)",
+    "detailTitle": "Net spend breakdown",
+    "allDetailTitle": "All-time net breakdown",
+    "out": "Paid out",
+    "carpoolIn": "Shared plans received",
+    "proxyIn": "Paid-for-others received",
+    "netSpend": "Net spend",
+    "cashTitle": "Net cash flow",
+    "legendCash": "Net cash",
+    "legendInflow": "Net inflow",
+    "tipOut": "Paid out {amount}",
+    "tipIn": "Received {amount}",
+    "tipNet": "Net spend {amount}",
+    "totalOut": "Total paid out",
+    "totalIn": "Total received",
+    "divider": "Below: my seat share"
   }
 }

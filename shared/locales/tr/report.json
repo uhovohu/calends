@@ -195,27 +195,5 @@
     "title": "Harcama dağılımı",
     "recent": "Son 12 ay",
     "before": "Önceki 12 ay"
-  },
-  "net": {
-    "heroLabel": "Yıllık net harcama",
-    "allLabel": "Tüm zamanlar net harcama",
-    "breakdownSub": "Ödenen {out} − Alınan {in}",
-    "paid": "Ödenen (net)",
-    "pending": "Bekleyen (net)",
-    "detailTitle": "Net harcama dökümü",
-    "allDetailTitle": "Tüm zamanlar net döküm",
-    "out": "Ödenen",
-    "carpoolIn": "Ortak plan tahsilatı",
-    "proxyIn": "Başkası adına ödeme tahsilatı",
-    "netSpend": "Net harcama",
-    "cashTitle": "Net nakit akışı",
-    "legendCash": "Aylık net nakit",
-    "legendInflow": "Net giriş",
-    "tipOut": "Gider {amount}",
-    "tipIn": "Gelir {amount}",
-    "tipNet": "Net harcama {amount}",
-    "totalOut": "Toplam gider",
-    "totalIn": "Toplam gelir",
-    "divider": "Aşağıda: benim koltuk payım"
   }
 }

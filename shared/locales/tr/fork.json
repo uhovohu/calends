@@ -15,6 +15,31 @@
     "title": "Custom features",
     "hint": "Turn off to restore the original display.",
     "wallet": "Wallet shows actual charges",
-    "netReport": "Net spend at the top of Reports"
+    "netReport": "Net spend at the top of Reports",
+    "iconRadius": "Proportional subscription icon corners",
+    "domainIconFill": "Fill uploaded domain icons",
+    "carpoolNo7d": "Carpool reminders only 3 days before and on due date"
+  },
+  "net": {
+    "heroLabel": "Yıllık net harcama",
+    "allLabel": "Tüm zamanlar net harcama",
+    "breakdownSub": "Ödenen {out} − Alınan {in}",
+    "paid": "Ödenen (net)",
+    "pending": "Bekleyen (net)",
+    "detailTitle": "Net harcama dökümü",
+    "allDetailTitle": "Tüm zamanlar net döküm",
+    "out": "Ödenen",
+    "carpoolIn": "Ortak plan tahsilatı",
+    "proxyIn": "Başkası adına ödeme tahsilatı",
+    "netSpend": "Net harcama",
+    "cashTitle": "Net nakit akışı",
+    "legendCash": "Aylık net nakit",
+    "legendInflow": "Net giriş",
+    "tipOut": "Gider {amount}",
+    "tipIn": "Gelir {amount}",
+    "tipNet": "Net harcama {amount}",
+    "totalOut": "Toplam gider",
+    "totalIn": "Toplam gelir",
+    "divider": "Aşağıda: benim koltuk payım"
   }
 }

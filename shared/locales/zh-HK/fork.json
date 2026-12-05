@@ -15,6 +15,31 @@
     "title": "自訂功能",
     "hint": "關掉就恢復原版顯示。",
     "wallet": "錢包按實際扣款顯示",
-    "netReport": "報表頂部的實際淨支出"
+    "netReport": "報表頂部的實際淨支出",
+    "iconRadius": "訂閱圖示統一圓角",
+    "domainIconFill": "網域圖示鋪滿顯示",
+    "carpoolNo7d": "合租提醒只在前 3 天和當天"
+  },
+  "net": {
+    "heroLabel": "全年淨支出",
+    "allLabel": "累計淨支出",
+    "breakdownSub": "付出 {out} − 收回 {in}",
+    "paid": "已扣款（淨）",
+    "pending": "待扣款（淨）",
+    "detailTitle": "淨支出明細",
+    "allDetailTitle": "累計淨支出明細",
+    "out": "付出去",
+    "carpoolIn": "合租收回",
+    "proxyIn": "代付收回",
+    "netSpend": "淨支出",
+    "cashTitle": "淨現金流",
+    "legendCash": "當月淨支出",
+    "legendInflow": "收回多於付出",
+    "tipOut": "支出 {amount}",
+    "tipIn": "收入 {amount}",
+    "tipNet": "淨支出 {amount}",
+    "totalOut": "總支出",
+    "totalIn": "總收入",
+    "divider": "以下按我的座位份額計算"
   }
 }

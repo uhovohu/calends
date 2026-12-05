@@ -6,24 +6,37 @@ import { addDays, addMonths, chargeMethodId, diffDays, convert, runwayFor, type 
 import { amountTotal, formatTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
 import { money } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
+import type { Prefs } from '../../../shared/prefs.ts';
 import type { AppState, PaymentMethod } from '../../../shared/types.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
 import { Toggle } from '../components/inputs.tsx';
 import { Cell, Group } from '../components/ui.tsx';
 import { allCharges } from '../derive.ts';
 import { storageKey } from '../base.ts';
+import { api, run, useStore, write } from '../store.ts';
 
 // 开关存在本机浏览器：不进上游的同步配置清单（那份清单还决定 MCP 接口说明），合并上游时不冲突；换设备默认是开
+const ICON_RADIUS_KEY = 'icon-radius';
+const CARPOOL_NO_7D_PREF = 'fork:carpool-no-7d';
 const listeners = new Set<() => void>();
+
+function readSwitch(name: string): boolean {
+  try {
+    return localStorage.getItem(storageKey(`fork:${name}`)) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+/** 订阅图标统一圆角通过 <html> 上的 class 生效；模块加载与切换开关时立即同步，避免首屏闪烁 */
+function syncIconRadius(on = readSwitch(ICON_RADIUS_KEY)) {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('fork-icon-radius', on);
+}
+syncIconRadius();
+
 function useSwitch(name: string): [boolean, (on: boolean) => void] {
   const key = storageKey(`fork:${name}`);
-  const read = () => {
-    try {
-      return localStorage.getItem(key) !== 'off';
-    } catch {
-      return true;
-    }
-  };
+  const read = () => readSwitch(name);
   const on = useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
@@ -39,6 +52,7 @@ function useSwitch(name: string): [boolean, (on: boolean) => void] {
     } catch {
       /* 无痕模式 */
     }
+    if (name === ICON_RADIUS_KEY) syncIconRadius(v);
     listeners.forEach((fn) => fn());
   };
   return [on, set];
@@ -55,6 +69,39 @@ export const useNetReport = () => useSwitch('report-net');
 
 /** 钱包按真实扣款显示开没开；默认开 */
 export const useSimpleWallet = () => useSwitch('wallet-simple');
+
+/** 订阅图标统一圆角开没开；默认开 */
+export const useIconRadius = () => useSwitch(ICON_RADIUS_KEY);
+
+/** 域名上传图标铺满显示开没开；默认开 */
+export const useDomainIconFill = () => useSwitch('domain-icon-fill');
+
+/** 合租提醒只在前 3 天和当天（存在服务端 prefs，Worker 定时任务可读，不改上游 PREF_KEYS 与 MCP 清单）；默认开 */
+export function useCarpoolNo7d(): [boolean, (on: boolean) => void] {
+  const { state } = useStore();
+  const on = state?.prefs?.[CARPOOL_NO_7D_PREF] !== 'off';
+  const set = (v: boolean) => {
+    if (!state || state.readonly) return;
+    void run(() =>
+      write(
+        (s) => {
+          const prefs = { ...s.prefs };
+          if (v) delete prefs[CARPOOL_NO_7D_PREF];
+          else prefs[CARPOOL_NO_7D_PREF] = 'off';
+          return { ...s, prefs };
+        },
+        () => api<Prefs>('/api/prefs', { method: 'PATCH', body: JSON.stringify({ [CARPOOL_NO_7D_PREF]: v ? null : 'off' }) }),
+        (s, prefs) => {
+          const next = { ...s.prefs };
+          if (prefs[CARPOOL_NO_7D_PREF] == null) delete next[CARPOOL_NO_7D_PREF];
+          else next[CARPOOL_NO_7D_PREF] = prefs[CARPOOL_NO_7D_PREF];
+          return { ...s, prefs: next };
+        },
+      ),
+    );
+  };
+  return [on, set];
+}
 
 /** 本月最后一天，如 2026-12-31 */
 export const monthEnd = (today: string) => addDays(addMonths(`${today.slice(0, 7)}-01`, 1), -1);
@@ -138,6 +185,9 @@ export function cardFace(state: AppState, m: PaymentMethod, today: string, subs:
 export function ForkSettings() {
   const [simple, setSimple] = useSimpleWallet();
   const [net, setNet] = useNetReport();
+  const [iconRadius, setIconRadius] = useIconRadius();
+  const [domainIconFill, setDomainIconFill] = useDomainIconFill();
+  const [carpoolNo7d, setCarpoolNo7d] = useCarpoolNo7d();
   return (
     <Group title={t('fork.settings.title')} foot={t('fork.settings.hint')}>
       <Cell label={t('fork.settings.wallet')}>
@@ -145,6 +195,15 @@ export function ForkSettings() {
       </Cell>
       <Cell label={t('fork.settings.netReport')}>
         <Toggle label={t('fork.settings.netReport')} checked={net} onChange={setNet} />
+      </Cell>
+      <Cell label={t('fork.settings.iconRadius')}>
+        <Toggle label={t('fork.settings.iconRadius')} checked={iconRadius} onChange={setIconRadius} />
+      </Cell>
+      <Cell label={t('fork.settings.domainIconFill')}>
+        <Toggle label={t('fork.settings.domainIconFill')} checked={domainIconFill} onChange={setDomainIconFill} />
+      </Cell>
+      <Cell label={t('fork.settings.carpoolNo7d')}>
+        <Toggle label={t('fork.settings.carpoolNo7d')} checked={carpoolNo7d} onChange={setCarpoolNo7d} />
       </Cell>
     </Group>
   );
