@@ -198,7 +198,6 @@
 }
 .dt-head > .ico,
 .dt-head > .ico-linked > .ico {
-  border-radius: var(--radius-md);
 }
 .dt-id {
   grid-area: id;
