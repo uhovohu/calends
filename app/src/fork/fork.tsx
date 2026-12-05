@@ -1,7 +1,7 @@
 // 本仓库自加的钱包显示：不按月平均，只说真要扣的钱。
 // 原版逻辑不动，由设置里的开关切换；开着用这里，关掉回到原版。单独成文件，合并上游时不冲突。
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { addDays, addMonths, chargeMethodId, convert, runwayFor, type Charge, type Runway } from '../../../shared/billing.ts';
+import { addDays, addMonths, chargeMethodId, diffDays, convert, runwayFor, type Charge, type Runway } from '../../../shared/billing.ts';
 import { amountTotal, formatTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
 import { cnDateAuto, money } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
@@ -52,9 +52,10 @@ export const useSimpleWallet = () => useSwitch('wallet-simple');
 /** 本月最后一天，如 2026-12-31 */
 export const monthEnd = (today: string) => addDays(addMonths(`${today.slice(0, 7)}-01`, 1), -1);
 
-/** 这个支付方式从今天到月底真要扣的钱：今天没过完，今天的也算；代付也从这张卡扣，一并算；退款、调整、失败的不算 */
+/** 这个支付方式从今天到月底真要扣的钱（最后 3 天截到下个月月底）：今天没过完，今天的也算；代付也从这张卡扣，一并算；退款、调整、失败的不算 */
 export function methodUpcoming(state: AppState, m: PaymentMethod, today: string): { charges: Charge[]; total: FxTotal; end: string } {
-  const end = monthEnd(today);
+  // 月底最后 3 天，本月剩的几笔加上下个月整月一起算，截到下个月月底
+  const end = diffDays(today, monthEnd(today)) < 3 ? monthEnd(addMonths(`${today.slice(0, 7)}-01`, 1)) : monthEnd(today);
   const charges = allCharges(state, today, end, today, true).filter((c) => chargeMethodId(c) === m.id && !c.kind && c.amount > 0);
   return { charges, end, total: sumTotals(charges.map((c) => amountTotal(c.amount, c.currency, convert(c.amount, c.currency, m.currency, state.fx)))) };
 }
