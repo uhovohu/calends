@@ -76,4 +76,19 @@
     line-height: 1.2;
     padding: 2px 5px;
   }
+  /* SIM 卡：国旗和号码同一行，放不下就缩小字号，不折成两行 */
+  .fork-simple .paycard .sim-name {
+    max-width: 56%;
+  }
+  .fork-simple .paycard .sim-name small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: clamp(10px, 4cqw, 12px);
+    letter-spacing: -0.02em;
+  }
+  .fork-simple .paycard .sim-name small .flag-img {
+    flex-shrink: 0;
+  }
 }
