@@ -1,16 +1,50 @@
-/* 本仓库自加：钱包按真实扣款显示时的卡面排版（开关关掉时 .fork-simple 不存在，全部回到原版） */
+/* 本仓库自加：钱包按真实扣款显示时，手机版卡面的排版（开关关掉时 .fork-simple 不存在，全部回到原版；电脑上不动） */
 
-/* 右上角的国旗、卡组织标、币种不被长名称挤出卡片 */
-.fork-simple .pc-top > :last-child {
-  flex-shrink: 0;
-}
-/* 名称（邮箱已在 @ 前换行）完整显示，不省略 */
-.fork-simple .pc-id .pc-name,
-.fork-simple .ac-name {
-  min-width: 0;
-  white-space: pre-line;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  line-height: 1.25;
+/* 手机一行两张卡：第一行左边图标、右边国旗 / 卡组织标 / 币种，第二行完整账号；两边的标识都缩小 */
+@media (max-width: 520px) {
+  .fork-simple .pc-top {
+    align-items: flex-start;
+  }
+  .fork-simple .pc-top > :last-child {
+    flex-shrink: 0;
+  }
+  .fork-simple .pc-id,
+  .fork-simple.wallet-grid .paycard.apple .pc-id {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  /* 账号一行写完，太长就在卡内折行，不省略也不切掉 */
+  .fork-simple .pc-id .pc-name,
+  .fork-simple .ac-name {
+    min-width: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .fork-simple .pc-logo {
+    width: 20px;
+    height: 20px;
+  }
+  .fork-simple .pc-logo.wide {
+    width: 52px;
+    height: 18px;
+  }
+  .fork-simple .ac-logo {
+    width: 22px;
+    height: 22px;
+  }
+  .fork-simple .ac-flag .flag-img {
+    width: 18px;
+    height: 13px;
+  }
+  .fork-simple .pc-top .net-mark {
+    height: 18px !important;
+  }
+  .fork-simple .pc-ccy {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
 }

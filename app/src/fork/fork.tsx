@@ -4,7 +4,7 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import './fork.css';
 import { addDays, addMonths, chargeMethodId, diffDays, convert, runwayFor, type Charge, type Runway } from '../../../shared/billing.ts';
 import { amountTotal, formatTotal, sumTotals, totalNote, type FxTotal } from '../../../shared/fx-total.ts';
-import { money, numericDate } from '../../../shared/format.ts';
+import { money } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
 import type { AppState, PaymentMethod } from '../../../shared/types.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -44,8 +44,11 @@ function useSwitch(name: string): [boolean, (on: boolean) => void] {
   return [on, set];
 }
 
-/** 自加处统一的日期写法：今年「12/10」，不是今年的带上年份「2027/11/25」 */
-const shortDate = (d: string, today: string) => numericDate(d, { year: d.slice(0, 4) !== today.slice(0, 4) });
+/** 自加处统一的日期写法：今年「12/10」，不是今年的带上年份「2027/1/10」，不补 0 */
+const shortDate = (d: string, today: string) => {
+  const [y, m, day] = d.split('-').map(Number);
+  return y === Number(today.slice(0, 4)) ? `${m}/${day}` : `${y}/${m}/${day}`;
+};
 
 /** 报表顶部的真实净支出三张卡开没开；默认开 */
 export const useNetReport = () => useSwitch('report-net');
@@ -101,9 +104,6 @@ export function nextLine(r: Runway, m: PaymentMethod, today: string): string {
   const { next } = runwayNext(r);
   return next ? t('fork.wallet.next', { date: shortDate(next.date, today), amount: money(next.amountInMethod, m.currency) }) : t('wallet.card.noCharges');
 }
-
-/** 卡面上的账号：邮箱在 @ 前换行，分成两行完整显示；不是邮箱的原样 */
-export const splitAccount = (name: string) => name.replace(/^([^@\s]+)@([^@\s]+)$/, '$1\n@$2');
 
 /** 钱包页卡面：余额账户写余额、下一笔、要充多少；没记余额的写 30 天内要扣多少、最近一笔哪天 */
 export function cardFace(state: AppState, m: PaymentMethod, today: string, subs: number): { label: string; value: ReactNode; right: string; rightSub: string } {
