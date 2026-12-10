@@ -263,7 +263,8 @@
     "sources": "Pagado con",
     "addSource": "Añadir origen",
     "splitOk": "Suma {amount}",
-    "splitLeft": "Falta asignar: {amount}"
+    "splitLeft": "Falta asignar: {amount}",
+    "previewLimit": "La vista previa muestra hasta 120 períodos. Al guardar se usa el importe completo."
   },
   "timeline": {
     "home": "Volver a hoy (o haz doble clic en la línea de tiempo)"
@@ -306,6 +307,11 @@
     "chooseSub": "Suscripción",
     "priceHint": "Déjalo en 0 para un beneficio incluido, o indica un precio si es un complemento.",
     "unlink": "Desvincular",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "end": "Fin de la promo",
+    "afterEnd": "Tras vencer",
+    "afterStop": "Finalizar",
+    "afterFull": "Pasar a precio normal",
+    "fullPrice": "Precio completo"
   }
 }

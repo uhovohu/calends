@@ -93,9 +93,7 @@
   }
 }
 
-/* 本仓库自加：订阅图标统一圆角（按边长 22.5%，macOS 图标比例；开关关掉时 .fork-icon-radius 不存在，回到原版） */
-html.fork-icon-radius .ico,
-html.fork-icon-radius .ico-parent .ico,
+/* 本仓库自加：订阅图标统一圆角（按边长 22.5%，macOS 图标比例；上游只把基础 .ico 改成 22.5%，这里补上仍用固定圆角的各处；开关关掉时 .fork-icon-radius 不存在，回到原版） */
 html.fork-icon-radius .rc-row .ico,
 html.fork-icon-radius .sc-head .ico,
 html.fork-icon-radius .tlc-head .ico,

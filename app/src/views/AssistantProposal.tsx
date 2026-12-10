@@ -2,7 +2,7 @@ import { copyParts } from '../components/copy.tsx';
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import { CircleX, Check, CircleAlert, Eye, Loader2, Pencil, ReceiptText } from '../components/ui-icons.tsx';
-import { cycleLabel, collectCurrencyOf } from '../../../shared/billing.ts';
+import { currentPhase, cycleLabel, collectCurrencyOf, todayIn } from '../../../shared/billing.ts';
 import { FILE_EXT } from '../../../shared/files.ts';
 import { flow, billLabel, cnDate, money, numericDate } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
@@ -14,6 +14,52 @@ import { catColor } from '../derive.ts';
 import { isDateField, proposalDay } from './assistant-fields.ts';
 import './assistant.css';
 import type { Part } from './assistant-chat.ts';
+
+/** 从工具预览的 subscription（新结构 price 为对象，旧快照为顶层 currency）提取标价与币种 */
+export function previewSubPrice(sub?: { price?: number | { amount?: number | null; currency?: string }; currency?: string }): {
+  amount?: number;
+  currency?: string;
+} {
+  if (!sub) return {};
+  if (typeof sub.price === 'object' && sub.price !== null) {
+    return { amount: typeof sub.price.amount === 'number' ? sub.price.amount : undefined, currency: sub.price.currency ?? sub.currency };
+  }
+  return { amount: typeof sub.price === 'number' ? sub.price : undefined, currency: sub.currency };
+}
+
+/** 解析确认卡中金额的币种：优先显式参数，再按目标阶段、订阅预览当前标价、账本记录依次回退 */
+export function proposalCurrency(a: Record<string, unknown>, state: AppState, subCcy?: string, preview?: Record<string, unknown>): string {
+  if (typeof a.currency === 'string' && a.currency.trim()) return a.currency.trim().toUpperCase();
+  const after = preview?.after as Partial<Subscription> | undefined;
+  const subPreview = preview?.subscription as { id?: string; price?: number | { amount?: number | null; currency?: string }; currency?: string } | undefined;
+  const previewCcy = subCcy ?? previewSubPrice(subPreview).currency;
+  const ref = subPreview?.id ?? (typeof a.subscription === 'string' ? a.subscription : undefined);
+  const record =
+    after && typeof after === 'object' && typeof after.currency === 'string' && typeof after.start === 'string' && 'cycle' in after
+      ? (after as Subscription)
+      : ref
+        ? state.subscriptions.find((s) => s.id === ref || s.name.toLowerCase() === ref.toLowerCase())
+        : undefined;
+  if (record) {
+    const phaseStart = typeof a.phase === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.phase) ? a.phase : undefined;
+    if (phaseStart) {
+      const matched = record.phases?.find((p) => p.start === phaseStart);
+      if (matched?.currency) return matched.currency;
+    }
+    const firstPeriod = Array.isArray(a.periods) && typeof a.periods[0] === 'string' ? a.periods[0] : undefined;
+    const replaceDate = (a.replace as { date?: unknown } | undefined)?.date;
+    const refundDate = (a.refund as { date?: unknown } | undefined)?.date;
+    const rawDay = firstPeriod ?? a.date ?? replaceDate ?? a.from ?? refundDate ?? a.at;
+    const day = typeof rawDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDay) ? rawDay : undefined;
+    if (record.phases?.length) {
+      // 多阶段订阅顶层 currency 总是最后一段（含未来计划阶段）；缺省日期时按今日生效阶段（优先预览当前价），避免误落到未来阶段币种
+      if (day) return currentPhase(record, day).currency;
+      return previewCcy ?? currentPhase(record, todayIn(state.settings.timezone)).currency;
+    }
+    if (record.currency) return record.currency;
+  }
+  return previewCcy ?? state.settings.baseCurrency;
+}
 
 /** 草稿卡片：新增订阅时显示图标、名称、价格与接下来的扣款；其他写操作显示要改的内容 */
 /** 各写操作的草稿内容：用人话把参数列出来（标签与取值都本地化） */
@@ -30,6 +76,9 @@ export function summaryRows(
   };
   const day = proposalDay;
   const collect = collectCurrencyOf(state.settings);
+  const resolvedSubCcy =
+    subCcy ??
+    previewSubPrice(preview?.subscription as { price?: number | { amount?: number | null; currency?: string }; currency?: string } | undefined).currency;
   const method = (v: unknown) => state.methods.find((m) => m.id === v || m.name === v);
   const bundleLabel = (v: unknown) => {
     if (v === null) return t('assistant.v.unlinked');
@@ -49,10 +98,13 @@ export function summaryRows(
       add(t('receivable.action'), t(`receivable.actions.${action}`));
       add(t('assistant.f.member'), a.member ? String(a.member) : a.person ? String(a.person) : undefined);
       if (action === 'charged') {
+        const chargedCcy = typeof a.charged_currency === 'string' && a.charged_currency.trim() ? a.charged_currency.trim().toUpperCase() : undefined;
         add(t('proxy.table.date'), day(a.charge));
         add(
           t('proxy.table.charged'),
-          a.charged_amount != null ? money(Number(a.charged_amount), String(a.charged_currency ?? subCcy ?? collect)) : t('receivable.chargedClear'),
+          a.charged_amount != null && a.charged_amount !== ''
+            ? money(Number(a.charged_amount), chargedCcy ?? resolvedSubCcy ?? collect)
+            : t('receivable.chargedClear'),
         );
         break;
       }
@@ -107,12 +159,28 @@ export function summaryRows(
       add(t('family.member.collectionAnchor'), day(a.collect_from));
       break;
     case 'change_price':
-      add(t('assistant.f.newPrice'), a.amount != null ? money(Number(a.amount), subCcy ?? state.settings.baseCurrency) : undefined);
+      add(t('assistant.f.newPrice'), a.amount != null ? money(Number(a.amount), proposalCurrency(a, state, resolvedSubCcy, preview)) : undefined);
       add(t('assistant.f.from'), day(a.from) ?? t('assistant.card.today'));
       break;
     case 'set_status':
       add(t('assistant.f.action'), t(`assistant.v.${String(a.action)}`));
       add(t('assistant.f.date'), a.at === null ? t('assistant.v.dateUnknown') : day(a.at));
+      if (a.refund && typeof a.refund === 'object') {
+        const ref = a.refund as { amount?: unknown; currency?: unknown; settled?: { amount?: unknown; currency?: unknown } };
+        const refCcy =
+          typeof ref.currency === 'string' && ref.currency.trim() ? ref.currency.trim().toUpperCase() : proposalCurrency(a, state, resolvedSubCcy, preview);
+        if (ref.amount != null && ref.amount !== '' && Number.isFinite(Number(ref.amount)))
+          add(t('core.paymentKind.refund'), <span className="green">{flow(Math.abs(Number(ref.amount)), refCcy)}</span>);
+        if (
+          ref.settled &&
+          ref.settled.amount != null &&
+          ref.settled.amount !== '' &&
+          Number.isFinite(Number(ref.settled.amount)) &&
+          typeof ref.settled.currency === 'string' &&
+          ref.settled.currency.trim()
+        )
+          add(t('assistant.f.settled'), <span className="green">{flow(Math.abs(Number(ref.settled.amount)), ref.settled.currency.trim().toUpperCase())}</span>);
+      }
       if (a.notes !== undefined) add(t('assistant.f.notes'), a.notes === null || a.notes === '' ? t('common.clear') : String(a.notes));
       break;
     case 'save_subscription': {
@@ -124,30 +192,53 @@ export function summaryRows(
         add(t(`assistant.v.${rec.status === 'terminated' ? 'terminate' : 'cancel'}`), day(rec.stop?.date ?? rec.end) ?? t('assistant.v.dateUnknown'));
       add(t('assistant.f.phases'), rec.phases?.length ? String(rec.phases.length) : undefined);
       add(t('assistant.f.payments'), pays.length ? String(pays.length) : undefined);
+      add(t('detail.perk.titleShort'), rec.perks?.length ? rec.perks.map((p) => p.name).join('\n') : undefined);
+      add(t('detail.resale.title'), rec.resales?.length ? t('detail.resale.count', { count: rec.resales.length }) : undefined);
       add(t('assistant.f.spent'), computed?.spent_total?.amount != null ? money(computed.spent_total.amount, computed.spent_total.currency) : undefined);
       add(t('assistant.f.next_due'), day(computed?.next_charge));
       add(t('assistant.f.changes'), Array.isArray(preview?.changes) ? String(preview.changes.length) : undefined);
       break;
     }
-    case 'record_payment':
+    case 'record_payment': {
+      const payCcy = proposalCurrency(a, state, resolvedSubCcy, preview);
+      const sign = a.kind === 'refund' ? 1 : -1;
+      const settled = a.settled as { amount?: unknown; currency?: unknown } | undefined;
       add(t('assistant.f.kind'), a.kind && a.kind !== 'charge' ? t(`core.paymentKind.${String(a.kind)}`) : t('assistant.v.charge'));
       add(
         t('assistant.f.amount'),
-        a.amount != null ? (
-          <span className={a.kind === 'refund' ? 'green' : undefined}>
-            {flow(a.kind === 'refund' ? Math.abs(Number(a.amount)) : -Number(a.amount), subCcy ?? state.settings.baseCurrency)}
-          </span>
+        a.amount != null && a.amount !== '' && Number.isFinite(Number(a.amount)) ? (
+          <span className={a.kind === 'refund' ? 'green' : undefined}>{flow(sign * Math.abs(Number(a.amount)), payCcy)}</span>
         ) : undefined,
       );
+      if (
+        settled &&
+        settled.amount != null &&
+        settled.amount !== '' &&
+        Number.isFinite(Number(settled.amount)) &&
+        typeof settled.currency === 'string' &&
+        settled.currency.trim()
+      ) {
+        add(
+          t('assistant.f.settled'),
+          <span className={a.kind === 'refund' ? 'green' : undefined}>
+            {flow(sign * Math.abs(Number(settled.amount)), settled.currency.trim().toUpperCase())}
+          </span>,
+        );
+      }
       add(t('assistant.f.date'), day(a.date) ?? t('assistant.card.today'));
+      if (a.method !== undefined) {
+        add(t('assistant.f.method'), a.method === null ? t('common.clear') : (method(a.method)?.name ?? String(a.method)));
+      }
       if (Array.isArray(a.funding))
         add(
           t('assistant.f.funding'),
           (a.funding as Array<{ method: string; amount: number }>)
-            .map((f) => `${method(f.method)?.name ?? f.method} ${money(Number(f.amount), subCcy ?? state.settings.baseCurrency)}`)
+            .map((f) => `${method(f.method)?.name ?? f.method} ${money(Number(f.amount), payCcy)}`)
             .join('\n'),
         );
+      if (a.note) add(t('assistant.f.note'), String(a.note));
       break;
+    }
     case 'record_transfer': {
       const del = a.delete as { date?: string } | undefined;
       if (del) {
@@ -158,16 +249,42 @@ export function summaryRows(
       add(t('assistant.f.kind'), a.kind === 'sell' ? t('detail.transfer.kind.sell') : t('detail.transfer.kind.buy'));
       add(
         t('assistant.f.amount'),
-        a.amount != null ? (
+        a.amount != null && a.amount !== '' ? (
           <span className={a.kind === 'sell' ? 'green' : undefined}>
-            {flow(
-              a.kind === 'sell' ? Math.abs(Number(a.amount)) : -Math.abs(Number(a.amount)),
-              String(a.currency ?? subCcy ?? state.settings.baseCurrency).toUpperCase(),
-            )}
+            {flow(a.kind === 'sell' ? Math.abs(Number(a.amount)) : -Math.abs(Number(a.amount)), proposalCurrency(a, state, resolvedSubCcy, preview))}
           </span>
         ) : undefined,
       );
       add(t('assistant.f.date'), day(a.date) ?? t('assistant.card.today'));
+      break;
+    }
+    case 'record_resale': {
+      const r = preview?.resale as { item?: string; date?: string; forDate?: string; amount?: number; currency?: string; note?: string } | undefined;
+      const owner = preview?.owner_subscription as { id?: string; name?: string } | undefined;
+      const sourceId = preview?.source_subscription ? String(preview.source_subscription) : undefined;
+      if (a.delete_id) {
+        add(t('assistant.f.effect'), t('common.delete'));
+        add(t('detail.resale.item'), r?.item);
+        add(
+          t('detail.resale.received'),
+          r?.amount != null ? (
+            <span className="green">{flow(Math.abs(r.amount), String(r.currency ?? subCcy ?? state.settings.baseCurrency).toUpperCase())}</span>
+          ) : undefined,
+        );
+        add(t('detail.resale.date'), day(r?.date));
+        if (owner?.name && owner.id && owner.id !== sourceId) add(t('detail.resale.owner'), owner.name);
+        break;
+      }
+      add(t('detail.resale.item'), r?.item ?? (a.item ? String(a.item) : a.perk ? String(a.perk) : undefined));
+      const amt = r?.amount ?? (a.amount != null ? Number(a.amount) : undefined);
+      const ccy = String(r?.currency ?? a.currency ?? subCcy ?? state.settings.baseCurrency).toUpperCase();
+      add(t('detail.resale.received'), amt != null ? <span className="green">{flow(Math.abs(amt), ccy)}</span> : undefined);
+      const dateStr = r?.date ?? (a.date ? String(a.date) : undefined);
+      const forDateStr = r?.forDate ?? (a.for_date ? String(a.for_date) : undefined);
+      add(t('detail.resale.date'), day(dateStr) ?? t('assistant.card.today'));
+      if (forDateStr && forDateStr !== dateStr) add(t('detail.resale.forDate'), day(forDateStr));
+      if (owner?.name && owner.id && owner.id !== sourceId) add(t('detail.resale.owner'), owner.name);
+      add(t('assistant.f.notes'), r?.note ?? (a.note ? String(a.note) : undefined));
       break;
     }
     case 'set_meters': {
@@ -216,19 +333,28 @@ export function summaryRows(
       const set = (a.set && typeof a.set === 'object' ? a.set : a.plan && typeof a.plan === 'object' ? a.plan : a) as Record<string, unknown>;
       for (const [k, v] of Object.entries(set)) {
         if (['subscription', 'id', 'force', 'dry_run', 'set', 'plan'].includes(k)) continue;
-        const label = t(`assistant.f.${k}`) === `assistant.f.${k}` ? k : t(`assistant.f.${k}`);
+        const label = k === 'perks' ? t('detail.perk.titleShort') : t(`assistant.f.${k}`) === `assistant.f.${k}` ? k : t(`assistant.f.${k}`);
         const val =
-          k === 'bundle'
-            ? bundleLabel(v)
-            : k === 'method'
-              ? (method(v)?.name ?? String(v))
-              : isDateField(k)
-                ? day(v)
-                : Array.isArray(v)
-                  ? v.join('、')
-                  : typeof v === 'object'
-                    ? JSON.stringify(v)
-                    : String(v);
+          k === 'perks'
+            ? v === null || (Array.isArray(v) && v.length === 0)
+              ? t('common.clear')
+              : Array.isArray(v)
+                ? (v as Array<{ name?: string }>)
+                    .map((p) => p?.name)
+                    .filter(Boolean)
+                    .join('\n')
+                : String(v)
+            : k === 'bundle'
+              ? bundleLabel(v)
+              : k === 'method'
+                ? (method(v)?.name ?? String(v))
+                : isDateField(k)
+                  ? day(v)
+                  : Array.isArray(v)
+                    ? v.join('、')
+                    : typeof v === 'object'
+                      ? JSON.stringify(v)
+                      : String(v);
         add(label, val);
       }
       if (tool === 'change_plan') add(t('assistant.f.from'), day(a.at));
@@ -253,6 +379,7 @@ export function Proposal(props: {
   const create = part.tool === 'create_subscription';
   const fileMeta = part.tool === 'update_file' ? (state.files ?? []).find((f) => f.id === String(a.file ?? '')) : undefined;
   const sub = part.preview.subscription;
+  const { amount: subPrice, currency: subCcy } = previewSubPrice(sub);
   const filePreviewTitle = part.tool === 'update_file' ? ((part.preview.before as { title?: string } | undefined)?.title ?? fileMeta?.name) : undefined;
   const name = String(
     filePreviewTitle ??
@@ -274,7 +401,16 @@ export function Proposal(props: {
     category: String(a.category ?? sub?.category ?? ''),
   };
   const cyc = a.cycle as { unit: Subscription['cycle']['unit']; every?: number } | undefined;
-  const bundle = a.bundle as { parent?: string; follow?: boolean } | undefined;
+  const bundle = a.bundle as
+    | {
+        parent?: string;
+        follow?: boolean;
+        from_perk?: string;
+        end?: string;
+        after?: { price: number; currency?: string; cycle?: Subscription['cycle'] };
+      }
+    | undefined;
+  const perks = create && Array.isArray(a.perks) ? (a.perks as Array<{ name?: string }>).map((p) => p?.name).filter((x): x is string => !!x) : [];
   const freeBundle = create && !!bundle && !(Number(a.price) > 0);
   const bundleParentName = bundle
     ? (state.subscriptions.find((s) => s.id === bundle.parent || s.name === bundle.parent)?.name ??
@@ -292,6 +428,7 @@ export function Proposal(props: {
     part.tool === 'delete_subscription' ||
     part.tool === 'delete_payment' ||
     (part.tool === 'record_transfer' && !!a.delete) ||
+    (part.tool === 'record_resale' && !!a.delete_id) ||
     (part.tool === 'set_meters' && Array.isArray(a.remove) && a.remove.length > 0) ||
     (part.tool === 'add_readings' && Array.isArray(a.delete) && a.delete.length > 0) ||
     part.tool === 'remove_share_member' ||
@@ -318,6 +455,19 @@ export function Proposal(props: {
               ] as [string, ReactNode],
             ]
           : []),
+        ...(bundle?.from_perk ? [[t('detail.perk.activate'), String(bundle.from_perk)] as [string, ReactNode]] : []),
+        ...(bundle?.end ? [[t('editor.bundle.end'), proposalDay(bundle.end)] as [string, ReactNode]] : []),
+        ...(bundle?.after
+          ? [
+              [
+                t('editor.bundle.afterFull'),
+                `${money(Number(bundle.after.price), String(bundle.after.currency ?? a.currency ?? state.settings.baseCurrency))}${
+                  bundle.after.cycle ? ` / ${cycleLabel({ unit: bundle.after.cycle.unit, every: Number(bundle.after.cycle.every ?? 1) })}` : ''
+                }`,
+              ] as [string, ReactNode],
+            ]
+          : []),
+        ...(perks.length ? [[t('detail.perk.titleShort'), perks.join('\n')] as [string, ReactNode]] : []),
         [t('assistant.card.start'), proposalDay(a.start) ?? t('assistant.card.today')],
         ...(a.region ? [[t('detail.field.region'), String(a.region).toUpperCase()] as [string, ReactNode]] : []),
         ...(a.status === 'trial' && a.trial_end ? [[t('detail.field.trialEnd'), proposalDay(a.trial_end)] as [string, ReactNode]] : []),
@@ -331,7 +481,7 @@ export function Proposal(props: {
             ]
           : []),
       ]
-    : summaryRows(part.tool, a, state, sub?.currency, part.preview as Record<string, unknown>);
+    : summaryRows(part.tool, a, state, subCcy, part.preview as Record<string, unknown>);
   return (
     <div className={`as-card ${part.state}`} style={{ '--tint': catColor(icon.category) } as Record<string, string>}>
       <div className="as-card-tag">
@@ -362,7 +512,7 @@ export function Proposal(props: {
               {copyParts(a.category ? `\n${String(a.category)}` : '')}
             </span>
           ) : (
-            sub && <span>{copyParts([sub.price != null && sub.currency ? money(sub.price, sub.currency) : '', sub.cycle].filter(Boolean).join('\n'))}</span>
+            sub && <span>{copyParts([subPrice != null && subCcy ? money(subPrice, subCcy) : '', sub.cycle].filter(Boolean).join('\n'))}</span>
           )}
         </div>
       </div>

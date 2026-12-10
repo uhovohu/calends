@@ -219,7 +219,7 @@ test('fork domain icon fill switch: uploaded data icon fills when on, falls back
 
 test('fork icon radius CSS scopes 22.5% border-radius to html.fork-icon-radius', () => {
   const forkCss = readFileSync(new URL('../app/src/fork/fork.css', import.meta.url), 'utf8');
-  assert.match(forkCss, /html\.fork-icon-radius \.ico[\s\S]*border-radius:\s*calc\(var\(--s\)\s*\*\s*0\.225\)/);
+  assert.match(forkCss, /html\.fork-icon-radius \.rc-row \.ico[\s\S]*border-radius:\s*calc\(var\(--s\)\s*\*\s*0\.225\)/);
   assert.match(forkCss, /html\.fork-icon-radius \.dt-head > \.ico/);
   assert.match(forkCss, /html\.fork-icon-radius \.pubs-chip \.ico/);
 });

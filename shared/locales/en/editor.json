@@ -263,7 +263,8 @@
     "sources": "Paid with",
     "addSource": "Add source",
     "splitOk": "Adds up to {amount}",
-    "splitLeft": "Remaining to allocate: {amount}"
+    "splitLeft": "Remaining to allocate: {amount}",
+    "previewLimit": "Preview shows up to 120 periods. Saving uses the full amount."
   },
   "timeline": {
     "home": "Back to today (or double-click the timeline)"
@@ -306,6 +307,11 @@
     "chooseSub": "Subscription",
     "priceHint": "Leave at 0 for an included perk, or enter a price for a paid add-on.",
     "unlink": "Unlink",
-    "remove": "Remove"
+    "remove": "Remove",
+    "end": "Promo / gift ends on",
+    "afterEnd": "After expiry",
+    "afterStop": "End subscription",
+    "afterFull": "Switch to full price",
+    "fullPrice": "Full price"
   }
 }
