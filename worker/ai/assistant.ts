@@ -23,6 +23,8 @@ import { locale, t } from '../../shared/i18n.ts';
 import {
   draftSignature,
   remainingFailures,
+  failureKind,
+  settleProtocolFailures,
   writeMismatches,
   type AssistantOutcome,
   type ToolFailure,
@@ -33,7 +35,8 @@ import { TOOLS } from './mcp-tools.ts';
 import { classifyError, fetchProviderModels, probeProviderModel, streamTurn, toModelMessages } from './provider.ts';
 import { decodeEntities, state, type Tool, type ToolCtx } from './tool-kit.ts';
 import { searchAppStore } from '../appstore.ts';
-import { getKv, loadState, putKv } from '../store.ts';
+import { getKv, getRev, loadState, putKv, RevConflictError } from '../store.ts';
+import { sha256 } from '../auth.ts';
 
 const KEY = 'assistant';
 /** 一次提问里最多跟模型来回几轮（每轮可能调用多个工具） */
@@ -98,7 +101,7 @@ export async function testConfig(
 }
 
 /** 系统提示：今天、本位币、分类与支付方式，以及怎么把粘贴的内容整理成订阅 */
-async function systemPrompt(env: Env): Promise<string> {
+export async function systemPrompt(env: Env): Promise<string> {
   const st = await loadState(env, false);
   const today = todayIn(st.settings.timezone);
   const cats = categoryList(st.settings, st.subscriptions).map((c) => c.name);
@@ -122,7 +125,8 @@ async function systemPrompt(env: Env): Promise<string> {
     '- Distinguish three ways to stop: non-renewal uses set_status cancel (immediate=false) with at as the last service day; voluntary early stopping uses cancel with immediate=true; provider-disabled access uses terminate with an optional reason. Immediate stops may include refund {amount,date?,settled?}; omit refund when none occurred. When service really stopped and later restarted, resubscribe with change_plan action=resume and a new phase; use set_status reactivate only to undo a stop recorded by mistake (it removes the stop entirely). Refund currency must equal the subscription currency, and total refunds cannot exceed the current period paid amount.',
     '- Stopping dates are not assumed: set_status cancel/terminate needs at = the real date, or at=null when the user only says it already stopped. To correct an existing stop (its date, non-renewal vs immediate, reason or refund), call set_status with edit=true and only the changed fields rather than resubscribing or deleting. A whole history in one go (several phases, every past charge, an already-stopped record) can use save_subscription with the complete record; split payments use funding [{method, amount}] in record_payment / create_subscription payments.',
     '- Bundled perks and add-ons (附赠 / 关联订阅 / 附带权益): non-subscription perks (quotas, API credits, discount vouchers) go in create_subscription.perks or update_subscription set.perks (omit id to generate one). When a subscription includes another service for free (e.g. Google AI Ultra includes YouTube Premium) or unlocks a discounted add-on, pass bundle: { parent: "<parent id or name>", follow: true } (default follow=true follows the parent lifecycle; follow=false for an independent billing cycle, optionally with end and after {price, currency?, cycle?} for a promo-to-full-price transition, or from_perk to activate a parent perk atomically). Use price 0 for free included perks (do not invent a hypothetical MSRP; leave method omitted or null so no card is attached) and the actual discounted price for paid add-ons. If the user already has a standalone subscription for that service that becomes bundled from a date, use change_plan action=switch with plan.bundle to preserve its paid history instead of overwriting it. When creating both parent and bundled child in the same turn, create the parent first and link the child to its returned id.',
-    '- Other changes use the matching tool: update_subscription (details, notes, bonus, end), change_price (price change from a date), change_plan (switch plan/region), set_status (pause/cancel/terminate/reactivate; also accepts optional notes), delete_subscription (remove completely), record_payment (a charge happened / refund), record_resale (receipt for a perk or add-on; preview posting owner, and ask for owner or for_date when ambiguous), record_transfer (cash paid to a previous owner when taking over a second-hand service, or received when handing it on), set_meters + add_readings (custom business data such as electricity, mileage or traffic recorded by date, separate from payments; usage, totals and unit price come from get_subscription.meters).',
+    '- Other changes use the matching tool: update_subscription (details, notes, bonus, end, renewal), change_price (price change from a date), change_plan (switch plan/region, or action=renew for manual renewals), set_status (pause/cancel/terminate/reactivate; also accepts optional notes), delete_subscription (remove completely), record_payment (a charge happened / refund), record_resale (receipt for a perk or add-on; preview posting owner, and ask for owner or for_date when ambiguous), record_transfer (cash paid to a previous owner when taking over a second-hand service, or received when handing it on), set_meters + add_readings (custom business data such as electricity, mileage or traffic recorded by date, separate from payments; usage, totals and unit price come from get_subscription.meters).',
+    '- Manual renewal (手动续订): set renewal="manual" (with optional next_due) on create_subscription or update_subscription for subscriptions that do not auto-charge on expiry. To record a manual renewal and advance its expiry date — or to switch a due/overdue manual subscription back to auto-renewal — always call change_plan with action="renew", at="<pay date>", and optional renew={anchor ("due" default continues from previous expiry; "payDate" starts from at leaving a gap), periods, paid_amount, price (required if cycle or currency changes), currency, cycle, method, region, renewal ("manual"|"auto"), settled, note}; never call record_payment for normal manual renewals (use record_payment only for refund/adjust/failed or replacing an existing entry).',
     '- Omit the deprecated expires field: Calends derives service expiry automatically from cycle, payments, bonus and end, and setting expires can fabricate incorrect chargeLeadDays.',
     '- Prefer targeted tools (update_subscription, change_plan, record_payment, set_status) over save_subscription for routine updates. When using save_subscription on an existing subscription, copy untouched fields (especially icon, url, manageUrl, account, methodId, payments, share, proxy, meters, readings, perks, resales, transfers) verbatim from get_subscription.record without inventing or altering icon URLs unless the user asked. To clear erroneous renewalHistory or renewalOffsetDays on an existing record, explicitly pass null or [].',
     '- Revising an unconfirmed draft from an earlier turn: nothing from earlier turns is saved unless the history contains "[note] The user confirmed ...". When revising a draft for an existing subscription, read get_subscription if you need the saved baseline, and carry over all still-intended unconfirmed changes from earlier drafts (such as recorded payments, settlements, phases or notes) into your replacement draft(s) so nothing is silently dropped; the UI automatically marks superseded earlier drafts.',
@@ -146,6 +150,23 @@ async function systemPrompt(env: Env): Promise<string> {
 }
 
 type Emit = (event: Record<string, unknown>) => void;
+
+/**
+ * AI SDK answers calls it cannot dispatch (unknown tool, malformed JSON) with its own tool-error result in responseMessages.
+ * chat() answers every call itself, so drop those results: each tool_call_id must have exactly one result upstream.
+ */
+export function withoutSdkToolResults(messages: ModelMessage[], answered: ReadonlySet<string>): ModelMessage[] {
+  const out: ModelMessage[] = [];
+  for (const m of messages) {
+    if (m.role !== 'tool') {
+      out.push(m);
+      continue;
+    }
+    const content = m.content.filter((p) => !('toolCallId' in p) || !answered.has(p.toolCallId));
+    if (content.length) out.push({ ...m, content });
+  }
+  return out;
+}
 
 /** 交给模型的工具结果上限（字符） */
 const TOOL_RESULT_MAX = 24000;
@@ -252,6 +273,7 @@ export function chat(env: Env, body: { history?: ApiMessage[]; text?: string; im
       let forceOpenCode = false;
       const drafted = new Set<string>();
       let failures: ToolFailure[] = [];
+      let lastSuccessRound = -1;
       let exhausted = true;
       const TURN_TIMEOUT_MS = 180_000;
       const withTurnTimeout = () => AbortSignal.any([signal, AbortSignal.timeout(TURN_TIMEOUT_MS)]);
@@ -273,10 +295,10 @@ export function chat(env: Env, body: { history?: ApiMessage[]; text?: string; im
         if (openCodeSession) forceOpenCode = true;
         const asstMsg = assistantMessage(turn);
         added.push(asstMsg);
-        if (responseMessages.length) liveMessages.push(...responseMessages);
+        const calls = turn.toolCalls.filter(Boolean);
+        if (responseMessages.length) liveMessages.push(...withoutSdkToolResults(responseMessages, new Set(calls.map((c) => c.id))));
         else liveMessages.push(...toModelMessages([asstMsg], preset.protocol));
         if (turn.usage) emit({ type: 'usage', ...turn.usage });
-        const calls = turn.toolCalls.filter(Boolean);
         if (!calls.length) {
           exhausted = false;
           break;
@@ -308,6 +330,7 @@ export function chat(env: Env, body: { history?: ApiMessage[]; text?: string; im
               const preview = await tool.run(draft, ctx);
               const clean = confirmationArgs(tool.name, draft, preview);
               drafted.add(sig);
+              lastSuccessRound = round;
               failures = remainingFailures(failures, tool.name, args, preview);
               emit({ type: 'tool', id: call.id, name: tool.name, args: clean, status: 'done' });
               emit({ type: 'proposal', id: call.id, tool: tool.name, args: clean, preview, filled });
@@ -319,14 +342,16 @@ export function chat(env: Env, body: { history?: ApiMessage[]; text?: string; im
               });
             } else {
               const result = await tool.run(args, ctx);
+              lastSuccessRound = round;
               failures = remainingFailures(failures, tool.name, args, result);
               emit({ type: 'tool', id: call.id, name: tool.name, args, status: 'done', result });
               content = JSON.stringify(result);
             }
           } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
+            const kind = failureKind(!!tool, !!parseError, e);
             failures = failures.filter((f) => f.id !== call.id);
-            failures.push({ id: call.id, name: call.function.name, args, error: message });
+            failures.push({ id: call.id, name: call.function.name, args, error: message, round, ...(kind ? { kind } : {}) });
             emit({ type: 'tool', id: call.id, name: call.function.name, args, status: 'error', error: message });
             const deletedNow = [...ctx.overlay.values()].some((v) => v === null);
             content = JSON.stringify({
@@ -361,6 +386,7 @@ export function chat(env: Env, body: { history?: ApiMessage[]; text?: string; im
         }
         if (toolResults.length) liveMessages.push({ role: 'tool', content: toolResults });
       }
+      failures = settleProtocolFailures(failures, lastSuccessRound, !exhausted);
       if (exhausted) {
         try {
           const limitNote = `[Execution limit] No tool calls remain. Summarize only successfully prepared drafts and list unfinished steps. Nothing has been saved. Unresolved errors: ${JSON.stringify(failures.map(({ name, error }) => ({ name, error })))}`;
@@ -408,16 +434,74 @@ export function chat(env: Env, body: { history?: ApiMessage[]; text?: string; im
   });
 }
 
-/** 用户确认草稿：经同一个 MCP 工具真正执行（不再 dry_run） */
-export async function apply(env: Env, b: { tool?: string; args?: Record<string, unknown> }) {
+/** The confirmation may or may not have committed: the client must not offer a blind retry. */
+export class ApplyUncertainError extends Error {}
+
+/** HTTP status for a failed confirmation: 400 = nothing was written (retryable), 503 = outcome unknown (no blind retry). */
+export const applyErrorStatus = (e: unknown): 400 | 503 => (e instanceof ApplyUncertainError ? 503 : 400);
+
+/** Idempotency records for confirmations: one kv row per key, kept for a week and pruned on each apply. */
+const APPLY_TTL_MS = 7 * 86_400_000;
+const APPLY_PREFIX = 'assistant-apply:';
+type ApplyRecord = { state: 'pending' | 'done'; tool: string; exp: number; result?: Record<string, unknown> };
+
+/** 用户确认草稿：经同一个 MCP 工具真正执行（不再 dry_run）。带 key 时同一张卡只写一次，重复请求返回第一次的结果。 */
+export async function apply(env: Env, b: { tool?: string; args?: Record<string, unknown>; key?: unknown }, now = Date.now()) {
   const tool = ASSISTANT_TOOLS.find((x) => x.name === b.tool && x.write);
   if (!tool) throw new Error(t('server.assistant.badTool'));
+  if (b.key !== undefined && (typeof b.key !== 'string' || !b.key || b.key.length > 300)) throw new Error(t('mcp.error.invalidInput', { field: 'key' }));
+  const slot = typeof b.key === 'string' ? `${APPLY_PREFIX}${await sha256(b.key)}` : undefined;
+  if (slot) {
+    await env.DB.prepare(`DELETE FROM kv WHERE key LIKE '${APPLY_PREFIX}%' AND CAST(json_extract(value, '$.exp') AS INTEGER) < ?1`).bind(now).run();
+    const reserved = await env.DB.prepare("INSERT INTO kv (key, value, updated_at) VALUES (?1, ?2, datetime('now')) ON CONFLICT(key) DO NOTHING")
+      .bind(slot, JSON.stringify({ state: 'pending', tool: tool.name, exp: now + APPLY_TTL_MS } satisfies ApplyRecord))
+      .run();
+    if (!reserved.meta.changes) {
+      const prior = await getKv<ApplyRecord>(env, slot);
+      if (prior?.state === 'done' && prior.tool === tool.name && prior.result) return { ...prior.result, replayed: true };
+      // Same card still saving, or a previous attempt ended without a known outcome.
+      throw new ApplyUncertainError(t('server.assistant.applyUncertain'));
+    }
+  }
+  const release = async () => {
+    if (slot) await env.DB.prepare('DELETE FROM kv WHERE key = ?1').bind(slot).run();
+  };
+  let committed: Record<string, unknown>;
+  try {
+    committed = await commit(env, tool, b.args ?? {});
+  } catch (e) {
+    // Nothing was written: drop the reservation so the user can correct and retry.
+    if (!(e instanceof ApplyUncertainError)) await release().catch(() => {});
+    throw e;
+  }
+  if (slot) await putKv(env, slot, { state: 'done', tool: tool.name, exp: now + APPLY_TTL_MS, result: committed } satisfies ApplyRecord).catch(() => {});
+  return committed;
+}
+
+/** Preview, write, then read back. Errors thrown before the commit propagate; after it, the result is unverified instead. */
+async function commit(env: Env, tool: Tool, input: Record<string, unknown>): Promise<Record<string, unknown>> {
   const before = await loadState(env, false);
   const ctx: ToolCtx = { env, overlay: new Map(), access: { client: 'assistant', scope: 'write' } };
-  const preview = await tool.run({ ...b.args, dry_run: true }, ctx);
-  const args = confirmationArgs(tool.name, b.args ?? {}, preview);
+  const preview = await tool.run({ ...input, dry_run: true }, ctx);
+  const args = confirmationArgs(tool.name, input, preview);
   const expected = (await state(ctx)).st;
-  const result = (await tool.run({ ...args, dry_run: false }, { env })) as Record<string, unknown>;
+  const revBefore = await getRev(env);
+  let result: Record<string, unknown>;
+  try {
+    result = (await tool.run({ ...args, dry_run: false }, { env })) as Record<string, unknown>;
+  } catch (e) {
+    // A rejected revision guard rolls the whole batch back.
+    if (e instanceof RevConflictError) throw e;
+    // Every ledger table bumps the revision in the same transaction as the write: unchanged means nothing was written.
+    const rev = await getRev(env).catch(() => undefined);
+    if (rev === revBefore) throw e;
+    // A moved revision may be a concurrent writer (FX job, sync, MCP). Report success only when the intended
+    // change is provably in the ledger; otherwise the outcome is unknown.
+    const now = rev === undefined ? undefined : await loadState(env, false).catch(() => undefined);
+    const intended = writeMismatches(before, expected, before);
+    if (!now || !intended.length || writeMismatches(before, expected, now).length) throw new ApplyUncertainError(t('server.assistant.applyUncertain'));
+    return { verification: { status: 'verified', fields: [] } satisfies WriteVerification };
+  }
   // The write has committed: a failed read-back must never invite blind retries.
   let verification: WriteVerification;
   try {
