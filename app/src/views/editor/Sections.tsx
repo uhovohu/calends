@@ -3,13 +3,12 @@ import { useState } from 'react';
 import type { EditorStatus } from './useEditorFields.ts';
 import { MemberSheet } from '../Members.tsx';
 import { isDataIcon } from '../../../../shared/icon.ts';
-import { useIconUpload } from './icon-upload.tsx';
+import { type useIconUpload } from './icon-upload.tsx';
 
 import { StopFields } from '../../components/StopPanel.tsx';
 import {
   addDays,
   addMonths,
-  autoToManualDue,
   contractFits,
   currentPhase,
   cycleLabel,
@@ -29,14 +28,14 @@ import { cnDateFull, flow, money } from '../../../../shared/format.ts';
 import { t } from '../../../../shared/i18n.ts';
 import { REMIND_DAYS, type Contract, type Cycle, type SubStatus, type Subscription } from '../../../../shared/types.ts';
 import { DatePicker } from '../../components/DatePicker.tsx';
-import { CatIcon, SubIcon } from '../../components/marks.tsx';
+import { CatIcon, PerkIcon, SubIcon } from '../../components/marks.tsx';
 import { Cell, Group } from '../../components/ui.tsx';
 import { Icon } from '../../components/icons.tsx';
 import { ClearablePreview, LinkInput, NoteInput, NumInput, Seg, Stepper, Toggle } from '../../components/inputs.tsx';
 import { isDomainCat } from '../../derive.ts';
 
 import { stopForm } from '../../../../shared/stop-form.ts';
-import { syncPhase, reactivate } from '../../../../shared/phases.ts';
+import { canShiftPhaseBilling, reactivate, syncPhase } from '../../../../shared/phases.ts';
 import { CYCLES as RENEW_CYCLES, cycleName } from '../../components/ChangePanel.tsx';
 import { MethodPicker } from '../../components/MethodPicker.tsx';
 import { ContactField, contactText } from '../../components/Contact.tsx';
@@ -51,8 +50,11 @@ import { perksOf } from '../../../../shared/perks.ts';
 import type { useEditorFields } from './useEditorFields.ts';
 import { CYCLES, STATUS } from './useEditorFields.ts';
 
-export function BillingFields({ context }: { context: ReturnType<typeof useEditorFields> }) {
+export function BillingFields({ context, onStart }: { context: ReturnType<typeof useEditorFields>; onStart: (start: string, nextStart?: string) => void }) {
   const { isNew, f, up, state, today, phoneCat, setCustom, cycleKey, catOptions, setNewCat, plans, setPlans, hasChildren } = context;
+  const singlePhase = (f.phases?.length ?? 0) <= 1;
+  const { start, billingStart } = f.phases?.[0] ?? f;
+  const startLabel = t(f.cycle.unit === 'lifetime' ? 'editor.field.purchased' : 'editor.field.start');
   const parents = hasChildren ? [] : linkableParents(state.subscriptions, isNew ? undefined : f);
   const currentParentId = f.bundle?.parentId ?? '';
   const currentParent = currentParentId ? state.subscriptions.find((x) => x.id === currentParentId) : undefined;
@@ -225,8 +227,7 @@ export function BillingFields({ context }: { context: ReturnType<typeof useEdito
                   f.nextDue ??
                   (() => {
                     const saved = !isNew ? state.subscriptions.find((s) => s.id === f.id) : undefined;
-                    const savedCur = saved ? currentPhase(saved, today) : undefined;
-                    return savedCur && !isManual(savedCur) ? autoToManualDue(savedCur, today) : defaultManualDue(f, today);
+                    return (saved && preserveRenewalHistory(saved, f, today).nextDue) ?? defaultManualDue(f, today);
                   })()
                 }
                 onChange={(v) => v && up({ nextDue: v })}
@@ -265,9 +266,16 @@ export function BillingFields({ context }: { context: ReturnType<typeof useEdito
           }
         />
       </Cell>
-      {isNew && (
-        <Cell label={t(f.cycle.unit === 'lifetime' ? 'editor.field.purchased' : 'editor.field.start')}>
-          <DatePicker value={f.start} onChange={(v) => up({ start: v ?? today })} />
+      {(isNew || singlePhase) && (
+        <Cell label={startLabel}>
+          <DatePicker ariaLabel={startLabel} value={isNew ? f.start : start} onChange={(v) => (isNew ? up({ start: v ?? today }) : v && onStart(start, v))} />
+        </Cell>
+      )}
+      {!isNew && singlePhase && billingStart && billingStart !== start && canShiftPhaseBilling(f, start) && (
+        <Cell label={t('editor.field.billingAnchorHint', { date: cnDateFull(billingStart) })}>
+          <button type="button" className="btn plain" onClick={() => onStart(start)}>
+            {t('editor.field.alignBilling')}
+          </button>
         </Cell>
       )}
       <Cell label={t('editor.field.region')}>
@@ -444,9 +452,8 @@ export function SharingFields({ context }: { context: ReturnType<typeof useEdito
   );
 }
 
-/** 订阅图标：上传本地图片（缩成 128px 内嵌进数据里），也可拖入、粘贴图片；与钱包 Logo 一样，点「链接」才展开网址 / emoji 输入 */
-function IconField({ f, up }: { f: Subscription; up: (p: Partial<Subscription>) => void }) {
-  const pick = useIconUpload(up);
+/** 订阅图标：上传本地图片（缩成 128px 内嵌进数据里），也可拖入、粘贴图片或图片链接；与钱包 Logo 一样行内输入 */
+function IconField({ f, up, pick }: { f: Subscription; up: (p: Partial<Subscription>) => void; pick: ReturnType<typeof useIconUpload> }) {
   const embedded = isDataIcon(f.icon);
   return (
     <div className="cell icon-field" onDragOver={pick.onDragOver} onDrop={pick.onDrop}>
@@ -460,25 +467,39 @@ function IconField({ f, up }: { f: Subscription; up: (p: Partial<Subscription>) 
         {/* 内嵌图片不把整串 base64 塞进来：留空并提示，输入网址或 emoji 即替换 */}
         <LinkInput
           value={embedded ? '' : (f.icon ?? '')}
-          placeholder={embedded ? t('editor.field.iconImported') : t('editor.field.auto')}
+          placeholder={pick.busy ? t('editor.field.iconSaving') : embedded ? t('editor.field.iconImported') : t('editor.field.auto')}
           aria-label={t('editor.field.icon')}
-          onChange={(e) => up({ icon: (e.target as HTMLInputElement).value || undefined })}
+          disabled={pick.busy}
+          onChange={(e) => {
+            pick.cancel();
+            up({ icon: (e.target as HTMLInputElement).value || undefined });
+          }}
           onPaste={pick.onPaste}
         />
         <button type="button" className="chip-btn" disabled={pick.busy} title={t('editor.field.iconUploadHelp')} onClick={pick.open}>
           {t('editor.field.iconUpload')}
         </button>
         {/* 网址和 emoji 删掉输入就清空；上传的图片输入框里没有内容，悬停图标出现 × 清除 */}
-        <ClearablePreview label={t('editor.field.iconClear')} disabled={pick.busy} onClear={embedded ? () => up({ icon: undefined }) : undefined}>
+        <ClearablePreview
+          label={t('editor.field.iconClear')}
+          disabled={pick.busy}
+          onClear={
+            embedded
+              ? () => {
+                  pick.cancel();
+                  up({ icon: undefined });
+                }
+              : undefined
+          }
+        >
           <SubIcon sub={f} size={28} />
         </ClearablePreview>
-        {pick.input}
       </span>
     </div>
   );
 }
 
-export function MoreFields({ context }: { context: ReturnType<typeof useEditorFields> }) {
+export function MoreFields({ context, iconPick }: { context: ReturnType<typeof useEditorFields>; iconPick: ReturnType<typeof useIconUpload> }) {
   const { isNew, f, up, state, today, val, lt, setTransfer, setPerk, linkedItems, setBundleSheet, more } = context;
   // 下次扣款日按保存后的样子显示：改了周期或提前天数，这里跟着重算；手动改的直接存成下次扣款日
   const saved = state.subscriptions.find((s) => s.id === f.id);
@@ -539,7 +560,16 @@ export function MoreFields({ context }: { context: ReturnType<typeof useEditorFi
           >
             {f.perks?.length ? (
               perksOf(f).map((pk) => (
-                <Cell key={pk.id} label={pk.name} onClick={() => setPerk({ perkId: pk.id })}>
+                <Cell
+                  key={pk.id}
+                  label={
+                    <span className="ed-perk-label">
+                      <PerkIcon perk={pk} size={22} />
+                      <span>{pk.name}</span>
+                    </span>
+                  }
+                  onClick={() => setPerk({ perkId: pk.id })}
+                >
                   {pk.used ? (
                     <span className="badge">{t('detail.perk.status.used')}</span>
                   ) : pk.cycle ? (
@@ -735,7 +765,7 @@ export function MoreFields({ context }: { context: ReturnType<typeof useEditorFi
           <Cell label={t('editor.field.manageUrl')}>
             <input value={f.manageUrl ?? ''} placeholder={t('editor.field.optional')} onChange={(e) => up({ manageUrl: val(e) || undefined })} />
           </Cell>
-          <IconField f={f} up={up} />
+          <IconField f={f} up={up} pick={iconPick} />
           {isDomainCat(f.category) && (
             <Cell label={t('editor.field.showDomain')} sub={t(f.showOnPublic ? 'editor.field.showDomainOn' : 'editor.field.showDomainOff')}>
               <Toggle label={t('editor.field.showDomain')} checked={!!f.showOnPublic} onChange={(v) => up({ showOnPublic: v || undefined })} />

@@ -2972,7 +2972,7 @@ button.bl-col {
   display: block;
   height: 100%;
   border-radius: var(--radius-sm);
-  background: var(--gray-2);
+  background: var(--white-a12);
 }
 .rv-foot {
   text-align: center;
@@ -3430,6 +3430,40 @@ button.bl-col {
   font-size: var(--fs-2);
   line-height: 1.55;
   color: var(--label-2);
+}
+.upgrade-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--sep);
+  background: var(--card);
+  font-size: var(--fs-2);
+  line-height: 1.5;
+}
+.upgrade-status.ok {
+  border-color: var(--green-6);
+  background: var(--green-2);
+}
+.upgrade-status.warn {
+  border-color: var(--amber-6);
+  background: var(--amber-2);
+}
+.upgrade-status.err {
+  border-color: var(--red-6);
+  background: var(--red-2);
+}
+.upgrade-status-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--label);
+}
+.upgrade-status-detail {
+  margin: 0;
+  font-size: var(--fs-1);
+  color: var(--label-2);
+  overflow-wrap: anywhere;
 }
 /* 命令和复制图标同在代码框里：命令可换行，图标贴右上角 */
 .upgrade-command {
@@ -4258,6 +4292,16 @@ button.h-price-row:focus-visible {
   color: var(--red);
   font-size: var(--fs-2);
   margin: 6px 16px;
+}
+.h-anchor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--fs-1);
+  color: var(--label-3);
 }
 .h-par {
   font-weight: 500;
@@ -8387,6 +8431,10 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   letter-spacing: -0.04em;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
+}
+/* 暗色模式下 Radix --gray-12 反转成浅灰；深色分享卡（含海报）固定深底，防止白字撞浅底 */
+:root[data-theme='dark'] :is(.sc, .review, .sp, .ps) {
+  background: var(--gray-2);
 }
 .sc-bar {
   position: relative;

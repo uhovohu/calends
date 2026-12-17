@@ -2,7 +2,7 @@ import { useEditorFields } from './useEditorFields.ts';
 import { BillingFields, StatusFields, SharingFields, MoreFields } from './Sections.tsx';
 
 import { copyParts } from '../../components/copy.tsx';
-import { type CSSProperties, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 
 import { t } from '../../../../shared/i18n.ts';
 import type { AppState, Subscription } from '../../../../shared/types.ts';
@@ -40,6 +40,8 @@ export function Form({
   state,
   today,
   history,
+  onIconBusy,
+  onStart,
 }: {
   isNew: boolean;
   stop?: StopForm;
@@ -52,9 +54,15 @@ export function Form({
   state: AppState;
   today: string;
   history?: ReactNode;
+  onIconBusy?: (busy: boolean) => void;
+  onStart: (start: string, nextStart?: string) => void;
 }) {
   const context = useEditorFields({ isNew, stop, setStop, f, setF, up, linked, setLinked, state, today, history });
   const pick = useIconUpload(up);
+  useEffect(() => {
+    onIconBusy?.(pick.busy);
+    return () => onIconBusy?.(false);
+  }, [pick.busy, onIconBusy]);
   const { method, lt, extras, transfer, setTransfer, perk, setPerk, bundleSheet, setBundleSheet, more, setMore, newCat, setNewCat, plans, loadPlans } = context;
   const savedChildren = new Map(childrenOf(f.id, state.subscriptions, today).map((c) => [c.sub.id, c.link.follow !== false]));
   const applyLinkedUpsert = (change: LinkedChildChange) => {
@@ -117,6 +125,7 @@ export function Form({
               if (plans) loadPlans();
             }}
             onPick={(h) => {
+              pick.cancel();
               loadPlans(h);
               up({
                 // 「Spotify: Music and Podcasts」只取冒号、破折号前的产品名
@@ -131,6 +140,7 @@ export function Form({
               });
             }}
             onPickCatalog={(c) => {
+              pick.cancel();
               loadPlans();
               up({
                 name: c.name,
@@ -145,7 +155,7 @@ export function Form({
       </div>
 
       {/* 二、怎么付钱 */}
-      <BillingFields context={context} />
+      <BillingFields context={context} onStart={onStart} />
 
       {/* 三、现在的状态 */}
       {!lt && <StatusFields context={context} />}
@@ -161,7 +171,7 @@ export function Form({
         <small>{copyParts(extras.length ? extras.join('\n') : t(lt ? 'editor.more.summaryLt' : 'editor.more.summary'))}</small>
         <Icon name="down" size={14} />
       </button>
-      <MoreFields context={context} />
+      <MoreFields context={context} iconPick={pick} />
       {transfer && (
         <TransferSheet
           list={f.transfers ?? []}

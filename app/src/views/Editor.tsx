@@ -13,13 +13,13 @@ import type { AppState, Subscription } from '../../../shared/types.ts';
 import { ask, Sheet } from '../components/overlays.tsx';
 import { useSubmit } from '../components/inputs.tsx';
 
-import { pauseDay } from '../../../shared/billing.ts';
-import { affectedPriceCharges } from '../../../shared/phases.ts';
+import { currentPhase, pauseDay } from '../../../shared/billing.ts';
+import { affectedPriceCharges, correctPhaseStart, paymentsOutsideMovedPhase } from '../../../shared/phases.ts';
 import { ChangePanel } from '../components/ChangePanel.tsx';
 
 import { currentRoute } from '../router.ts';
 import { api, deleteSub, getState, savePerson, saveSettings, saveSub, saveSubsBatch } from '../store.ts';
-import { run } from '../toast.ts';
+import { run, toast } from '../toast.ts';
 import { linkPerson } from './person-fields.tsx';
 
 import { writeDraft } from './editor/draft.ts';
@@ -54,6 +54,25 @@ export function Editor({ sub, state, today, onClose }: { sub: Subscription; stat
   };
 
   const [busy, submit] = useSubmit();
+  const [iconBusy, setIconBusy] = useState(false);
+  // 计费和历程共用一次校验和确认。仅点击「改按开始日」时省略新日期，解除旧锚点。
+  const editStart = async (start: string, nextStart?: string) => {
+    if (!priceValid || nextStart === start) return;
+    try {
+      const next = correctPhaseStart(f, start, nextStart, today);
+      const cur = currentPhase(f, today).start;
+      const samePhase = currentPhase(next, today).start === (cur === start ? (nextStart ?? start) : cur);
+      if (!samePhase && f.price !== basePrice) {
+        toast(t('editor.history.savePriceFirst'), 'error');
+        return;
+      }
+      const outside = paymentsOutsideMovedPhase(f, next);
+      if (outside.length && !(await ask(t('editor.history.outsidePayments', { count: outside.length })))) return;
+      setF(next, samePhase);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
   const save = async () => {
     if (!priceValid) return;
     let out: Subscription;
@@ -170,7 +189,7 @@ export function Editor({ sub, state, today, onClose }: { sub: Subscription; stat
           >
             {t('common.cancel')}
           </button>
-          <button className="btn primary" disabled={busy || !f.name.trim() || !priceValid} onClick={() => void submit(save)}>
+          <button className="btn primary" disabled={busy || iconBusy || !f.name.trim() || !priceValid} onClick={() => void submit(save)}>
             {isNew ? t('common.add') : t('common.done')}
           </button>
         </>
@@ -220,7 +239,11 @@ export function Editor({ sub, state, today, onClose }: { sub: Subscription; stat
           setStop={setStop}
           linked={linked}
           setLinked={setLinked}
-          history={!isNew && <ChangePanel key={historyReset} f={f} setF={setF} state={state} today={today} onPriceValidity={setPriceValid} />}
+          onIconBusy={setIconBusy}
+          onStart={editStart}
+          history={
+            !isNew && <ChangePanel key={historyReset} onStart={editStart} f={f} setF={setF} state={state} today={today} onPriceValidity={setPriceValid} />
+          }
         />
       </div>
     </Sheet>
