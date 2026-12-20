@@ -137,6 +137,8 @@
     .as-bubble,
     .btn.lg,
     .dt-panel,
+    .stub-card,
+    .stub-back,
     [data-slot='card']
   ) {
     corner-shape: superellipse(1.25);

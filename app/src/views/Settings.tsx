@@ -25,7 +25,19 @@ import { useRemoteImagePaste } from '../remote-icon.ts';
 import { MethodPicker } from '../components/MethodPicker.tsx';
 import { ChannelsGroup } from './Channels.tsx';
 import { SecurityGroup } from './Security.tsx';
+import { EyeOff } from '../components/ui-icons.tsx';
+import {
+  type AppDock,
+  appEntryPosition,
+  isAppDock,
+  MobileAppBottomSection,
+  MobileAppDevices,
+  MobileAppSheets,
+  MobileAppTopSection,
+  useSyncTokens,
+} from './MobileAppSection.tsx';
 import { CategoriesGroup } from './Categories.tsx';
+import { usePref } from '../prefs.ts';
 import { PublicSubsSheet, publicCandidates } from './PublicSubs.tsx';
 import { go, sortNav } from '../router.ts';
 import { LOCALES, intlLocale, isLocale, locale, t } from '../../../shared/i18n.ts';
@@ -177,6 +189,20 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
   const [importing, setImporting] = useState<ImportSource | null>(null);
   const [reading, setReading] = useState(false);
   const [sendLog, setSendLog] = useState(false);
+  const apps = useSyncTokens(!state.readonly);
+  const [appsDock, setAppsDock] = usePref<AppDock>('apps-dock', 'top', isAppDock);
+  const appPosition = appEntryPosition(apps, appsDock, state.readonly);
+  const restoreAppEntry = () => {
+    setAppsDock('top');
+    window.scrollTo({ top: 0 });
+  };
+  const dismissAppEntry = (choice: 'hidden' | 'bottom') => {
+    setAppsDock(choice);
+    toast(choice === 'hidden' ? t('settings.security.apps.hidden') : t('settings.security.apps.movedToBottom'), {
+      id: 'apps-dock',
+      action: { label: t('ui.undo'), onClick: restoreAppEntry },
+    });
+  };
 
   // 读取失败要显示出来：不能把失败当成「今天没有提醒」「汇率覆盖未知」
   const [failed, setFailed] = useState({ preview: false, fx: false });
@@ -284,6 +310,12 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
     <>
       <Toolbar title={t('settings.title')} />
       <div className="page fade-in stack" style={{ maxWidth: 720, gap: 26, margin: '0 auto' }}>
+        {(appPosition === 'top' || appPosition === 'manage') && (
+          <Group title={t('settings.security.apps.sectionTitle')}>
+            {appPosition === 'top' ? <MobileAppTopSection apps={apps} onDismiss={dismissAppEntry} /> : <MobileAppDevices apps={apps} tz={s.timezone} />}
+          </Group>
+        )}
+
         <Group title={t('settings.general.title')}>
           <Cell label={t('settings.general.language')}>
             <Picker
@@ -576,7 +608,16 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
           )}
         </Group>
 
-        <Group title={t('settings.open.title')}>
+        <Group
+          title={t('settings.open.title')}
+          action={
+            appPosition === 'hidden' && (
+              <IconButton aria-label={t('settings.security.apps.restoreEntry')} title={t('settings.security.apps.restoreEntry')} onClick={restoreAppEntry}>
+                <EyeOff size={16} />
+              </IconButton>
+            )
+          }
+        >
           <Cell label={t('settings.open.ics')} onClick={() => setIcs(true)}>
             {s.icsToken ? t('settings.open.on') : t('settings.open.off')}
           </Cell>
@@ -607,6 +648,8 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
           {!state.readonly && <AutoBackupCell timezone={s.timezone} />}
         </Group>
 
+        {appPosition === 'bottom' && <MobileAppBottomSection apps={apps} onPinToTop={restoreAppEntry} />}
+
         <TelemetryGroup />
 
         <Group>
@@ -616,6 +659,7 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
         </Group>
       </div>
 
+      {!state.readonly && <MobileAppSheets apps={apps} />}
       {locked && (
         <UnlockSheet
           file={locked}
@@ -688,27 +732,27 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
   );
 }
 
-/** 匿名使用统计：放在数据组之后、退出登录之前，组脚注明不收集账本内容。开关存在服务端；部署时用环境变量关掉的，只显示已关闭 */
+/** 仅在部署允许用户更改匿名统计时显示整个分组。 */
 function TelemetryGroup() {
   const [view, setView] = useState<{ enabled: boolean; forcedOff: boolean } | null>(null);
   useEffect(() => {
     api<{ enabled: boolean; forcedOff: boolean }>('/api/telemetry').then(setView, () => undefined);
   }, []);
+  if (!view || view.forcedOff) return null;
   const toggle = (enabled: boolean) =>
     run(async () => {
       setView((v) => v && { ...v, enabled });
       setView(await api<{ enabled: boolean; forcedOff: boolean }>('/api/telemetry', { method: 'PUT', body: JSON.stringify({ enabled }) }));
     });
   return (
-    <Group foot={t('settings.general.telemetryNote')}>
-      <Cell label={t('settings.general.telemetry')}>
-        {view &&
-          (view.forcedOff ? (
-            <span className="muted">{t('settings.general.telemetryForcedOff')}</span>
-          ) : (
-            <Toggle checked={view.enabled} onChange={(v) => void toggle(v)} label={t('settings.general.telemetry')} />
-          ))}
-      </Cell>
+    <Group>
+      <div className="cell">
+        <span className="telemetry-label">
+          {t('settings.general.telemetry')}
+          <small>{t('settings.general.telemetryNote')}</small>
+        </span>
+        <Toggle checked={view.enabled} onChange={(v) => void toggle(v)} label={t('settings.general.telemetry')} />
+      </div>
     </Group>
   );
 }

@@ -167,8 +167,8 @@ function DeviceCell({ d, tz, onRevoke, onRename }: { d: Device; tz: string; onRe
   );
 }
 
-/** 根据浏览器 UA 给新 Passkey 起个默认名字 */
-function deviceName(): string {
+/** 根据浏览器 UA 给新 Passkey / 同步令牌起个默认名字 */
+export function deviceName(): string {
   const ua = navigator.userAgent;
   if (/iPhone/.test(ua)) return 'iPhone';
   if (/iPad/.test(ua)) return 'iPad';
@@ -216,6 +216,8 @@ export function SecurityGroup({ state }: { state: AppState }) {
             }
           >
             <ConfirmButton
+              confirmLabel={t('settings.security.confirmRemove')}
+              pendingLabel={t('settings.security.removing')}
               onConfirm={() => run(() => api(`/api/auth/passkey/${encodeURIComponent(p.id)}`, { method: 'DELETE' }).then(load), t('settings.security.removed'))}
             >
               {t('settings.security.remove')}

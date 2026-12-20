@@ -31,7 +31,7 @@ docker logs calends
 
 打开 `http://localhost:8787/`，在登录页使用日志中的初始化令牌设置密码。命名卷 `calends-data` 持久化整个 `/data`，包括 SQLite 数据库状态与自动生成的初始化令牌，无需 Cloudflare 账号。
 
-生产环境建议固定完整版本标签，如 `xizozhe/calends:1.97.0`，升级时再主动修改。`latest` 跟随最新稳定发布版，`main` 跟随 main 分支，`1.97` 跟随该次版本系列的发布；这类浮动标签方便更新，但不锁定某次发布。以下命令中的 `xizozhe/calends` 也可替换为 `ghcr.io/imetn/calends`。
+生产环境建议固定完整版本标签，如 `xizozhe/calends:1.101.0`，升级时再主动修改。`latest` 跟随最新稳定发布版，`main` 跟随 main 分支，`1.101` 跟随该次版本系列的发布；这类浮动标签方便更新，但不锁定某次发布。以下命令中的 `xizozhe/calends` 也可替换为 `ghcr.io/imetn/calends`。
 
 无论是[快速开始里的 Compose 文件](../README.zh-CN.md#docker)、`docker run` 还是群晖 / 飞牛 / 1Panel / Portainer 等面板部署，都可以直接在 **设置 → 通用** 点击一键更新（并按需开启默认关闭的「自动更新」），无需挂载 `docker.sock` 或额外安装 Watchtower：应用会校验签名发布清单与哈希、将新版解包到持久卷 `/data/updater`（重建容器也不会回退旧版）、自动备份 SQLite 账本，新版本探活失败时自动成对回滚。后续手动拉取更新镜像（`docker compose pull && docker compose up -d`）时会自动以更新的镜像为准并清理旧覆盖层；若由 Watchtower 等外部工具托管升级，可设 `CALENDS_IN_APP_UPDATE=0` 关闭容器内更新。
 
@@ -54,7 +54,7 @@ docker logs calends
 - Docker Hub：`xizozhe/calends`（等同于 `docker.io/xizozhe/calends`）。
 - GitHub Container Registry（GHCR）：`ghcr.io/imetn/calends`。
 
-两处均提供 `linux/amd64` 和 `linux/arm64` 多架构镜像。[镜像工作流](../.github/workflows/docker.yml) 为 main 分支构建发布 `main` 标签，为正式版本发布生成 `1.97.0`、`1.97` 与 `latest` 标签。
+两处均提供 `linux/amd64` 和 `linux/arm64` 多架构镜像。[镜像工作流](../.github/workflows/docker.yml) 为 main 分支构建发布 `main` 标签，为正式版本发布生成 `1.101.0`、`1.101` 与 `latest` 标签。
 
 从源码构建不依赖已发布的 Calends 镜像，但仍需下载基础镜像与构建依赖。
 
@@ -72,7 +72,7 @@ Compose 会构建 `calends:local`，在 8787 端口启动服务，并用命名�
 
 仓库中的 `docker/docker-compose.yml` 从源码构建。要使用预构建镜像，改用 [`docker/compose.prebuilt.yml`](../docker/compose.prebuilt.yml)。
 
-也可改用 `ghcr.io/imetn/calends:latest`，或固定 `1.97.0` 等版本标签。在 `docker/` 下依次运行 `docker compose -f compose.prebuilt.yml pull` 和 `docker compose -f compose.prebuilt.yml up -d`，即可启动或升级此配置。镜像变化时，Compose 会重建容器并保留 `calends_calends-data` 数据卷。
+也可改用 `ghcr.io/imetn/calends:latest`，或固定 `1.101.0` 等版本标签。在 `docker/` 下依次运行 `docker compose -f compose.prebuilt.yml pull` 和 `docker compose -f compose.prebuilt.yml up -d`，即可启动或升级此配置。镜像变化时，Compose 会重建容器并保留 `calends_calends-data` 数据卷。
 
 不使用 Compose 时，也可以在仓库根目录直接构建和运行：
 
@@ -103,14 +103,14 @@ Debian 和 Ubuntu 一条命令安装，自带一份 Node，并在 `127.0.0.1:878
 curl -fsSL https://calends.date/install.sh | sudo bash
 ```
 
-升级可以直接在 **设置 → 通用** 点击一键更新（也可按需开启默认关闭的「自动更新」），或再次运行这条命令：先校验签名发布清单与哈希、停服备份 SQLite 账本、保留配置，新版本探活失败时自动恢复旧版本和账本。`--version 1.97.0` 安装指定版本，`--uninstall` 只删程序与更新器服务，保留数据和配置。想先看脚本内容，可以下载后用 `sudo bash install.sh` 运行。
+升级可以直接在 **设置 → 通用** 点击一键更新（也可按需开启默认关闭的「自动更新」），或再次运行这条命令：先校验签名发布清单与哈希、停服备份 SQLite 账本、保留配置，新版本探活失败时自动恢复旧版本和账本。`--version 1.101.0` 安装指定版本，`--uninstall` 只删程序与更新器服务，保留数据和配置。想先看脚本内容，可以下载后用 `sudo bash install.sh` 运行。
 
 本节后面是同样的手动安装步骤，适用于其他发行版。
 
 小内存 VPS 可以不装 Docker。从 1.26.0 起，每个版本的 [Release](https://github.com/imetn/calends/releases) 附带一个压缩包，运行代码和镜像相同，不需要安装 npm 依赖，x86 和 ARM 通用。需要 Linux、systemd 和系统级安装的 Node 24（`node -v` 确认）；装在用户目录的 Node（如 nvm）服务读不到。
 
 ```bash
-VERSION=1.97.0
+VERSION=1.101.0
 curl -fLO https://github.com/imetn/calends/releases/download/v$VERSION/calends-$VERSION.tar.gz
 curl -fLO https://github.com/imetn/calends/releases/download/v$VERSION/calends-$VERSION.tar.gz.sha256
 sha256sum -c calends-$VERSION.tar.gz.sha256
@@ -155,7 +155,7 @@ sudo systemctl start calends
 
 有新版本时，设置里的版本行会标出来；点开可以看到更新内容摘录，以及按部署方式给出的一句升级说明（链接到本节），一行安装还会给出升级命令。升级前先在设置里导出备份。
 
-- **Cloudflare 部署按钮 / GitHub Fork（推荐默认）**：按钮把仓库复制到了你的 Git 账号并接上 Workers Builds，每次推送都会自动部署，**无需 Cloudflare API 令牌**。手动升级可在你的 GitHub 仓库打开 **Actions → Sync upstream → Run workflow** 快进同步上游 `main`、`latest`（最新稳定版标签）或指定标签（如 `v1.97.0`）；如需全自动升级，请先在 Fork 仓库的 **Actions** 页确认已启用 GitHub Actions，再在 **Settings → Secrets and variables → Actions → Variables** 新增 `CALENDS_AUTO_SYNC=true`，即可每 6 小时自动同步最新稳定版并触发 Workers Builds 部署（可选 `CALENDS_AUTO_SYNC_REF` 指定分支或标签；注意 GitHub 对连续 60 天无活动的公开仓库会自动暂停定时工作流）。如果上游改动了 `.github/workflows/`，需本地同步一次，或在仓库 Secrets 中将 `UPSTREAM_SYNC_TOKEN` 设为具备 Contents 与 Workflows 写权限的 fine-grained PAT（或带 `workflow` 权限的 classic PAT）。若你的副本有本地提交，可在本地克隆里执行 `git pull https://github.com/imetn/calends main` 后 `git push`；如果 Git 提示历史不相关、拒绝合并，改为克隆 `imetn/calends` 按源码方式部署。
+- **Cloudflare 部署按钮 / GitHub Fork（推荐默认）**：按钮把仓库复制到了你的 Git 账号并接上 Workers Builds，每次推送都会自动部署，**无需 Cloudflare API 令牌**。手动升级可在你的 GitHub 仓库打开 **Actions → Sync upstream → Run workflow** 快进同步上游 `main`、`latest`（最新稳定版标签）或指定标签（如 `v1.101.0`）；如需全自动升级，请先在 Fork 仓库的 **Actions** 页确认已启用 GitHub Actions，再在 **Settings → Secrets and variables → Actions → Variables** 新增 `CALENDS_AUTO_SYNC=true`，即可每 6 小时自动同步最新稳定版并触发 Workers Builds 部署（可选 `CALENDS_AUTO_SYNC_REF` 指定分支或标签；注意 GitHub 对连续 60 天无活动的公开仓库会自动暂停定时工作流）。如果上游改动了 `.github/workflows/`，需本地同步一次，或在仓库 Secrets 中将 `UPSTREAM_SYNC_TOKEN` 设为具备 Contents 与 Workflows 写权限的 fine-grained PAT（或带 `workflow` 权限的 classic PAT）。若你的副本有本地提交，可在本地克隆里执行 `git pull https://github.com/imetn/calends main` 后 `git push`；如果 Git 提示历史不相关、拒绝合并，改为克隆 `imetn/calends` 按源码方式部署。
 - **Cloudflare 应用内一键更新与自动更新（可选 / 命令行部署）**：适合使用本地 `wrangler deploy` 部署（未连接 Workers Builds），或希望直接在 **设置 → 通用 → Cloudflare 自动更新** 里完成一键升级、每 6 小时自动更新与一键回滚的用户。填写 Account ID、Worker 名称和具备 `Workers Scripts: Edit` 权限的 API 令牌。注意 Cloudflare 的 `Workers Scripts: Edit` 属于账户级权限（可限定到单个账户，不能限制到单个脚本）：为避免令牌存入 D1 数据库，推荐先执行 `node scripts/wrangler.mjs secret put CF_UPDATE_API_TOKEN` 以 Worker Secret 注入（或在 Cloudflare 控制台的 Worker Secrets 中加密保存），此时设置页留空令牌即可直接验证生效；若只在需要时手动更新，也可使用专用账户并在升级后吊销令牌。**请与上方 Git / Workers Builds 自动部署二选一**：若仓库仍接在 Workers Builds 上，后续推送或同步上游会以仓库分支代码重新部署，覆盖应用内更新。
 - **从源码部署 Cloudflare**：`git pull && npm ci && npm run deploy`，部署时会执行新的迁移。
 - **Docker（Compose / `docker run` / NAS 面板）**：可直接在 **设置 → 通用** 点「立即更新」（支持按需开启每 6 小时自动检查更新，无需 `docker.sock`），或从宿主机执行 `docker compose pull && docker compose up -d` 拉取新镜像。用 `docker run` 换镜像时按[使用预构建镜像](#使用预构建镜像)重建容器；子路径（`BASE_PATH`）或定制源码构建时，先 `git pull` 再 `docker compose up -d --build`。
@@ -175,6 +175,7 @@ Cloudflare 的变量和绑定写在 Wrangler 配置中，凭据使用 secret。D
 | `SMTP_HOST`、`SMTP_PORT`、`SMTP_TLS`、`SMTP_USER`、`SMTP_PASS` | —              | 环境变量                                         | Docker 与 `install.sh` 的原生 SMTP 发信配置，见[邮件提醒](#邮件提醒)。                                                                      |
 | `OLD_HOSTS`                                                    | 变量           | 镜像入口未透传                                   | 逗号分隔的旧域名。设置 `SITE_URL` 后，旧域名的页面以 HTTP 301 跳转到新站；API、MCP 和日历订阅保持可用。                                     |
 | `BASE_PATH`                                                    | 变量           | 构建参数和环境变量                               | 可选子路径（如 `/calends`，不带结尾斜杠），构建与运行时须一致，见[子路径部署](#子路径部署)。                                                |
+| `CALENDS_APP_PROMO`                                            | 变量           | 环境变量                                         | 默认开启。设为 `false`、`0` 或 `off` 时，设置页不显示 Calends App 推荐和底部折叠入口。已有设备仍可管理，配对和同步接口保持可用。            |
 | `CALENDS_TELEMETRY`、`DO_NOT_TRACK`                            | 变量           | 环境变量                                         | `CALENDS_TELEMETRY=0` 或 `DO_NOT_TRACK=1` 关闭匿名使用统计，设置里也无法打开，见[隐私](../README.zh-CN.md#隐私)。                           |
 | `FILES`                                                        | R2 存储桶绑定  | 内置，存在 `DATA_DIR/files`                      | 文件页的存储。Cloudflare 上没有这个绑定时不能上传。                                                                                         |
 | `FILES_LIMIT_MB`                                               | 变量           | 环境变量                                         | 文件总容量上限（MB），默认 `300`；单个文件最大 10 MB。                                                                                      |
@@ -250,6 +251,8 @@ Cloudflare 部署前，在实际使用的 Wrangler 配置中添加域名：
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
+App 的实时同步提醒使用长连接事件流，Nginx 需要的设置见 [Live updates](sync-api.md#live-updates)。
+
 端口只开放给代理（`-p 127.0.0.1:8787:8787`）。不经代理也能连到 Calends 时，请设 `TRUST_PROXY=off`：同一内网的访客能伪造这个头；Docker 把连接显示成来自网关时（Docker Desktop、rootless Docker、部分 IPv6 端口映射），公网访客也能。使用 Cloudflare 以外的 CDN 时，把它的地址段加进来，比如 `TRUST_PROXY=192.0.2.0/24,198.51.100.7`；不加的话，所有访客会共用 CDN 的地址。
 
 ### 邮件提醒
@@ -291,7 +294,7 @@ Telegram、飞书、钉钉、企业微信、Slack、Discord、Bark、ntfy、Serv
    用 node scripts/wrangler.mjs secret put SETUP_TOKEN 设置，再执行 npm run deploy。
    如果我需要自定义域名，部署前加到实际使用的 Wrangler 配置中。
 3. Docker：优先使用 xizozhe/calends（或 ghcr.io/imetn/calends）的预构建镜像。
-   生产环境固定 1.97.0 等版本标签，拉取后在 8787 端口运行，将 calends-data 挂载到 /data。
+   生产环境固定 1.101.0 等版本标签，拉取后在 8787 端口运行，将 calends-data 挂载到 /data。
    用 docker logs calends 读取初始化令牌。
    仅在需要时从源码构建，例如部署到子路径。
    需要公网访问时，用我选择的反向代理配置 HTTPS。

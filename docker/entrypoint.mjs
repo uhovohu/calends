@@ -5,9 +5,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pkg from '../package.json' with { type: 'json' };
 import worker from '../worker/index.ts';
+import { dockerLiveHub } from '../worker/live.ts';
 import { normalizeBasePath } from '../shared/base.ts';
 import { isUpdateActive, isUpdateWriteBlocked, parseUpdatePolicy, parseUpdateState } from '../shared/update.ts';
 import { ensureMigrated } from '../worker/migrate.ts';
+import { disasterRecovery } from '../worker/sync.ts';
 import { createAssets } from './assets.mjs';
 import { openD1 } from './d1.mjs';
 import { openR2 } from './r2.mjs';
@@ -26,6 +28,21 @@ const log = (...a) => console.log('[calends]', ...a);
 // 数据文件沿用早期版本（wrangler 本地模式）的位置和文件名：升级无需迁移数据，换回旧镜像也能读
 const DB_DIR = join(DATA, 'v3', 'd1', 'miniflare-D1DatabaseObject');
 const DB_FILE = join(DB_DIR, '9ba2b04bf514d9facfd57ed57d849e77241a7adc99d1c1545d06688b43d84248.sqlite');
+// 只供物理还原后离线执行一次。不能在挂错卷时新建空库，也不能启动 HTTP 或定时任务。
+if (process.argv.includes('--after-volume-restore')) {
+  if (!existsSync(DB_FILE)) throw new Error('No restored database in DATA_DIR');
+  const restored = openD1(DB_FILE);
+  try {
+    const env = { DB: restored };
+    if (!(await restored.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='subscriptions'").first())) throw new Error('Missing ledger tables');
+    await ensureMigrated(env);
+    await disasterRecovery(env);
+    log('Restored ledger ready. Previous sync installations retired.');
+  } finally {
+    restored.close();
+  }
+  process.exit(0);
+}
 mkdirSync(DB_DIR, { recursive: true });
 // 目录里有别的账本却找不到约定的文件时停下，绝不能悄悄新建一个空账本
 const others = readdirSync(DB_DIR).filter((f) => f.endsWith('.sqlite') && f !== 'metadata.sqlite');
@@ -56,7 +73,17 @@ if (!setupToken) {
 const assetsDir = process.env.ASSETS_DIR || fileURLToPath(new URL('../dist', import.meta.url));
 // 文件中心的内容放在数据卷里，随 /data 一起持久化与备份
 const env = { DB: db, ASSETS: createAssets(assetsDir), FILES: openR2(join(DATA, 'files')), SETUP_TOKEN: setupToken };
-for (const k of ['SITE_URL', 'OWNER_PASSCODE', 'BASE_PATH', 'CALENDS_TELEMETRY', 'DO_NOT_TRACK', 'FILES_LIMIT_MB', 'MAIL_FROM', 'MAIL_FROM_NAME']) {
+for (const k of [
+  'SITE_URL',
+  'OWNER_PASSCODE',
+  'BASE_PATH',
+  'CALENDS_APP_PROMO',
+  'CALENDS_TELEMETRY',
+  'DO_NOT_TRACK',
+  'FILES_LIMIT_MB',
+  'MAIL_FROM',
+  'MAIL_FROM_NAME',
+]) {
   if (process.env[k]) env[k] = process.env[k];
 }
 // 可选原生 SMTP：读取后立即清除环境变量里的明文密码；配置有误时只禁用邮件并记录脱敏诊断，不阻塞账本启动
@@ -250,9 +277,13 @@ async function shutdown() {
   stopping = true;
   clearTimeout(timer);
   clearTimeout(autoUpdateTimer);
+  // 实时提醒的长连接不会自己结束：先关掉（不发 bye），App 稍后重连。响应写完、连接变空闲要几个事件循环，
+  // 稍后再收一次空闲连接，server.close 才不用等满 10 秒
+  dockerLiveHub.closeAll();
   await new Promise((resolve) => {
     server.close(resolve);
     server.closeIdleConnections();
+    setTimeout(() => server.closeIdleConnections(), 100).unref();
     setTimeout(resolve, 10_000).unref();
   });
   await Promise.race([Promise.all(pending), new Promise((resolve) => setTimeout(resolve, 8000))]);

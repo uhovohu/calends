@@ -2366,6 +2366,461 @@ test('hover tips warm-start across siblings, Hint respects tooltip delay, and ov
   assert.match(pubCss, /text-autospace:\s*normal;/);
 });
 
+test('PairSheet swaps QR and manual copy rows in place with a pill toggle button', () => {
+  const [, ast, src] = sources.find(([f]) => f === 'views/MobileAppSection.tsx');
+  const pairRange = functionRange(ast, 'PairSheet');
+  assert.ok(pairRange, 'PairSheet exists');
+  const pairSrc = src.slice(...pairRange);
+  assert.match(pairSrc, /className="pair-stage"/);
+  assert.match(pairSrc, /className="btn tinted pair-mode-btn"/);
+  assert.match(pairSrc, /t\('settings\.security\.apps\.backToQr'\)/);
+  assert.match(pairSrc, /t\('settings\.security\.apps\.manual'\)/);
+  assert.match(pairSrc, /<PairCopyRow[\s\S]*value=\{server\}/);
+  assert.match(pairSrc, /<PairCopyRow[\s\S]*value=\{pair\?\.code \?\? ''\}[\s\S]*disabled=\{!pair \|\| expired\}/);
+
+  const rowRange = functionRange(ast, 'PairCopyRow');
+  assert.ok(rowRange, 'PairCopyRow exists');
+  const compiled = transformSync('MobileAppSection.tsx', src.slice(...rowRange).replace(/^export /, ''), {
+    lang: 'tsx',
+    jsx: { runtime: 'classic' },
+    reactCompiler: false,
+  });
+  assert.equal(compiled.fatal, false);
+  const PairCopyRow = new Function('React', 'Icon', 't', `${compiled.code}; return PairCopyRow;`)(
+    React,
+    ({ name }) => React.createElement('i', { 'data-icon': name }),
+    (k) => ({ 'settings.security.apps.copy': 'Copy', 'settings.security.apps.copied': 'Copied' })[k] ?? k,
+  );
+  const idleHtml = renderToStaticMarkup(
+    React.createElement(PairCopyRow, { label: 'Pairing code', value: 'ABCD-EFGH-JKLM', mono: true, copied: false, onCopy: () => {} }),
+  );
+  assert.match(idleHtml, /ABCD-EFGH-JKLM/);
+  assert.match(idleHtml, /data-icon="copy"/);
+  assert.match(idleHtml, />Copy</);
+  const copiedHtml = renderToStaticMarkup(
+    React.createElement(PairCopyRow, { label: 'Server', value: 'https://calends.example', copied: true, onCopy: () => {} }),
+  );
+  assert.match(copiedHtml, /data-icon="check"/);
+  assert.match(copiedHtml, />Copied</);
+  assert.match(copiedHtml, /pair-copy-tag copied/);
+  const expiredHtml = renderToStaticMarkup(
+    React.createElement(PairCopyRow, {
+      label: 'Pairing code',
+      value: 'ABCD-EFGH-JKLM',
+      mono: true,
+      dim: true,
+      disabled: true,
+      copied: false,
+      onCopy: () => {},
+    }),
+  );
+  assert.match(expiredHtml, /disabled=""/);
+
+  const stylesCss = readFileSync(new URL('styles.css', root), 'utf8');
+  assert.match(stylesCss, /\.pair-stage\s*\{[^}]*min-height:\s*min\(240px,\s*70vw\);/);
+  assert.match(stylesCss, /\.pair-hint-slot\s*\{[^}]*display:\s*grid;/);
+});
+
+test('The unpaired backdrop cycles three hues in diagonal pairs and respects reduced motion', () => {
+  const css = readFileSync(new URL('views/mobile-app-showcase.css', root), 'utf8');
+  const rules = leafRules(css);
+  const backdrop = '.cell.app-entry::after';
+  const moving = rules.filter(([, body]) => /\banimation:/.test(body));
+  assert.deepEqual(
+    moving.map(([selector]) => selector),
+    [backdrop],
+    'never animate the card or its controls',
+  );
+  const motion = cssRules(css).find(([selector]) => selector === '@media (prefers-reduced-motion: no-preference)')?.[1] ?? '';
+  assert.ok(motion.includes(moving[0][1]), 'motion requires the system preference to allow it');
+  const entry = cssRules(css).find(([selector]) => selector === backdrop)?.[1] ?? '';
+  assert.match(entry, /pointer-events:\s*none/);
+  assert.equal(entry.match(/gradient\(/g)?.length, 1, 'avoid stacked decorative gradients');
+  assert.match(entry, /var\(--blue-\d+\)/);
+  assert.match(entry, /var\(--orange-\d+\)/);
+  assert.match(entry, /var\(--teal-\d+\)/);
+  assert.doesNotMatch(entry, /box-shadow:/, 'no decorative tiles');
+  const flow = cssRules(css).find(([selector]) => selector === '@keyframes app-entry-flow')?.[1] ?? '';
+  // Keep both operations together: the CSS build can drop a separate translate before transform.
+  const frame = (body) => {
+    const match = /transform:\s*translateX\((-?[\d.]+)%\) skewX\((-?[\d.]+)deg\)/.exec(body);
+    assert.ok(match, 'the strip must move as well as tilt');
+    const angle = Number(match[2]);
+    assert.ok(Math.abs(angle) >= 25 && Math.abs(angle) <= 60, 'keep each visible blend diagonal');
+    return { center: 50 - Number(match[1]), angle };
+  };
+  assert.equal(frame(entry).center, 20, 'reduced motion shows the first pair');
+  const stops = cssRules(flow).map(([, body]) => frame(body));
+  assert.deepEqual(
+    stops.map((s) => s.center).filter((x) => [20, 50, 80].includes(x)),
+    [20, 50, 80],
+  );
+  // The narrow card shows the widest slice of the strip. Include both skewed corners.
+  const stripWidth = 288 * (1 + Number(/inset: 0 -(\d+)%/.exec(entry)?.[1]) / 50);
+  const halfSpan = (angle) => ((288 + 126 * Math.tan((Math.abs(angle) * Math.PI) / 180)) / stripWidth) * 50;
+  const edges = [...entry.match(/linear-gradient\(([^;]+)\)/)[1].matchAll(/(\d+)%/g)].map((m) => Number(m[1]));
+  const bands = [
+    [edges[1], edges[2]],
+    [edges[3], edges[4]],
+  ];
+  const turns = stops.slice(1).flatMap((s, i) => (s.angle * stops[i].angle < 0 ? [[stops[i], s]] : []));
+  assert.equal(turns.length, bands.length);
+  for (const [i, [left, right]] of bands.entries()) {
+    assert.ok(right - left > 2 * Math.max(...stops.map((s) => halfSpan(s.angle))), 'never show three hues together');
+    const span = Math.max(...turns[i].map((s) => halfSpan(s.angle)));
+    assert.ok(
+      turns[i].every(({ center }) => center - span >= left && center + span <= right),
+      'turn within a solid band',
+    );
+  }
+  for (const [selector, body] of rules) {
+    if (/\.app-(devices|docked)\s*(?:,|$)/.test(selector)) assert.doesNotMatch(body, /background(?:-image|-color)?\s*:/, selector);
+  }
+});
+
+test('Telemetry keeps its note inside the switch row and hides the whole group while loading or disabled by deployment', () => {
+  const [, ast, source] = sources.find(([f]) => f === 'views/Settings.tsx');
+  const { code } = transformSync('Settings.tsx', source.slice(...functionRange(ast, 'TelemetryGroup')), {
+    lang: 'tsx',
+    jsx: { runtime: 'classic' },
+    reactCompiler: false,
+  });
+  const render = (view) => {
+    const component = new Function('React', 'useState', 'useEffect', 'Group', 'Toggle', 't', `${code};return TelemetryGroup;`)(
+      React,
+      () => [view],
+      () => {},
+      ({ foot, children }) => React.createElement('section', null, children, foot && React.createElement('footer', null, foot)),
+      ({ checked }) => React.createElement('input', { type: 'checkbox', checked, readOnly: true }),
+      (key) => key,
+    );
+    return renderToStaticMarkup(React.createElement(component));
+  };
+  assert.equal(render(null), '');
+  for (const enabled of [true, false]) {
+    assert.equal(render({ enabled, forcedOff: true }), '');
+    const html = render({ enabled, forcedOff: false });
+    assert.doesNotMatch(html, /<footer/);
+    assert.match(html, /class="cell">.*settings\.general\.telemetry<small[^>]*>settings\.general\.telemetryNote<\/small>.*type="checkbox"/);
+    assert.equal(html.includes('checked=""'), enabled);
+  }
+});
+
+test('Pairing distinguishes HTTP on local addresses from public HTTP and leaves HTTPS alone', () => {
+  const [, ast, source] = sources.find(([f]) => f === 'views/MobileAppSection.tsx');
+  const { code } = transformSync('MobileAppSection.tsx', source.slice(...functionRange(ast, 'pairingHttpWarning')), { lang: 'tsx' });
+  const warning = new Function(`${code};return pairingHttpWarning;`)();
+  const local = [
+    '192.168.1.33:80',
+    '10.1.2.3',
+    '172.16.0.1',
+    '172.31.255.255',
+    '169.254.1.2',
+    '100.64.0.1',
+    '100.127.255.255',
+    'nas.local',
+    'localhost',
+    'test.localhost',
+    '127.0.0.1',
+    '[::1]',
+    '[fc00::1]',
+    '[fd00::1]',
+    '[fe80::1]',
+    '[febf::1]',
+  ];
+  const remote = [
+    'example.org',
+    '192.168.1.33.example.org',
+    'nas',
+    '172.15.0.1',
+    '172.32.0.1',
+    '100.63.0.1',
+    '100.128.0.1',
+    '192.169.1.1',
+    '[2001:db8::1]',
+    '[fec0::1]',
+  ];
+  for (const host of [...local, ...remote]) {
+    assert.equal(warning(new URL('http://' + host + '/books')), local.includes(host) ? 'local' : 'public', host);
+    assert.equal(warning(new URL('https://' + host + '/books')), undefined, host);
+  }
+  const sheet = source.slice(...functionRange(ast, 'PairSheet'));
+  assert.match(sheet, /pairingHttpWarning\(location\)/);
+  assert.match(sheet, /warning === 'local' .*apps.localHttpWarn.*apps.httpsWarn/);
+});
+
+test('The device connection group precedes General and respects deployment, docking and device management', () => {
+  const [, , settingsSrc] = sources.find(([f]) => f === 'views/Settings.tsx');
+  assert.match(settingsSrc, /usePref<AppDock>\('apps-dock',\s*'top',\s*isAppDock\)/);
+  assert.match(settingsSrc, /appEntryPosition\(apps, appsDock, state\.readonly\)/);
+  const connections = settingsSrc.indexOf("<Group title={t('settings.security.apps.sectionTitle')}");
+  const general = settingsSrc.indexOf("<Group title={t('settings.general.title')}");
+  const end = settingsSrc.indexOf('</Group>', connections);
+  assert.ok(connections >= 0 && connections < end && end < general, 'Device connections must be a separate group above General');
+  assert.match(settingsSrc.slice(0, connections), /\(appPosition === 'top' \|\| appPosition === 'manage'\) && \(\s*$/);
+  const connectionGroup = settingsSrc.slice(connections, end);
+  assert.match(connectionGroup, /appPosition === 'top'[\s\S]*<MobileAppTopSection[\s\S]*onDismiss=[\s\S]*<MobileAppDevices/);
+  assert.doesNotMatch(connectionGroup, /settings\.general\./);
+  const generalGroup = settingsSrc.slice(general, settingsSrc.indexOf('</Group>', general));
+  assert.match(generalGroup, /<Group [^>]+>\s*<Cell label=\{t\('settings\.general\.language'\)/);
+  assert.doesNotMatch(generalGroup, /<MobileApp/);
+  const footer = settingsSrc.slice(settingsSrc.indexOf("<Group title={t('settings.data.title')}"), settingsSrc.indexOf('className="cell tap logout-cell"'));
+  assert.match(footer, /appPosition === 'bottom'[\s\S]*<MobileAppBottomSection[\s\S]*onPinToTop=\{restoreAppEntry\}[\s\S]*<TelemetryGroup/);
+
+  const [, ast, mobileSrc] = sources.find(([f]) => f === 'views/MobileAppSection.tsx');
+  const compile = (name) =>
+    transformSync('MobileAppSection.tsx', mobileSrc.slice(...functionRange(ast, name)).replace(/^export /, ''), {
+      lang: 'tsx',
+      jsx: { runtime: 'classic' },
+      reactCompiler: false,
+    }).code;
+  const position = new Function(`${compile('appEntryPosition')}; return appEntryPosition;`)();
+  const isDock = new Function(`${compile('isAppDock')}; return isAppDock;`)();
+  assert.equal(isDock('dismissed'), false);
+  for (const dock of ['top', 'bottom', 'hidden']) {
+    assert.equal(isDock(dock), true);
+    assert.equal(position({}, dock), undefined, 'pending list');
+    assert.equal(position({ failed: true }, dock), 'manage', 'retry on list failure');
+    for (const appPromo of [true, false]) {
+      const empty = { devices: { tokens: [], appPromo } };
+      const connected = { devices: { tokens: [{ name: 'Example' }], appPromo } };
+      assert.equal(position(empty, dock), appPromo ? dock : undefined);
+      assert.equal(position(connected, dock), 'manage');
+      assert.equal(position(connected, dock, true), undefined);
+      assert.equal(position(empty, dock, true), undefined);
+      assert.equal(position({ ...empty, failed: true }, dock), 'manage');
+    }
+  }
+  const Top = new Function(
+    'React',
+    'useState',
+    'useRef',
+    'useEffect',
+    't',
+    'CalendsAppIcon',
+    'AppsLink',
+    'ConnectDeviceButton',
+    'IconButton',
+    'Icon',
+    'Undo2',
+    'EyeOff',
+    'ArrowDownToLine',
+    `${compile('MobileAppTopSection')}; return MobileAppTopSection;`,
+  );
+  const emptyIcon = () => null;
+  const controls = new Map();
+  const control = (key) => controls.get('settings.security.apps.' + key);
+  const click = (key, detail = 1) => control(key).onClick({ currentTarget: control(key), detail });
+  const tap = (key) => {
+    control(key).onPointerDown?.({ currentTarget: control(key) });
+    click(key);
+  };
+  let choosing = false;
+  let dock = 'top';
+  const captureButtons = {
+    ...React,
+    createElement(type, props, ...children) {
+      const element = React.createElement(type, props, ...children);
+      if (type === 'button' && props?.onClick) {
+        const label = props['aria-label'] ?? children.find((child) => child?.type === 'span' && typeof child.props.children === 'string')?.props.children;
+        controls.set(label, props);
+      }
+      return element;
+    },
+  };
+  const entry = Top(
+    captureButtons,
+    () => [choosing, (next) => (choosing = next)],
+    React.useRef,
+    React.useEffect,
+    (key) => key,
+    emptyIcon,
+    () => 'apps-link',
+    () => 'pair-device',
+    'button',
+    ({ name }) => React.createElement('i', { 'data-icon': name }),
+    emptyIcon,
+    emptyIcon,
+    emptyIcon,
+  );
+  const renderTop = () => {
+    controls.clear();
+    return renderToStaticMarkup(React.createElement(entry, { apps: {}, onDismiss: (choice) => (dock = choice) }));
+  };
+  const normal = renderTop();
+  assert.match(normal, /apps-link.*pair-device.*apps.dismiss.*data-icon="x"/);
+  assert.doesNotMatch(normal, /apps.hideEntry|apps.moveToBottom/);
+  for (const [action, expected] of [
+    ['cancel', 'top'],
+    ['hideEntry', 'hidden'],
+    ['moveToBottom', 'bottom'],
+  ]) {
+    choosing = false;
+    dock = 'top';
+    renderTop();
+    tap('dismiss');
+    assert.equal(dock, 'top');
+    const options = renderTop();
+    assert.doesNotMatch(options, /apps-link|pair-device|data-icon="x"/);
+    assert.match(options, /apps.cancel.*apps.hideEntry.*apps.moveToBottom/, 'Tab from the toggle should reach both options');
+    for (const key of ['hideEntry', 'moveToBottom', 'cancel']) {
+      click(key);
+      assert.equal(dock, 'top', 'a trailing click without a new press must not dismiss the entry');
+      assert.equal(renderTop(), options, 'the choices must stay visible until the next press');
+    }
+    control(action).onPointerDown({ currentTarget: control(action) });
+    control(action).onPointerCancel();
+    click(action);
+    assert.equal(dock, 'top');
+    assert.equal(renderTop(), options);
+    tap(action);
+    assert.equal(dock, expected);
+    if (action === 'cancel') assert.equal(renderTop(), normal);
+  }
+  choosing = false;
+  dock = 'top';
+  renderTop();
+  click('dismiss', 0);
+  assert.match(renderTop(), /apps.hideEntry.*apps.moveToBottom/);
+  click('moveToBottom', 0);
+  assert.equal(dock, 'bottom', 'keyboard and assistive clicks do not require a pointer');
+  assert.match(settingsSrc, /appPosition === 'hidden' && \(\s*<IconButton[^>]*onClick=\{restoreAppEntry\}/);
+  assert.match(settingsSrc, /const restoreAppEntry = \(\) => \{\s*setAppsDock\('top'\)/);
+  const Link = new Function('React', 't', 'Icon', 'appsPageUrl', `${compile('AppsLink')}; return AppsLink;`)(
+    React,
+    (key) => key,
+    () => null,
+    () => 'https://calends.date/en/apps/',
+  );
+  const html = renderToStaticMarkup(React.createElement(Link));
+  assert.ok(html.includes('href="https://calends.date/en/apps/"'));
+  assert.doesNotMatch(mobileSrc, /testflight/i, 'the entry links to the website download page, not TestFlight');
+  assert.ok(html.includes('rel="noopener noreferrer"'));
+  assert.doesNotMatch(mobileSrc, /AppShowcaseVisual|app-hero/);
+  assert.doesNotMatch(compile('MobileAppDevices'), /AppsLink|\bapp-entry\b/);
+  assert.match(compile('DeviceRow'), /ConfirmButton/);
+  assert.match(compile('PairSheet'), /onAdvanced/);
+
+  const iconRange = functionRange(ast, 'CalendsAppIcon');
+  assert.ok(iconRange, 'CalendsAppIcon exists');
+  const compiledIcon = transformSync('MobileAppSection.tsx', mobileSrc.slice(...iconRange).replace(/^export /, ''), {
+    lang: 'tsx',
+    jsx: { runtime: 'classic' },
+    reactCompiler: false,
+  });
+  assert.equal(compiledIcon.fatal, false);
+  const CalendsAppIcon = new Function('React', 'useId', `${compiledIcon.code}; return CalendsAppIcon;`)(React, React.useId);
+  const iconsHtml = renderToStaticMarkup(
+    React.createElement(React.Fragment, null, React.createElement(CalendsAppIcon, { size: 44 }), React.createElement(CalendsAppIcon, { size: 36 })),
+  );
+  const frostIds = [...iconsHtml.matchAll(/id="(cai-frost-[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(frostIds.length, 2);
+  assert.notEqual(frostIds[0], frostIds[1], 'CalendsAppIcon instances must use independent SVG gradient IDs');
+
+  let open = false;
+  const sheets = [];
+  const Bottom = new Function(
+    'React',
+    'useState',
+    't',
+    'Group',
+    'Icon',
+    'CatGlyph',
+    'CalendsAppIcon',
+    'AppsLink',
+    `${compile('ConnectDeviceButton')}; ${compile('MobileAppBottomSection')}; return MobileAppBottomSection;`,
+  )(
+    captureButtons,
+    () => [open, (next) => (open = next)],
+    (key) => key,
+    'div',
+    emptyIcon,
+    emptyIcon,
+    CalendsAppIcon,
+    Link,
+  );
+  const renderBottom = () => {
+    controls.clear();
+    const apps = { setSheet: (sheet) => sheets.push(sheet) };
+    return renderToStaticMarkup(React.createElement(Bottom, { apps, onPinToTop: () => (dock = 'top') }));
+  };
+  const closed = renderBottom();
+  assert.match(closed, /aria-expanded="false".*calends-app-ico.*width="24".*apps\.entry/);
+  assert.equal(controls.size, 1);
+  assert.doesNotMatch(closed, /apps\.download|apps\.connectDevice|apps\.advanced|apps\.pinToTop/);
+  click('entry');
+  const expanded = renderBottom();
+  assert.match(expanded, /aria-expanded="true".*app-entry-actions.*apps\.download.*apps\.connectDevice.*app-dock-tools.*apps\.advanced.*apps\.pinToTop/);
+  assert.equal(expanded.match(/class="cell /g).length, 2, 'one disclosure and one compact action area');
+  click('connectDevice');
+  click('advanced');
+  assert.deepEqual(sheets, ['pair', 'token']);
+  click('entry');
+  assert.equal(renderBottom(), closed);
+  assert.equal(dock, 'bottom');
+  click('entry');
+  renderBottom();
+  click('pinToTop');
+  assert.equal(dock, 'top');
+});
+
+test('connected devices offer a secondary token action before pairing and remove only after a successful request', async () => {
+  const { localTime } = await import('../shared/format.ts');
+  const [, ast, source] = sources.find(([f]) => f === 'views/MobileAppSection.tsx');
+  const code = ['CalendsAppIcon', 'ConnectDeviceButton', 'DeviceRow', 'MobileAppDevices'].map((name) => source.slice(...functionRange(ast, name))).join('\n');
+  const compiled = transformSync('MobileAppSection.tsx', code, { lang: 'tsx', jsx: { runtime: 'classic' }, reactCompiler: false });
+  const actions = [];
+  const removed = [];
+  let request;
+  const deps = {
+    React,
+    useRef: React.useRef,
+    t: (key, params) => (params?.time ? key + ' ' + params.time : key),
+    api: (url, init) => {
+      assert.equal(url, '/api/sync/tokens/fixture');
+      assert.equal(init.method, 'DELETE');
+      request = Promise.withResolvers();
+      return request.promise;
+    },
+    toast() {},
+    localTime,
+    useId: React.useId,
+    CatGlyph: () => null,
+    Cell: ({ sub, children }) => React.createElement('div', null, sub, children),
+    ConfirmButton: ({ onConfirm, children }) => {
+      actions.push(onConfirm);
+      return children;
+    },
+  };
+  const Devices = new Function(...Object.keys(deps), `${compiled.code}; return MobileAppDevices;`)(...Object.values(deps));
+  const device = { id: 'fixture', name: 'Demo', createdAt: '2026-12-14T17:07:59Z' };
+  const apps = { devices: { tokens: [device] }, removed: (id) => removed.push(id) };
+  const tz = 'Asia/Shanghai';
+  const render = () => renderToStaticMarkup(React.createElement(Devices, { apps, tz }));
+  const html = render();
+  const added = 'settings.security.addedAt ' + localTime(device.createdAt, tz);
+  assert.ok(html.includes(added));
+  assert.doesNotMatch(html, /settings\.security\.lastSynced/);
+  device.lastUsedAt = '2026-12-16T00:14:30Z';
+  assert.equal(render(), html, 'old servers reported authentication, not completed sync');
+  device.lastSyncedAt = '2026-12-16T01:34:00.000Z';
+  const synced = render();
+  assert.doesNotMatch(synced, /settings\.security\.addedAt/);
+  assert.ok(synced.includes('settings.security.lastSynced ' + localTime(device.lastSyncedAt, tz)));
+  assert.doesNotMatch(synced, /settings\.security\.lastUsed/);
+  assert.match(html, /class="calends-app-ico"[^>]*><svg [^>]*width="24" height="24"/);
+  assert.match(html, /apps\.advanced.*apps\.connectDevice.*security\.remove/);
+  assert.equal(html.match(/apps\.advanced/g).length, 1);
+  const failed = actions[0]();
+  request.reject(new Error('offline'));
+  await assert.rejects(failed, /offline/);
+  const success = actions[0]();
+  assert.deepEqual(removed, []);
+  request.resolve();
+  await success;
+  assert.deepEqual(removed, ['fixture']);
+});
+
 test('dark share cards keep translucent dark metric tiles, dark-theme surfaces, and startedToday duration copy', () => {
   const uiCss = readFileSync(new URL('components/ui.css', root), 'utf8');
   assert.match(uiCss, /\.sc \.metric-cards\s*\{[^}]*margin-top:\s*18px;/);

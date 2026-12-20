@@ -707,6 +707,179 @@ a {
   width: 14px;
   height: 14px;
 }
+/* 折叠入口（安全 › 连接 Calends App）：展开时箭头朝上 */
+.cell > .disclose {
+  display: inline-flex;
+  color: var(--label-3);
+  transition: transform var(--duration) var(--ease);
+}
+.cell > .disclose .i {
+  width: 14px;
+  height: 14px;
+}
+.cell[aria-expanded='true'] > .disclose {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell > .disclose {
+    transition: none;
+  }
+}
+/* 扫码连接手机：SVG 自带白底与静区，深色模式下也能扫；手动输入与二维码共用同高区域，切换时弹窗不跳动 */
+.pair-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.pair-box .as-link {
+  min-height: var(--ctl-h-md);
+  padding-inline: 8px;
+}
+.pair-hint-slot {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+.pair-hint-slot > .pair-hint {
+  grid-area: 1 / 1;
+}
+.pair-hint-slot > .pair-hint.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+.pair-stage {
+  width: 100%;
+  min-height: min(240px, 70vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pair-qr {
+  display: block;
+  flex-shrink: 0;
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--fill);
+  box-shadow: 0 0 0 0.5px var(--sep);
+}
+.pair-manual {
+  width: 100%;
+  text-align: left;
+}
+.pair-copy-row {
+  padding: 14px 16px;
+  gap: 14px;
+}
+.pair-copy-row:disabled {
+  cursor: default;
+}
+.pair-copy-row:disabled:hover {
+  background: none;
+}
+.pair-copy-row:active:not(:disabled) {
+  background: var(--fill);
+}
+.pair-copy-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pair-copy-label {
+  font-size: var(--fs-1);
+  color: var(--label-2);
+}
+.pair-copy-val {
+  font-size: var(--fs-2);
+  font-weight: 500;
+  color: var(--label);
+  overflow-wrap: anywhere;
+}
+.pair-copy-val.mono {
+  font-family: var(--mono);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.pair-copy-val.link {
+  font-family: var(--mono);
+  font-size: var(--fs-1);
+  font-weight: 400;
+  color: var(--label-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-all;
+}
+.pair-copy-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--label);
+  font-size: var(--fs-1);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+}
+.pair-copy-row:disabled .pair-copy-tag {
+  opacity: 0.45;
+}
+.pair-copy-tag.copied {
+  background: var(--green-3);
+  color: var(--green);
+}
+.pair-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.pair-open-btn {
+  min-width: 210px;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.pair-open-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.pair-mode-btn {
+  min-width: 210px;
+  justify-content: center;
+}
+.btn.tinted.pair-mode-btn:hover {
+  background: var(--gray-5);
+}
+.pair-hint {
+  margin: 0;
+  font-size: var(--fs-1);
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+.pair-warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--orange);
+  background: color-mix(in srgb, var(--orange) 14%, transparent);
+}
 .cell-l {
   overflow-wrap: anywhere;
   min-width: 0;
@@ -714,6 +887,17 @@ a {
   display: flex;
   flex-direction: column;
   max-width: 62%;
+}
+.telemetry-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.telemetry-label small {
+  margin-inline-start: 8px;
+  font-size: var(--fs-1);
+  color: var(--label-2);
 }
 .cell-l small {
   font-size: var(--fs-1);
@@ -731,6 +915,9 @@ a {
   color: var(--label-2);
   text-align: left;
   font-variant-numeric: tabular-nums;
+}
+.cell-r:has(> .confirm-btn) {
+  min-width: max-content;
 }
 .cell-r input:not([type='checkbox']),
 .cell-r textarea {
@@ -4293,16 +4480,6 @@ button.h-price-row:focus-visible {
   font-size: var(--fs-2);
   margin: 6px 16px;
 }
-.h-anchor {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: var(--fs-1);
-  color: var(--label-3);
-}
 .h-par {
   font-weight: 500;
 }
@@ -4449,6 +4626,9 @@ button.h-price-row:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+}
+.dp .dp-val.dp-review {
+  color: var(--red);
 }
 .dp .dp-btn {
   max-width: 100%;
@@ -4653,6 +4833,49 @@ button.h-price-row:focus-visible {
   flex-direction: column;
   flex: 1;
   min-height: 0;
+}
+.dp-presets {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.dp-presets button {
+  display: grid;
+  place-content: center;
+  gap: 3px;
+  padding: 5px;
+  min-height: 48px;
+  color: var(--label);
+  background: none;
+  border: 0;
+  font: inherit;
+}
+.dp-presets button + button {
+  border-inline-start: var(--hairline) solid var(--line);
+}
+.dp-presets button span {
+  color: var(--label-2);
+  font-size: var(--fs-1);
+}
+.dp-presets strong {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+.dp-presets .i {
+  width: 15px;
+  height: 15px;
+}
+@media (hover: hover) {
+  .dp-presets button:hover:not(:disabled) {
+    background: var(--hover);
+  }
 }
 .dp-head {
   display: flex;
@@ -5498,6 +5721,35 @@ button.h-price-row:focus-visible {
 .btn.confirm-btn.armed {
   background: var(--red-9);
   color: var(--white-a12);
+}
+.btn.confirm-btn[aria-busy='true'] {
+  opacity: 1;
+}
+/* 两个状态占同一个网格，取较宽的文案，提交时按钮不跳动。 */
+.confirm-action {
+  display: inline-grid;
+  place-items: center;
+}
+.confirm-action > span {
+  grid-area: 1 / 1;
+}
+.confirm-action > [aria-hidden='true'] {
+  visibility: hidden;
+}
+.confirm-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-progress[aria-hidden='false'] svg {
+    animation: confirm-spin 750ms linear infinite;
+  }
+}
+@keyframes confirm-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 /* 停止面板：结束日正好是扣款日时的提醒 */
 .stop-warn {
@@ -6841,7 +7093,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
     display: none;
   }
 }
-@container (max-width: 600px) {
+@container (max-width: 700px) {
   .ltable {
     --cols: minmax(0, 1fr) auto auto;
   }
@@ -9058,6 +9310,13 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   display: block;
   margin-bottom: 16px;
 }
+/* 卡片标题右侧带一个次要操作（如「新建令牌」） */
+.ai-card > header.ai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .ai-card h2 {
   margin: 0;
   font-size: var(--fs-3);
@@ -9070,10 +9329,25 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   font-size: var(--fs-2);
   line-height: 1.45;
 }
+.ai-connect {
+  container-type: inline-size;
+}
 .ai-clients {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  /* 宽时每行五个（十个客户端正好两行），按所在区域宽度而不是窗口宽度切两列，弹窗里也适用 */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+}
+@container (max-width: 700px) {
+  .ai-clients {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* 新建连接弹窗只列七个支持授权登录的应用：每行四个，排成 4 + 3 */
+@container (min-width: 560px) {
+  .ai-connect.only-oauth .ai-clients {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .ai-client {
   display: flex;
@@ -9178,6 +9452,12 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   gap: 6px;
   font-size: var(--fs-2);
 }
+.ai-steps.single li {
+  padding-left: 0;
+}
+.ai-steps.single li::before {
+  content: none;
+}
 .ai-steps li::before {
   content: counter(step);
   position: absolute;
@@ -9200,17 +9480,34 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   align-items: center;
   gap: 6px;
 }
-/* 「为 X 生成令牌」：长语言、长客户端名在窄屏里折行，不撑出卡片 */
-.btn.ai-create {
-  height: auto;
-  min-height: var(--ctl-h-md);
-  max-width: 100%;
-  padding-block: 6px;
-  white-space: normal;
-  text-align: left;
+/* 支持的 AI 工具：标志加名称的胶囊，点击打开新建连接 */
+.ai-agents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.ai-step-ok {
-  color: var(--green) !important;
+.ai-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--fs-2);
+  font-weight: 550;
+}
+button.ai-agent {
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+}
+button.ai-agent:hover {
+  background: var(--fill);
+}
+.ai-agent .ai-logo i {
+  color: var(--label);
 }
 .ai-code {
   border: var(--hairline) solid var(--line);
@@ -9223,7 +9520,7 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px 6px 14px;
+  padding: 6px 8px 6px 16px;
   background: var(--white-a2);
   color: var(--white-a11);
   font: 500 var(--fs-1)/1 var(--font);
@@ -9270,15 +9567,17 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   text-align: center;
 }
 .ai-tokens {
-  display: flex;
-  flex-direction: column;
+  container-type: inline-size;
+  display: grid;
+  /* 名称 | 密钥 | 创建 | 最近使用 | 操作：名称占余量，其余按内容定宽；表头与每行用 subgrid 共用列宽 */
+  grid-template-columns: minmax(0, 1fr) repeat(4, max-content);
+  column-gap: 32px;
 }
-/* 名称 | 密钥 | 创建 | 最近使用 | 操作：表头与每行共用列宽 */
 .ai-token {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(128px, 0.8fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 16px;
   padding: 12px 0;
   border-top: var(--hairline) solid var(--sep);
   font-size: var(--fs-2);
@@ -9293,16 +9592,21 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
 }
 .ai-token-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   min-width: 0;
 }
 .ai-token-name b {
   min-width: 0;
+  max-width: calc(100% - 40px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
+}
+.ai-token-name .ai-scope {
+  max-width: 100%;
 }
 .ai-token-ico {
   display: grid;
@@ -9343,14 +9647,20 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   display: flex;
   justify-content: flex-end;
 }
-@media (max-width: 720px) {
-  /* 窄屏：名称一行，密钥、创建、最近使用在下一行带标签，删除按钮留在右上 */
+@container (max-width: 720px) {
+  /* 密钥独占一行，避免日期挤掉末 4 位。 */
+  .ai-token-head {
+    display: none;
+  }
+  /* 窄屏每个时间单独一行：标签在左、时间在右，不再左右分栏 */
   .ai-token {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'name name act'
-      'key created used';
-    gap: 8px 14px;
+      'name act'
+      'key key'
+      'created created'
+      'used used';
+    gap: 6px 14px;
     padding: 14px 0;
   }
   .ai-token:nth-child(2) {
@@ -9361,7 +9671,6 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   }
   .ai-token-key {
     grid-area: key;
-    padding-left: 40px;
   }
   .ai-token-when.created {
     grid-area: created;
@@ -9374,8 +9683,8 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
   }
   .ai-token-when {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    justify-content: space-between;
+    gap: 12px;
     font-size: var(--fs-1);
   }
   .ai-token-when small {
@@ -9601,6 +9910,89 @@ button.ld-row:hover:not(:disabled):not(.ld-th) {
 }
 .ai-scope-card.on .ai-radio {
   box-shadow: inset 0 0 0 5px var(--label);
+}
+/* OAuth 行的凭据列：没有密钥，只标出接入方式 */
+.ai-cred-oauth {
+  font-family: var(--font);
+  font-weight: 550;
+}
+.oauth-card {
+  width: min(440px, 100%);
+  gap: 14px;
+}
+.oauth-card p {
+  margin: 0;
+}
+.oauth-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 var(--hairline) var(--line);
+  text-align: left;
+}
+.oauth-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.oauth-meta-row > span {
+  font-size: var(--fs-1);
+  color: var(--label-2);
+}
+.oauth-meta-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-2);
+}
+.oauth-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+  color: var(--label-2);
+  font-size: var(--fs-1);
+  font-weight: 500;
+}
+.oauth-badge.verified {
+  color: var(--gain);
+}
+.oauth-meta-code {
+  display: block;
+  font: var(--fs-1)/1.45 var(--mono);
+  color: var(--label-2);
+  word-break: break-all;
+}
+.oauth-meta-note {
+  font-size: var(--fs-1);
+  color: var(--label-2);
+  line-height: 1.45;
+}
+.oauth-scopes {
+  width: 100%;
+}
+.oauth-inline-err {
+  width: 100%;
+  color: var(--red);
+  font-size: var(--fs-2);
+  text-align: left;
+}
+.oauth-actions {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+}
+.oauth-card .oauth-actions .btn {
+  flex: 1;
+  width: auto;
+  height: var(--ctl-h-lg);
 }
 @media (max-width: 680px) {
   .ai-card {

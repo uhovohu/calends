@@ -1,0 +1,245 @@
+/* 设置 › 设备连接。未连接入口取图标的蓝、橙和薄荷绿，设备列表沿用设置分组底色。 */
+.calends-app-ico {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 22.5%;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--bg), var(--indigo-3));
+  color: var(--label);
+  box-shadow: 0 0 0 var(--hairline) var(--line);
+}
+.calends-app-ico svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dark .calends-app-ico-front {
+  fill: color-mix(in srgb, var(--gray-2) 78%, transparent);
+  stroke: var(--gray-8);
+}
+.dark .calends-app-ico-ring {
+  fill: var(--gray-11);
+}
+
+.cell.app-entry {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  padding-block: 16px;
+  isolation: isolate;
+  overflow: clip;
+}
+/* 色带宽为卡片的 7 倍。三处渐变中心在 20%、50%、80%，中间的纯色段留给换向。 */
+.cell.app-entry::after {
+  content: '';
+  position: absolute;
+  inset: 0 -300%;
+  z-index: -1;
+  pointer-events: none;
+  --sky: color-mix(in srgb, var(--blue-4) 82%, transparent);
+  --apricot: color-mix(in srgb, var(--orange-4) 54%, transparent);
+  --mint: color-mix(in srgb, var(--teal-4) 70%, transparent);
+  background: linear-gradient(to right, var(--sky) 16%, var(--apricot) 24% 46%, var(--mint) 54% 76%, var(--sky) 84%);
+  transform: translateX(30%) skewX(-42deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell.app-entry::after {
+    animation: app-entry-flow 20s linear -1s infinite alternate;
+  }
+}
+/* 平移和倾斜写在同一个 transform 里。仅在纯色铺满卡片的 25% 和 75% 附近改变斜向。 */
+@keyframes app-entry-flow {
+  0% {
+    transform: translateX(30%) skewX(-50deg);
+    animation-timing-function: ease-in;
+  }
+  24% {
+    transform: translateX(16%) skewX(-28deg);
+  }
+  26% {
+    transform: translateX(14%) skewX(28deg);
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateX(0%) skewX(48deg);
+    animation-timing-function: ease-in;
+  }
+  74% {
+    transform: translateX(-14%) skewX(28deg);
+  }
+  76% {
+    transform: translateX(-16%) skewX(-28deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateX(-30%) skewX(-50deg);
+  }
+}
+.app-entry-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.app-entry-brand strong {
+  display: block;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.app-entry-brand div > span {
+  display: block;
+  margin-top: 2px;
+  text-wrap: balance;
+  font-size: var(--fs-1);
+  color: var(--label-2);
+}
+.app-entry-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.app-entry-actions .btn,
+.app-dock-tools .btn,
+.app-devices .btn {
+  min-width: 0;
+  height: auto;
+  min-height: var(--ctl-h-md);
+  padding: 6px 12px;
+  font-size: var(--fs-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.3;
+}
+.app-entry-actions .app-download {
+  text-decoration: none;
+  background: var(--bg);
+}
+.app-entry-actions .app-download:hover {
+  background: var(--fill-2);
+}
+.app-entry-actions img,
+.app-entry-actions svg,
+.app-dock-tools svg {
+  flex-shrink: 0;
+}
+.app-entry .app-entry-actions .btn,
+.app-entry .app-entry-dismiss {
+  color: var(--label);
+  background: var(--white-a10);
+  box-shadow: inset 0 0 0 var(--hairline) var(--black-a4);
+}
+.dark .app-entry .app-entry-actions .btn,
+.dark .app-entry .app-entry-dismiss {
+  background: var(--white-a2);
+  box-shadow: inset 0 0 0 var(--hairline) var(--white-a4);
+}
+.app-entry .app-entry-dismiss {
+  grid-row: 1;
+  grid-column: 3;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.app-entry .app-entry-actions .btn:hover,
+.app-entry .app-entry-dismiss:hover {
+  background: var(--fill-2);
+}
+@container (min-width: 586px) {
+  .app-entry .app-entry-actions .btn {
+    min-width: 108px;
+  }
+}
+.cell.app-dock-toggle {
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.cell.app-docked {
+  container-type: inline-size;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 10px;
+}
+.app-dock-tools {
+  display: flex;
+  gap: 8px;
+}
+.app-dock-tools .btn.plain {
+  padding-inline: 4px;
+  font-weight: 400;
+}
+.cell.app-devices {
+  container-type: inline-size;
+  gap: 8px;
+  font-weight: 600;
+  padding-block: 12px;
+}
+.app-device-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  overflow-wrap: anywhere;
+}
+.app-devices .btn.tinted {
+  max-width: 50%;
+}
+.app-devices .btn.tinted svg {
+  flex-shrink: 0;
+}
+.app-devices .btn.app-token-link {
+  background: transparent;
+  padding-inline: 6px;
+  font-weight: 400;
+}
+/* 窄屏仍可在「连接设备」弹层下方手动生成令牌。 */
+@container (max-width: 550px) {
+  .app-devices .app-token-link {
+    display: none;
+  }
+}
+.app-device-count {
+  color: var(--label-2);
+  font-size: var(--fs-1);
+  font-weight: 400;
+}
+@container (max-width: 585px) {
+  .app-entry-brand {
+    grid-column: 1 / 3;
+  }
+  .app-entry-actions,
+  .app-dock-tools {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    width: 100%;
+  }
+  .app-entry-actions .btn {
+    min-height: var(--ctl-h-lg);
+  }
+}
+@container (max-width: 290px) {
+  .app-entry-brand {
+    gap: 8px;
+  }
+  .app-entry-actions,
+  .app-dock-tools {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  .app-entry-actions .btn {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 250px) {
+  .app-entry-actions,
+  .app-dock-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

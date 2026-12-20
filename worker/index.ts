@@ -82,6 +82,24 @@ import type { Revision } from './store.ts';
 import { mergePrefs, type Prefs } from '../shared/prefs.ts';
 import { cleanCategories, renameInSubs } from '../shared/categories.ts';
 import { createToken, listTokens, mcp, revokeToken } from './ai/mcp.ts';
+import { syncHandler } from './sync.ts';
+import { privateSettingsArg } from './sync-ops.ts';
+import { dockerLiveHub, type LiveNotifyOptions } from './live.ts';
+import type { LiveCapability, LiveHead } from '../shared/live-protocol.ts';
+import { authenticateSync, createSyncToken, listSyncTokens, revokeSyncToken, syncTokenView } from './sync-auth.ts';
+import { createPairCode, PairError, pairStatus, redeemPairCode } from './sync-pair.ts';
+import {
+  authorizationServerMetadata,
+  authorizeDecide,
+  authorizeInspect,
+  listOAuthGrants,
+  protectedResourceMetadata,
+  registerClient,
+  revokeEndpoint,
+  revokeOAuthGrant,
+  sweepOAuth,
+  tokenEndpoint,
+} from './oauth.ts';
 import { proxyImage } from './img.ts';
 import { TOOLS, toolTitle } from './ai/mcp-tools.ts';
 import { appStorePlans, searchAppStore } from './appstore.ts';
@@ -100,22 +118,29 @@ import { cleanCounts } from '../shared/telemetry.ts';
 import { apply, applyErrorStatus, chat, clearChats, listChats, saveChat, saveConfig, testConfig, viewConfig } from './ai/assistant.ts';
 import { PRIMARY_SKILL_URI, renderStandaloneSkillMd } from './ai/mcp-skills.ts';
 import { requestLocale, settingsLocale, applyLocale, withLocaleScope } from './i18n.ts';
+import { WriteConflict, withWriteGuard } from './write-guard.ts';
 import { t } from '../shared/i18n.ts';
 import { ensureMigrated } from './migrate.ts';
 import { HttpError, readJson } from './http.ts';
 import {
   backupWithFiles,
+  decodedFileHeader,
   deleteFile,
   downloadByTicket,
+  fileQuota,
+  filesEnabled,
+  listFilesStmt,
   patchFile,
   putBlob,
   readFile,
+  rowsToFiles,
   saveFilePages,
   sweepFiles,
   uploadByTicket,
   uploadFile,
   uploadThumb,
   zipFiles,
+  type FileRow,
 } from './files.ts';
 
 const json = (data: unknown, status = 200, rev?: number | Revision) =>
@@ -128,6 +153,14 @@ const json = (data: unknown, status = 200, rev?: number | Revision) =>
     },
   });
 const bad = (msg: string, status = 400) => json({ error: msg }, status);
+/** 页面不许被别的来源嵌进 iframe（防点击劫持授权确认页）；同源仍可嵌，公开页编辑器的预览靠它 */
+function noFrame(res: Response): Response {
+  if (!res.headers.get('content-type')?.includes('text/html')) return res;
+  const headers = new Headers(res.headers);
+  headers.set('content-security-policy', "frame-ancestors 'self'");
+  headers.set('x-frame-options', 'SAMEORIGIN');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 
 function mailStatus(env: Env) {
   return env.EMAIL && env.MAIL_FROM
@@ -190,8 +223,153 @@ async function withRevRetry<T>(fn: () => Promise<T>): Promise<T> {
   throw new RevConflictError();
 }
 
+/**
+ * 实时提醒只在 Docker / Node 自部署上提供（进程内 LiveHub，SSE）：Cloudflare Workers 没有跨请求的进程内存，
+ * hello 不声明 live、/api/sync/v1/live 回 404，App 照常轮询。RUNTIME 不设即 Cloudflare。
+ */
+const nodeLive = (env: Env) => !!env.RUNTIME && env.RUNTIME !== 'cloudflare';
+const LIVE_SSE: LiveCapability = { v: 1, transport: 'sse', path: '/api/sync/v1/live' };
+/** POST /api/sync/v1/sync 成功后记下发起方，写后检查不再提醒它（见 fetch） */
+const liveNotes = new WeakMap<Request, LiveNotifyOptions>();
+
+const syncFilesPath = '/api/sync/v1/files';
+
+async function syncFiles(req: Request, env: Env, suffix: string): Promise<Response> {
+  const method = req.method;
+  const query = new URL(req.url).searchParams;
+  let allow: string;
+  if (suffix === '') {
+    if (method === 'GET') {
+      const files = rowsToFiles((await listFilesStmt(env).all<FileRow>()).results, true);
+      return json({ storage: filesEnabled(env), files, quota: await fileQuota(env, files.length) });
+    }
+    if (method === 'POST') {
+      for (const [key, header] of Object.entries({ sub: 'x-file-sub-id', kind: 'x-file-kind', date: 'x-file-date', receipt: 'x-file-receipt-id' })) {
+        if (req.headers.has(header)) query.set(key, decodedFileHeader(req, header));
+      }
+      const file = await uploadFile(req, env, query, true);
+      return json({ file, quota: await fileQuota(env) }, 201);
+    }
+    allow = 'GET, POST';
+  } else {
+    const match = /^\/([\w-]+)(\/content)?$/.exec(suffix);
+    if (!match) return bad('not_found', 404);
+    const [, id, content] = match;
+    if (content) {
+      if (method === 'GET') return readFile(env, id, { download: query.get('download') === '1', thumb: query.get('thumb') === '1' });
+      allow = 'GET';
+    } else {
+      if (method === 'PATCH') return json({ file: await patchFile(req, env, id, true) });
+      if (method === 'DELETE') {
+        await deleteFile(env, id);
+        return json({ deleted: true, quota: await fileQuota(env) });
+      }
+      allow = 'PATCH, DELETE';
+    }
+  }
+  return Response.json({ error: 'method_not_allowed' }, { status: 405, headers: { allow, 'cache-control': 'no-store' } });
+}
+
 async function api(req: Request, env: Env, path: string): Promise<Response> {
   const method = req.method;
+  // 实时提醒（docs/sync-api.md「Live updates」）：同步令牌鉴权的 SSE，只发「有变化」，数据仍走 POST sync
+  if (path === '/api/sync/v1/live' && nodeLive(env)) {
+    if (method !== 'GET') return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET' } });
+    const identity = await authenticateSync(req, env);
+    if (!identity) return Response.json({ error: 'invalid_token', code: 'invalid_token' }, { status: 401, headers: { 'www-authenticate': 'Bearer' } });
+    const installId = new URL(req.url).searchParams.get('installId');
+    if (installId !== null && (!installId || installId.length > 200)) return json({ error: 'invalid_request', code: 'invalid_request' }, 400);
+    // 休眠时 readHead 为 null，subscribe 回 409 sync_disabled
+    return dockerLiveHub.subscribe(req, env, { ...(identity.sub ? { tokenId: identity.sub } : {}), ...(installId ? { installId } : {}), signal: req.signal });
+  }
+  // App 同步（docs/sync-api.md）：只认同步令牌（Bearer），不认 MCP 令牌与网页 Cookie，所以不经过同源检查
+  // 扫码配对兑换（sync-pair.ts）：App 凭一次性配对码换同步令牌，无需登录；码本身是凭据，5 分钟过期、只能用一次
+  if (path === '/api/sync/v1/pair/redeem') {
+    if (method !== 'POST') return json({ error: 'method_not_allowed', code: 'method_not_allowed' }, 405);
+    const b = await req.json().catch(() => null);
+    if (!b || typeof b !== 'object' || typeof (b as { code?: unknown }).code !== 'string')
+      return json({ error: 'invalid_request', code: 'invalid_request' }, 400);
+    const { code, name } = b as { code: string; name?: unknown };
+    try {
+      return json(await redeemPairCode(env, code, typeof name === 'string' ? name : ''));
+    } catch (e) {
+      if (e instanceof PairError) return json({ error: e.code, code: e.code }, e.status);
+      throw e;
+    }
+  }
+  if (path === syncFilesPath || path.startsWith(syncFilesPath + '/')) {
+    if (!(await authenticateSync(req, env))) {
+      return Response.json(
+        { error: 'invalid_token', code: 'invalid_token' },
+        { status: 401, headers: { 'www-authenticate': 'Bearer', 'cache-control': 'no-store' } },
+      );
+    }
+    try {
+      return await syncFiles(req, env, path.slice(syncFilesPath.length));
+    } catch (e) {
+      if (!(e instanceof HttpError)) throw e;
+      return json({ error: e.code ?? (e.status === 404 ? 'not_found' : 'invalid_request'), message: e.message }, e.status);
+    }
+  }
+  // App 用同步令牌直接用这台服务器配好的 AI 助手：请求体与流格式同 /api/assistant/chat、/apply
+  const syncAi = path.match(/^\/api\/sync\/v1\/assistant\/(chat|apply)$/);
+  if (syncAi) {
+    if (method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { allow: 'POST' } });
+    if (!(await authenticateSync(req, env)))
+      return Response.json({ error: 'invalid_token', code: 'invalid_token' }, { status: 401, headers: { 'www-authenticate': 'Bearer' } });
+    if (syncAi[1] === 'chat') {
+      const body = (await readJson(req)) as Parameters<typeof chat>[1];
+      await countServer(env, 'assistant.messages');
+      return chat(env, body, req.signal);
+    }
+    const body = (await readJson(req)) as Parameters<typeof apply>[1];
+    // 与同步意图同一边界：同步令牌不能借助手改服务器私有设置（公开页、通知渠道、偏好）
+    if (body?.tool === 'update_settings') {
+      const denied = privateSettingsArg(body.args ?? {});
+      if (denied) return bad(denied);
+    }
+    try {
+      return await withWriteGuard(env, async () => {
+        const result = await apply(env, body);
+        // A missing revision after commit must not turn a saved change into a retryable error.
+        return json(result, 200, await getRev(env).catch(() => undefined));
+      });
+    } catch (e) {
+      if (e instanceof WriteConflict) return json({ error: e.message, code: e.code }, 409);
+      return bad(e instanceof Error ? e.message : String(e), applyErrorStatus(e));
+    }
+  }
+  const sync = path.match(/^\/api\/sync\/v1\/([a-z]+)$/);
+  if (sync) {
+    const identity = (await authenticateSync(req, env)) ?? null;
+    const live = nodeLive(env);
+    // 有订阅时才多留一份请求体，用来取发起同步的 installId
+    const probe = live && dockerLiveHub.size && sync[1] === 'sync' && method === 'POST' && identity ? req.clone() : null;
+    const res = await syncHandler(req, env, sync[1], identity, live ? { live: LIVE_SSE } : {});
+    if (probe && res.ok) {
+      const [sent, got] = await Promise.all([
+        probe.json().catch(() => null),
+        res
+          .clone()
+          .json()
+          .catch(() => null),
+      ]);
+      const installId = (sent as { installId?: unknown } | null)?.installId;
+      const r = got as { cookie?: LiveHead; more?: boolean; gone?: unknown } | null;
+      // 分页也传本页实际拿到的 cookie 作为 upTo：若后续页失败，服务端 head 超出本页 cookie 时不会误跳过发起方
+      if (typeof installId === 'string' && r?.cookie && !r.gone) liveNotes.set(req, { excludeInstallId: installId, upTo: r.cookie });
+    }
+    // 已鉴权的 hello 附上运行方式（App 据此显示 Cloudflare / Docker / 脚本安装）与 AI 助手是否可用；不含 Key
+    if (sync[1] === 'hello' && method === 'GET' && identity && res.ok) {
+      const base = (await res.json()) as Record<string, unknown>;
+      const ai = await viewConfig(env);
+      return Response.json(
+        { ...base, runtime: env.RUNTIME ?? 'cloudflare', assistant: { configured: ai.configured, provider: ai.provider, model: ai.model } },
+        { headers: { 'cache-control': 'no-store' } },
+      );
+    }
+    return res;
+  }
   if (path === '/api/login' && method === 'POST') return login(req, env);
   if (path === '/api/logout' && method === 'POST') return logout(req, env);
   // 登录前可用：状态、首次设置、Passkey 登录
@@ -222,6 +400,22 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
   if (path === '/api/rev' && method === 'GET') return json({ rev: await getRev(env) });
   if (path === '/api/state' && method === 'GET') return json(await loadState(env));
   if (method !== 'GET' && !dev && !sameOrigin(req)) return bad('forbidden', 403);
+  if (method === 'GET' || UNGUARDED.has(path)) return routes(req, env, path);
+  // 读改写守卫（write-guard.ts）：别处抢先写入时整段重读重算一次，仍冲突返回 409
+  const spare = req.clone() as Request;
+  try {
+    return await withWriteGuard(env, (attempt) => routes(attempt ? spare : req, env, path));
+  } catch (e) {
+    if (e instanceof WriteConflict) return json({ error: e.message, code: e.code }, 409);
+    throw e;
+  }
+}
+
+/** 不进守卫的写：整本恢复（本就整体覆盖）、聊天流、汇率补齐与刷新（同日期服务器胜）、测试提醒 */
+const UNGUARDED = new Set(['/api/backup', '/api/assistant/chat', '/api/fx/refresh', '/api/fx/backfill', '/api/notify/test']);
+
+async function routes(req: Request, env: Env, path: string): Promise<Response> {
+  const method = req.method;
 
   // 图片中转：供导出画布同源加载，以及粘贴在线图标时由后端拉取一次后转存本地
   if (path === '/api/img' && method === 'GET') {
@@ -368,6 +562,48 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     await revokeToken(env, tm[1]);
     return json({ ok: true });
   }
+  // 同步令牌管理：明文只在新建时返回一次。仅设置页需要部署者的展示偏好，不写入账本或用户偏好。
+  if (path === '/api/sync/tokens' && method === 'GET') {
+    const settings = new URL(req.url).searchParams.get('view') === 'settings';
+    const tokens = (await listSyncTokens(env)).map((item) => syncTokenView(item, settings));
+    if (!settings) return json(tokens);
+    const appPromo = !['0', 'false', 'off'].includes(
+      String(env.CALENDS_APP_PROMO ?? '')
+        .trim()
+        .toLowerCase(),
+    );
+    return json({ tokens, appPromo });
+  }
+  if (path === '/api/sync/tokens' && method === 'POST') {
+    const b = (await readJson(req)) as { name?: string };
+    const { token, item } = await createSyncToken(env, String(b.name ?? ''));
+    const { hash: _h, ...rest } = item;
+    return json({ token, item: rest });
+  }
+  // 扫码配对：生成一次性配对码（覆盖旧码），二维码由网页本地生成
+  if (path === '/api/sync/pair' && method === 'POST') return json(await createPairCode(env));
+  // 网页凭配对码查兑换结果（码不放进 URL）
+  if (path === '/api/sync/pair/status' && method === 'POST') {
+    const b = (await readJson(req)) as { code?: unknown };
+    if (typeof b?.code !== 'string') return bad('invalid_request');
+    return json(await pairStatus(env, b.code));
+  }
+  const st = path.match(/^\/api\/sync\/tokens\/([\w-]+)$/);
+  if (st && method === 'DELETE') {
+    await revokeSyncToken(env, st[1]);
+    // 已建立的实时连接也随之断开；吊销最后一个令牌停用同步时，写后检查再让其余连接 bye sync_disabled
+    if (nodeLive(env)) dockerLiveHub.closeByToken(st[1], 'revoked');
+    return json({ ok: true });
+  }
+  // OAuth 2.1 授权确认与已授权连接管理（需已登录会话；POST/DELETE 走同源校验）
+  if (path === '/api/oauth/authorize' && method === 'GET') return authorizeInspect(req, env);
+  if (path === '/api/oauth/authorize' && method === 'POST') return authorizeDecide(req, env);
+  if (path === '/api/oauth/grants' && method === 'GET') return json(await listOAuthGrants(env));
+  const og = path.match(/^\/api\/oauth\/grants\/([\w-]+)$/);
+  if (og && method === 'DELETE') {
+    await revokeOAuthGrant(env, og[1]);
+    return json({ ok: true });
+  }
   if (path === '/api/subscriptions/batch' && method === 'POST') {
     const body = (await readJson(req)) as { subscriptions?: Subscription[] } | null;
     const records = body?.subscriptions;
@@ -408,9 +644,15 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (method === 'PUT') {
       const raw = (await readJson(req)) as Subscription;
       if (raw.id !== m[1]) return bad(t('server.idMismatch'));
+      // 可选 If-Match：网页编辑所依据的那条记录的 updatedAt（"-" = 当时没有）。记录已被别处改过或删掉时 409，不拿旧快照覆盖
+      const ifMatch = req.headers.get('if-match');
       return withRevRetry(async () => {
         const { rev: expectedRev, subscriptions } = await loadSubsWithRev(env);
         const previous = subscriptions.find((x) => x.id === raw.id);
+        if (ifMatch !== null) {
+          const base = ifMatch.replace(/^(W\/)?"|"$/g, '');
+          if (!previous || (previous.updatedAt ?? '-') !== base) return json({ error: t('server.writeConflict'), code: 'write_conflict' }, 409);
+        }
         const today = todayIn((await getSettings(env)).timezone);
         const prepared = prepareSubWrite(previous, raw, today, { subscriptions, methods: await loadMethods(env), fx: await getFx(env) });
         if (prepared.error !== undefined) return bad(prepared.error);
@@ -672,7 +914,7 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     // 提交后的迁移与回读不在重试块里：迁移冲突不能让已提交的整库替换再执行一遍；
     // 迁移一直冲突时退回只读回读，照常返回已导入的账本，不让网页提示重试而再提交一次
     const state = await loadState(env).catch((e: unknown) => {
-      if (e instanceof RevConflictError) return loadState(env, false);
+      if (e instanceof RevConflictError || e instanceof WriteConflict) return loadState(env, false);
       throw e;
     });
     return json(state, 200, state.rev);
@@ -723,6 +965,8 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
       // A missing revision after commit must not turn a saved change into a retryable error.
       return json(result, 200, await getRev(env).catch(() => undefined));
     } catch (e) {
+      // 并发冲突交给外层守卫重算或返回 409
+      if (e instanceof WriteConflict) throw e;
       return bad(e instanceof Error ? e.message : String(e), applyErrorStatus(e));
     }
   }
@@ -783,29 +1027,73 @@ async function scheduledNotifications(env: Env, now: number): Promise<void> {
   if (log.length) console.log('[notify]', log.join('; '));
 }
 
+/** 写后检查（Docker / Node 且有实时订阅时）：同步头变了就提醒 App；失败只记日志，不影响已算好的响应 */
+async function liveAfterWrite(env: Env, opts?: LiveNotifyOptions): Promise<void> {
+  if (!nodeLive(env) || !dockerLiveHub.size) return;
+  await dockerLiveHub.notifyIfChanged(env, opts).catch((e) => console.error('[live]', e));
+}
+
 export default {
   fetch(req: Request, env: Env): Promise<Response> {
-    return withLocaleScope(() => handleFetch(req, env));
+    return withLocaleScope(async () => {
+      const res = await handleFetch(req, env);
+      // 网页 REST、MCP、导入、恢复都提醒所有设备；只有 POST sync 跳过发起方。流式响应里的写入由 LiveHub 的 1 秒兜底检查发现
+      if (req.method !== 'GET' && req.method !== 'HEAD') await liveAfterWrite(env, liveNotes.get(req));
+      return res;
+    });
   },
 
   scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    return withLocaleScope(() => handleScheduled(controller, env, ctx));
+    return withLocaleScope(async () => {
+      await handleScheduled(controller, env, ctx);
+      await liveAfterWrite(env);
+    });
   },
 } satisfies ExportedHandler<Env>;
 
 async function handleFetch(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
+  const rawPathname = url.pathname;
   const prefix = normalizeBasePath(env.BASE_PATH);
   url.pathname = stripBase(url.pathname, prefix);
-  // 旧域名：页面跳到新域名，接口、MCP、日历订阅继续在旧域名上可用
+  // 旧域名：页面跳到新域名，接口、MCP、OAuth 发现/令牌端点、日历订阅继续在旧域名上可用
   if (env.OLD_HOSTS && env.SITE_URL && env.OLD_HOSTS.split(',').some((h) => h.trim() === url.hostname)) {
-    const keep = url.pathname.startsWith('/api/') || url.pathname === '/mcp' || url.pathname.startsWith('/cal/');
+    const keep =
+      url.pathname.startsWith('/api/') ||
+      url.pathname === '/mcp' ||
+      url.pathname.startsWith('/cal/') ||
+      rawPathname.startsWith('/.well-known/oauth-') ||
+      url.pathname.startsWith('/.well-known/oauth-') ||
+      url.pathname === '/oauth/register' ||
+      url.pathname === '/oauth/token' ||
+      url.pathname === '/oauth/revoke';
     if (!keep) return Response.redirect(`${siteUrl(env.SITE_URL, prefix)}${url.pathname}${url.search}`, 301);
   }
-  // 没配置 SITE_URL 时，以当前访问的地址作为站点地址（提醒、日历里的链接）
-  env = { ...env, SITE_URL: siteUrl(env.SITE_URL || url.origin, prefix) };
+  // 没配置 SITE_URL 时，以当前访问的地址作为站点地址（提醒、日历、OAuth 元信息里的链接）；反代 HTTPS 时保留 https 协议
+  const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+  const reqOrigin = forwardedProto === 'https' && url.protocol === 'http:' ? `https://${url.host}` : url.origin;
+  env = { ...env, SITE_URL: siteUrl(env.SITE_URL || reqOrigin, prefix) };
   try {
-    if (url.pathname.startsWith('/api/') || url.pathname === '/mcp' || url.pathname.startsWith('/cal/')) await ensureMigrated(env);
+    // OAuth 2.1 发现元信息（RFC 9728 & RFC 8414）：同时兼容根目录路径插入形式（/.well-known/.../<base>）与子路径挂载形式（/<base>/.well-known/...）
+    const isProtectedResourceMeta =
+      url.pathname === '/.well-known/oauth-protected-resource' ||
+      url.pathname === '/.well-known/oauth-protected-resource/mcp' ||
+      rawPathname === '/.well-known/oauth-protected-resource' ||
+      rawPathname === '/.well-known/oauth-protected-resource/mcp' ||
+      (!!prefix && (rawPathname === `/.well-known/oauth-protected-resource${prefix}` || rawPathname === `/.well-known/oauth-protected-resource${prefix}/mcp`));
+    if (isProtectedResourceMeta) return protectedResourceMetadata(req, env);
+
+    const isAuthServerMeta =
+      url.pathname === '/.well-known/oauth-authorization-server' ||
+      rawPathname === '/.well-known/oauth-authorization-server' ||
+      (!!prefix && rawPathname === `/.well-known/oauth-authorization-server${prefix}`);
+    if (isAuthServerMeta) return authorizationServerMetadata(req, env);
+
+    const isOAuthApi = url.pathname === '/oauth/register' || url.pathname === '/oauth/token' || url.pathname === '/oauth/revoke';
+    if (url.pathname.startsWith('/api/') || url.pathname === '/mcp' || url.pathname.startsWith('/cal/') || isOAuthApi) await ensureMigrated(env);
+    if (url.pathname === '/oauth/register') return await registerClient(req, env);
+    if (url.pathname === '/oauth/token') return await tokenEndpoint(req, env);
+    if (url.pathname === '/oauth/revoke') return await revokeEndpoint(req, env);
     // 公开页、静态资源不需要文案；接口、MCP、日历订阅按请求或设置切换语言
     if (url.pathname.startsWith('/api/') || url.pathname === '/mcp' || url.pathname.startsWith('/cal/')) {
       if (url.pathname !== '/api/rev') {
@@ -840,7 +1128,7 @@ async function handleFetch(req: Request, env: Env): Promise<Response> {
         return new Response(asset.body, { status: asset.status, headers });
       }
     }
-    return asset;
+    return noFrame(asset);
   } catch (e) {
     if (e instanceof HttpError) return bad(e.message, e.status);
     if (e instanceof RevConflictError) return bad(e.message, 409);
@@ -865,6 +1153,7 @@ async function handleScheduled(controller: ScheduledController, env: Env, ctx: E
   await scheduledNotifications(env, controller.scheduledTime);
   await scheduledAutoBackup(env, controller.scheduledTime);
   await sweepFiles(env).catch((e) => console.error('[files]', e));
+  await sweepOAuth(env).catch((e) => console.error('[oauth]', e));
   await reportTelemetry(env).catch((e) => console.error('[telemetry]', e));
   await scheduledCfUpdate(env, env.APP_VERSION || pkg.version, controller.scheduledTime).catch((e) => console.error('[cf-update]', e));
 }
