@@ -87,8 +87,11 @@
   "listSep": "、",
   "insight": {
     "yearly": {
-      "title": "{count} 個長週期訂閱 60 天內續訂",
-      "body": "合計約 {sum}。年繳一旦扣款就很難退款，現在正是決定去留的時候。"
+      "title": "未來 60 天的長週期續訂",
+      "auto": "自動扣款（{count}）{sum}",
+      "bill": "待繳帳單（{count}）{sum}",
+      "manual": "手動續訂（{count}）{sum}",
+      "all": "若全部續訂 {sum}"
     },
     "dup": {
       "title": "{names} 可能重複",
@@ -112,8 +115,8 @@
       "body": "最大宗是{ccy}（{share}%）。{ccy}貶值時這部分會變便宜，反之則變貴。"
     },
     "noMethod": {
-      "title": "{count} 個訂閱沒有指定付款方式",
-      "body": "補上之後，餘額推算與依付款方式的統計才會完整。"
+      "title": "{count} 個訂閱待補付款方式",
+      "body": "這些訂閱有即將自動扣款的付費階段，尚未指定付款方式。"
     },
     "top": {
       "title": "{name} 是最貴的訂閱",

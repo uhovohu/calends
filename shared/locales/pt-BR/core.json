@@ -102,11 +102,11 @@
   "listSep": ", ",
   "insight": {
     "yearly": {
-      "title": {
-        "one": "{count} assinatura de longo prazo renova nos próximos 60 dias",
-        "other": "{count} assinaturas de longo prazo renovam nos próximos 60 dias"
-      },
-      "body": "Cerca de {sum} no total. Cobranças anuais são difíceis de reembolsar, então é hora de decidir o que fica."
+      "title": "Renovações de longo prazo nos próximos 60 dias",
+      "auto": "Cobranças automáticas ({count}) {sum}",
+      "bill": "Contas a pagar ({count}) {sum}",
+      "manual": "Renovações manuais ({count}) {sum}",
+      "all": "Se todas forem renovadas {sum}"
     },
     "dup": {
       "title": "{names} podem estar duplicadas",
@@ -140,10 +140,10 @@
     },
     "noMethod": {
       "title": {
-        "one": "{count} assinatura está sem forma de pagamento",
-        "other": "{count} assinaturas estão sem forma de pagamento"
+        "one": "{count} assinatura precisa de uma forma de pagamento",
+        "other": "{count} assinaturas precisam de uma forma de pagamento"
       },
-      "body": "Adicione uma para que as previsões de saldo e as estatísticas por forma de pagamento fiquem completas."
+      "body": "Há cobranças automáticas futuras sem forma de pagamento."
     },
     "top": {
       "title": "{name} é sua assinatura mais cara",

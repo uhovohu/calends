@@ -1,4 +1,7 @@
 import { ForkSettings } from '../fork/fork.tsx';
+import { missingMethods } from '../../../shared/payment-methods.ts';
+import { AssignMethodsSheet, type AssignmentPreview } from './AssignMethodsSheet.tsx';
+import { quoteUpdatedAt, subscriptionRates } from '../../../shared/metrics.ts';
 import { collectCurrencyOf } from '../../../shared/billing.ts';
 import { copyParts } from '../components/copy.tsx';
 import { base } from '../base.ts';
@@ -17,7 +20,7 @@ import { ConfirmButton } from '../components/ConfirmButton.tsx';
 import { Icon } from '../components/icons.tsx';
 import { ask, LoadFailed, Sheet } from '../components/overlays.tsx';
 import { ClearablePreview, LinkInput, Toggle } from '../components/inputs.tsx';
-import { adoptRestored, api, logout, refreshFx, rotateIcs, saveSettings, saveSub, syncFx } from '../store.ts';
+import { adoptRestored, api, logout, refreshFx, rotateIcs, saveSettings, syncFx } from '../store.ts';
 import { backupFilesUrl, putBlobs, readBackupZip } from '../files.ts';
 import { copyText, run, toast } from '../toast.ts';
 import { compressSiteAvatar } from '../handoff.ts';
@@ -153,6 +156,10 @@ function ReminderPreview({ preview, timezone }: { preview: Preview | null; timez
 export function Settings({ state, today, modules }: { state: AppState; today: string; modules: ModuleDef[] }) {
   const s = state.settings;
   const lang = intlLocale();
+  const [showAllRates, setShowAllRates] = useState(false);
+  const ratesUpdatedAt = quoteUpdatedAt(state.fx);
+  const rates = useMemo(() => subscriptionRates(state, today), [state, today]);
+  const rateFormat = useMemo(() => new Intl.NumberFormat(lang, { maximumSignificantDigits: 5 }), [lang]);
   // 约 400 个时区各建两次 Intl 格式器，按时区、语言和日期（夏令时偏移）缓存
   const zones = useMemo(() => timeZones(s.timezone, lang).map((z) => ({ ...z, icon: <FlagBox cc={zoneCountry(z.value)} /> })), [s.timezone, lang, today]);
   // 侧边栏模块按设置里的顺序列出，拖动后存回 navOrder（服务端，多台设备一致）
@@ -162,8 +169,14 @@ export function Settings({ state, today, modules }: { state: AppState; today: st
     useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  // 只补没有分段、也不是代付的订阅：分段的每段各有支付方式，代付用的是别人的钱
-  const unassigned = state.subscriptions.filter((x) => !x.methodId && !x.phases?.length && !x.proxy);
+  const unassigned = useMemo(() => missingMethods(state, today), [state, today]);
+  const defaultMethod = state.methods.find((m) => m.id === s.defaultMethodId);
+  const [assignment, setAssignment] = useState<AssignmentPreview | null>(null);
+  const { rev } = state;
+  const previewAssignment =
+    defaultMethod && rev !== undefined && !state.readonly
+      ? () => setAssignment({ method: defaultMethod, rev, today, rows: unassigned, subscriptions: state.subscriptions })
+      : undefined;
   const [preview, setPreview] = useState<Preview | null>(null);
   const [name, setName] = useState(s.displayName);
   const [ics, setIcs] = useState(false);
@@ -551,19 +564,9 @@ export function Settings({ state, today, modules }: { state: AppState; today: st
           <Cell label={t('settings.books.defaultMethod')}>
             <MethodPicker methods={state.methods} value={s.defaultMethodId} onChange={(id) => run(() => saveSettings({ defaultMethodId: id }))} />
           </Cell>
-          {s.defaultMethodId && unassigned.length > 0 && (
-            <Cell
-              label={t('settings.books.unassigned', { count: unassigned.length })}
-              onClick={() =>
-                run(
-                  async () => {
-                    for (const x of unassigned) await saveSub({ ...x, methodId: s.defaultMethodId });
-                  },
-                  t('settings.books.assignAllDone', { count: unassigned.length }),
-                )
-              }
-            >
-              <span style={{ color: 'var(--accent)' }}>{t('settings.books.assignAll')}</span>
+          {unassigned.length > 0 && (
+            <Cell label={t('core.insight.noMethod.title', { count: unassigned.length })} onClick={previewAssignment}>
+              {previewAssignment && <span style={{ color: 'var(--accent)' }}>{t('settings.books.preview')}</span>}
             </Cell>
           )}
           <Cell label={t('settings.books.collectCurrency')}>
@@ -580,11 +583,27 @@ export function Settings({ state, today, modules }: { state: AppState; today: st
         <Group title={t('settings.fx.title')}>
           <Cell
             label={<span style={{ color: 'var(--accent)' }}>{t('settings.fx.current')}</span>}
-            sub={t('settings.fx.updatedAt', { time: localTime(state.fx.fetchedAt, state.settings.timezone) })}
+            sub={ratesUpdatedAt && t('settings.fx.updatedAt', { time: localTime(ratesUpdatedAt, state.settings.timezone, { today }) })}
             onClick={() => run(refreshFx, t('settings.fx.updated'))}
           >
-            1 USD = {state.fx.rates.CNY?.toFixed(2)} CNY
+            {rates.length ? (
+              <span className="fx-quotes" dir="ltr">
+                {(showAllRates ? rates : rates.slice(0, 3)).map(({ currency, rate }) => (
+                  <span key={currency}>
+                    1 {currency} = {rate === null ? '—' : rateFormat.format(rate)} {s.baseCurrency}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              s.baseCurrency
+            )}
           </Cell>
+          {rates.length > 3 && (
+            <Cell
+              label={showAllRates ? t('report.checkup.less') : t('report.checkup.more', { count: rates.length - 3 })}
+              onClick={() => setShowAllRates(!showAllRates)}
+            />
+          )}
           {failed.fx && !fxs ? (
             <LoadFailed onRetry={() => void loadFx()} />
           ) : (
@@ -693,6 +712,7 @@ export function Settings({ state, today, modules }: { state: AppState; today: st
           }}
         />
       )}
+      {assignment && <AssignMethodsSheet preview={assignment} onClose={() => setAssignment(null)} />}
       {restoring && (
         <Sheet
           narrow

@@ -1,4 +1,5 @@
 import { cardFace, nextLine, useSimpleWallet } from '../fork/fork.tsx';
+import { missingMethods } from '../../../shared/payment-methods.ts';
 import { ConfirmButton } from '../components/ConfirmButton.tsx';
 import { formatTotal, sumTotals, totalNote } from '../../../shared/fx-total.ts';
 import { FxAmount } from '../components/FxAmount.tsx';
@@ -7,7 +8,7 @@ import { CARD_KINDS, CardFace, faceClass } from '../components/PayCardFace.tsx';
 import { base } from '../base.ts';
 import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   activePhases,
@@ -223,7 +224,7 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
   const ro = !!state.readonly;
   const live = liveSubs(state, today);
   const [simple] = useSimpleWallet();
-  const unassigned = live.filter((s) => !s.methodId || !state.methods.some((m) => m.id === s.methodId));
+  const unassigned = useMemo(() => missingMethods(state, today), [state, today]);
   const sharedCount = state.subscriptions.filter((s) => s.share).length;
   const opened = state.methods.find((m) => m.id === open);
   const [dragging, setDragging] = useState(false);
@@ -353,7 +354,7 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
 
         {unassigned.length > 0 && (
           <Group title={t('wallet.unassigned', { count: unassigned.length })}>
-            {unassigned.map((s) => (
+            {unassigned.map(({ sub: s, phases }) => (
               <Cell
                 key={s.id}
                 label={
@@ -362,13 +363,16 @@ export function Wallet({ state, today, onOpen }: { state: AppState; today: strin
                     {s.name}
                   </span>
                 }
+                sub={s.account}
                 onClick={() => onOpen(s)}
               >
-                {(() => {
-                  const vs = bundleView(s, state.subscriptions);
-                  const cur = currentPhase(vs, today);
-                  return money(currentPrice(vs, today), cur.currency);
-                })()}
+                <span className="assign-charges">
+                  {phases.map((p) => (
+                    <span key={p.start}>
+                      {cnDateAuto(p.date, today)} <strong>{money(p.amount, p.currency)}</strong>
+                    </span>
+                  ))}
+                </span>
               </Cell>
             ))}
           </Group>

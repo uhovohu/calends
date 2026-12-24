@@ -102,11 +102,11 @@
   "listSep": ", ",
   "insight": {
     "yearly": {
-      "title": {
-        "one": "{count} abonnement longue durée se renouvelle d’ici 60 jours",
-        "other": "{count} abonnements longue durée se renouvellent d’ici 60 jours"
-      },
-      "body": "Environ {sum} au total. Les prélèvements annuels sont difficiles à rembourser : c’est le moment de décider ce que vous gardez."
+      "title": "Renouvellements de longue durée dans les 60 prochains jours",
+      "auto": "Prélèvements automatiques ({count}) {sum}",
+      "bill": "Factures à régler ({count}) {sum}",
+      "manual": "Renouvellements manuels ({count}) {sum}",
+      "all": "Si tout est renouvelé {sum}"
     },
     "dup": {
       "title": "{names} font peut-être doublon",
@@ -140,10 +140,10 @@
     },
     "noMethod": {
       "title": {
-        "one": "{count} abonnement n’a pas de moyen de paiement",
-        "other": "{count} abonnements n’ont pas de moyen de paiement"
+        "one": "{count} abonnement nécessite un moyen de paiement",
+        "other": "{count} abonnements nécessitent un moyen de paiement"
       },
-      "body": "Ajoutez-en un pour des prévisions de solde et des statistiques par moyen de paiement complètes."
+      "body": "Il manque un moyen de paiement pour les prochains prélèvements automatiques."
     },
     "top": {
       "title": "{name} est votre abonnement le plus cher",

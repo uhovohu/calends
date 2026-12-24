@@ -102,11 +102,11 @@
   "listSep": ", ",
   "insight": {
     "yearly": {
-      "title": {
-        "one": "{count} langfristiges Abo verlängert sich in den nächsten 60 Tagen",
-        "other": "{count} langfristige Abos verlängern sich in den nächsten 60 Tagen"
-      },
-      "body": "Insgesamt etwa {sum}. Jahresabbuchungen lassen sich schwer erstatten – jetzt ist der Moment, zu entscheiden, was bleibt."
+      "title": "Verlängerungen langfristiger Abos in den nächsten 60 Tagen",
+      "auto": "Automatische Abbuchungen ({count}) {sum}",
+      "bill": "Fällige Rechnungen ({count}) {sum}",
+      "manual": "Manuelle Verlängerungen ({count}) {sum}",
+      "all": "Bei Verlängerung aller Abos {sum}"
     },
     "dup": {
       "title": "{names} sind vielleicht doppelt",
@@ -140,10 +140,10 @@
     },
     "noMethod": {
       "title": {
-        "one": "{count} Abo hat keine Zahlungsmethode",
-        "other": "{count} Abos haben keine Zahlungsmethode"
+        "one": "{count} Abo braucht eine Zahlungsmethode",
+        "other": "{count} Abos brauchen eine Zahlungsmethode"
       },
-      "body": "Füge eine hinzu, damit Guthabenprognosen und Statistiken pro Zahlungsmethode vollständig sind."
+      "body": "Für bevorstehende automatische Abbuchungen fehlt eine Zahlungsmethode."
     },
     "top": {
       "title": "{name} ist dein teuerstes Abo",

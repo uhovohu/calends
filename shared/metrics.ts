@@ -1,3 +1,4 @@
+import { missingMethods } from './payment-methods.ts';
 import { amountTotal, convertedTotal, formatTotal, chargeTotal, emptyTotal, scaleTotal, sumTotals, type FxTotal } from './fx-total.ts';
 // 把个人订阅当成一家「反向 SaaS 公司」来做财报：MRR 走势、月度变动、权责发生制、预付余值、退订省下的钱。
 // MRR 与退订省钱按当前汇率；历史现金、停用损失按发生日汇率。
@@ -19,10 +20,13 @@ import {
   isGap,
   isManual,
   isSeparate,
+  isPostpaid,
   manualDueOf,
   myShareFactor,
   monthlyGross,
-  nextCharge,
+  pendingRenewals,
+  isStopped,
+  FALLBACK_FX,
   nthCharge,
   paidServedDays,
   priceAt,
@@ -649,6 +653,8 @@ export interface Insight {
   tone: 'warn' | 'info' | 'good';
   title: string;
   body: string;
+  /** Same formatted amounts as the plain-text body, for aligned rows in the Web UI. */
+  renewals?: { kind: 'auto' | 'bill' | 'manual' | 'all'; count?: number; amount: string }[];
   subs?: Subscription[];
   /** 与这条提醒直接相关的支付方式（如余额不足的卡），界面上和订阅图标并排 */
   methods?: PaymentMethod[];
@@ -724,6 +730,76 @@ export function spendingFocus(keys: string[], cur: string): string {
   return keys[keys.length - 1] < cur ? keys[keys.length - 1] : keys[0];
 }
 
+/** 新账本和旧备份都可能带着内置表。比对整份快照，不能仅凭日期否定同日获取的真实汇率。 */
+export function quoteUpdatedAt(fx: AppState['fx']): string | undefined {
+  if (!Number.isFinite(Date.parse(fx.fetchedAt))) return;
+  if (
+    fx.fetchedAt === FALLBACK_FX.fetchedAt &&
+    fx.base === FALLBACK_FX.base &&
+    Object.keys(fx.rates).length === Object.keys(FALLBACK_FX.rates).length &&
+    Object.entries(FALLBACK_FX.rates).every(([key, value]) => fx.rates[key] === value)
+  )
+    return;
+  return fx.fetchedAt;
+}
+
+/** 当前在用的每个外币只报一次，不能用已排期的末段覆盖今天仍生效的阶段。 */
+export function subscriptionRates(state: AppState, today: string) {
+  const currencies = new Set<string>();
+  const updated = quoteUpdatedAt(state.fx);
+  for (const s of resolveState(state).subscriptions) {
+    if (isStopped(effectiveStatus(s, today))) continue;
+    for (const phase of activePhases(s, today)) {
+      if (isFreeBundlePhase(phase)) continue;
+      if (phase.currency !== state.settings.baseCurrency && ['active', 'ending', 'trial'].includes(effectiveStatus(phase, today))) {
+        currencies.add(phase.currency);
+      }
+    }
+  }
+  return [...currencies].sort().map((currency) => {
+    const rate = updated ? toBaseOrNaN(state, 1, currency) : NaN;
+    return { currency, rate: Number.isFinite(rate) && rate > 0 ? rate : null };
+  });
+}
+
+/** 手动到期日不是扣款。按实际排期行取各阶段的币种与金额，不读取末段镜像。 */
+function renewalWindow(state: AppState, today: string): Insight | undefined {
+  const until = addDays(today, 60);
+  const groups: Record<'auto' | 'bill' | 'manual', FxTotal[]> = { auto: [], bill: [], manual: [] };
+  const rows: { sub: Subscription; date: string }[] = [];
+  const longCycle = (s: Subscription) => s.cycle.unit !== 'lifetime' && cycleDays(s.cycle) >= 180;
+  for (const sub of state.subscriptions) {
+    if (sub.proxy) continue;
+    // 停用或暂停后仍可有后付费尾账，但不能把尚未开始的订阅当作续费。
+    const status = effectiveStatus(sub, today);
+    const tail = isStopped(status) || status === 'paused';
+    if (!tail && !['active', 'ending', 'trial'].includes(status)) continue;
+    if (!phaseSubs(sub).some((p) => longCycle(p) && (!tail || isPostpaid(p)))) continue;
+    for (const event of pendingRenewals(sub, today, until)) {
+      if (event.amount <= 0 || !longCycle(event.phase) || (tail && !isPostpaid(event.phase))) continue;
+      // 今天到期但尚未记账的款项也是预测，不套用历史汇率。
+      groups[event.kind].push(convertedTotal(state, event.amount, event.currency));
+      rows.push({ sub, date: event.date });
+    }
+  }
+  if (!rows.length) return;
+  const base = state.settings.baseCurrency;
+  const renewals: NonNullable<Insight['renewals']> = (['auto', 'bill', 'manual'] as const)
+    .filter((k) => groups[k].length)
+    .map((kind) => ({ kind, count: groups[kind].length, amount: formatTotal(sumTotals(groups[kind]), base) }));
+  if (groups.manual.length && renewals.length > 1) {
+    renewals.push({ kind: 'all', amount: formatTotal(sumTotals(Object.values(groups).flat()), base) });
+  }
+  return {
+    id: 'yearly-window',
+    tone: 'warn',
+    title: t('core.insight.yearly.title'),
+    body: renewals.map(({ kind, count, amount }) => t(`core.insight.yearly.${kind}`, { count, sum: amount })).join('\n'),
+    renewals,
+    subs: [...new Set(rows.sort((a, b) => a.date.localeCompare(b.date)).map((r) => r.sub))],
+  };
+}
+
 export function insights(state: AppState, today: string): Insight[] {
   state = resolveState(state);
   const out: Insight[] = [];
@@ -741,22 +817,8 @@ export function insights(state: AppState, today: string): Insight[] {
   const live = state.subscriptions.filter((s) => !s.proxy && ['active', 'ending', 'trial'].includes(effectiveStatus(s, today)));
   const names = (ss: Subscription[]) => ss.map((s) => s.name).join(t('core.listSep'));
 
-  // 1. 年付续费窗口：60 天内要自动续费的长周期订阅
-  const yearly = live
-    .filter((s) => cycleDays(s.cycle) >= 180 && effectiveStatus(s, today) === 'active')
-    .map((s) => ({ s, n: nextCharge(s, today) }))
-    .filter((x) => x.n && diffDays(today, x.n) <= 60)
-    .sort((a, b) => a.n!.localeCompare(b.n!));
-  if (yearly.length) {
-    const sum = sumTotals(yearly.map((x) => convertedTotal(state, priceAt(x.s, x.n!), x.s.currency)));
-    out.push({
-      id: 'yearly-window',
-      tone: 'warn',
-      title: t('core.insight.yearly.title', { count: yearly.length }),
-      body: t('core.insight.yearly.body', { sum: formatTotal(sum, base, { compact: true }) }),
-      subs: yearly.map((x) => x.s),
-    });
-  }
+  const yearly = renewalWindow(state, today);
+  if (yearly) out.push(yearly);
 
   // 2. 疑似重复：同名、同币种、价格相近、同一账号才算。合租的车各收各的钱，Plus / Pro 这种不同档位、
   // 填了不同账号的多开也是有意为之，都不提示；没填账号的同名订阅仍视为可能重复
@@ -841,8 +903,8 @@ export function insights(state: AppState, today: string): Insight[] {
     });
   }
 
-  // 7. 未指定支付方式（附赠的免费权益不需要绑定支付方式，不报缺失）
-  const noMethod = live.filter((s) => !s.methodId && !isFreeBundlePhase(currentPhase(s, today)));
+  // 7. 待补支付方式，多个阶段缺卡也只算一个订阅。
+  const noMethod = missingMethods(state, today).map(({ sub }) => sub);
   if (noMethod.length)
     out.push({
       id: 'nomethod',

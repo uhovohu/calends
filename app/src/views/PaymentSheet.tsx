@@ -18,7 +18,7 @@ import {
   uid,
 } from '../../../shared/billing.ts';
 import { bundleView } from '../../../shared/bundle.ts';
-import { cnDateAuto, currencyDecimals, money } from '../../../shared/format.ts';
+import { cnDateAuto, cnDateRange, currencyDecimals, money } from '../../../shared/format.ts';
 import { settlementCurrencyOf, toBaseOrNaN } from '../../../shared/fx.ts';
 import { t } from '../../../shared/i18n.ts';
 import { meterRows, periodReading, periodReadingCount, setPeriodValues, usageWithin } from '../../../shared/meters.ts';
@@ -218,8 +218,9 @@ export function PaymentSheet({
     return submit(() =>
       run(
         async () => {
-          let next = savePayment(sub, today, pay, target, pick, getState().subscriptions ?? []);
-          if (!split && changed && scope === 'phase') next = setPhaseMethod(next, phase.start, method);
+          const subs = getState().subscriptions ?? [];
+          let next = savePayment(sub, today, pay, target, pick, subs);
+          if (!split && changed && scope === 'phase') next = setPhaseMethod(next, phase.start, method, { subs });
           if (period && Object.keys(usage).length) {
             // 新建的记录记在周期末日，周期还没过完时记今天
             const last = addDays(period.until, -1);
@@ -514,7 +515,7 @@ export function PaymentSheet({
         {period && (
           <Group
             title={t('detail.meters.head.usage')}
-            foot={t('editor.payment.usageFoot', { period: `${cnDateAuto(period.from, today)} – ${cnDateAuto(addDays(period.until, -1), today)}` })}
+            foot={t('editor.payment.usageFoot', { period: cnDateRange(period.from, addDays(period.until, -1), today) })}
           >
             {meters.map((m) => (
               <Cell key={m.id} label={m.name} sub={m.kind === 'reading' ? t('detail.meters.reading') : undefined}>

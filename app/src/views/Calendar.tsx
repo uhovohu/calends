@@ -12,17 +12,18 @@ import {
   chargeServicePeriod,
   diffDays,
   isPostpaid,
+  isManual,
   cycleLabel,
   currentPhase,
   effectiveStatus,
-  nextCharge,
+  nextRenewals,
   type Charge,
   chargeMethodId,
   isStopped,
 } from '../../../shared/billing.ts';
 import { contractEvents } from '../../../shared/contract.ts';
 import { bundleView } from '../../../shared/bundle.ts';
-import { flow, cnDate, cnDateAuto, monthLabel, relDays, weekdayShort } from '../../../shared/format.ts';
+import { flow, cnDate, cnDateAuto, cnDateRange, monthLabel, relDays, weekdayShort } from '../../../shared/format.ts';
 import { t } from '../../../shared/i18n.ts';
 import type { AppState, Subscription } from '../../../shared/types.ts';
 import { EmptyState } from '../components/EmptyGraphic.tsx';
@@ -270,7 +271,8 @@ export function Calendar({ state, today, onOpen, onIcs }: { state: AppState; tod
                       const view = bundleView(sub, state.subscriptions);
                       const cur = currentPhase(view, today);
                       const status = effectiveStatus(view, today);
-                      const next = nextCharge(view, today);
+                      const upcoming = nextRenewals(view, today);
+                      const dayLabel = (date: string) => cnDateAuto(date, today, c.date);
                       // 后付费账单写它所属的已用服务期；先付费写本期付到哪天
                       const postpaid = isPostpaid(c.sub);
                       // 退款、补差不是一期扣款：不写周期、付到哪天、下次扣款这些续费信息，只写类型和金额
@@ -312,37 +314,42 @@ export function Calendar({ state, today, onOpen, onIcs }: { state: AppState; tod
                           <span className="cal-dc-info">
                             {c.sub.cycle.unit === 'lifetime' && !extra && (
                               <small>
-                                {t('editor.field.purchased')} <span className="copy-gap" aria-hidden="true" /> {cnDateAuto(c.sub.start, today)}
+                                {t('editor.field.purchased')} <span className="copy-gap" aria-hidden="true" /> {dayLabel(c.sub.start)}
                               </small>
                             )}
-                            {period && (
-                              <small>
-                                {cnDateAuto(period.from, today)} – {cnDateAuto(period.paidThrough, today)}
-                              </small>
-                            )}
+                            {period && <small>{cnDateRange(period.from, period.paidThrough, today, c.date)}</small>}
                             {extra ? null : status === 'paused' ? (
                               cur.pausedAt && (
                                 <small>
-                                  {t('detail.ev.paused')} <span className="copy-gap" aria-hidden="true" /> {cnDateAuto(cur.pausedAt, today)}
+                                  {t('detail.ev.paused')} <span className="copy-gap" aria-hidden="true" /> {dayLabel(cur.pausedAt)}
                                 </small>
                               )
                             ) : isStopped(status) ? (
-                              endedOn && <small>{t('list.endedOn', { date: cnDateAuto(endedOn, today) })}</small>
+                              endedOn && <small>{t('list.endedOn', { date: dayLabel(endedOn) })}</small>
                             ) : status === 'ending' && cur.end ? (
                               <small>
-                                {isPostpaid(cur)
-                                  ? t('list.endedOn', { date: cnDateAuto(cur.end, today) })
-                                  : t('core.stop.paidThrough', { date: cnDateAuto(cur.end, today) })}
+                                {t(isPostpaid(cur) || upcoming.length ? 'list.serviceUntil' : 'core.stop.paidThrough', { date: dayLabel(cur.end) })}
                               </small>
-                            ) : next && next !== c.date ? (
-                              // 下次扣款就是选中的这一天时，标题已写明日期，不再重复
-                              <small>{copyParts(t(isPostpaid(cur) ? 'calendar.nextBill' : 'calendar.nextCharge', { date: cnDateAuto(next, today) }))}</small>
                             ) : null}
+                            {!extra &&
+                              !isStopped(status) &&
+                              status !== 'paused' &&
+                              upcoming.map(({ date, kind, phase }) => {
+                                // 已选中的扣款不再重复显示，同日的手动到期仍需单列。
+                                if (date === c.date && (kind !== 'manual' || isManual(c.sub))) return null;
+                                const label =
+                                  kind === 'manual'
+                                    ? 'calendar.manualRenewal'
+                                    : kind === 'bill' || isPostpaid(phase)
+                                      ? 'calendar.nextBill'
+                                      : 'calendar.nextCharge';
+                                return <small key={kind}>{copyParts(t(label, { date: dayLabel(date) }))}</small>;
+                              })}
                             {renewal && (
                               <small>
                                 {renewal.kind === 'end'
-                                  ? t('core.contract.endsOn', { date: cnDateAuto(renewal.until, today) })
-                                  : t('core.contract.renewsOn', { date: cnDateAuto(renewal.date, today) })}
+                                  ? t('core.contract.endsOn', { date: dayLabel(renewal.until) })
+                                  : t('core.contract.renewsOn', { date: dayLabel(renewal.date) })}
                               </small>
                             )}
                             {stopped && (

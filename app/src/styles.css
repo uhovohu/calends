@@ -916,6 +916,17 @@ a {
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
+.cell:has(.fx-quotes) .cell-l small {
+  text-wrap: balance;
+}
+.cell-r:has(> .fx-quotes) {
+  flex: 1 0 auto;
+}
+.fx-quotes {
+  display: grid;
+  text-align: right;
+  gap: 4px;
+}
 .cell-r:has(> .confirm-btn) {
   min-width: max-content;
 }
@@ -2510,10 +2521,40 @@ div.cell:not(:has(input, textarea, select, button, .toggle, .seg, .stepper, .ico
   line-height: 1.4;
 }
 .ins-b {
+  white-space: pre-line;
   font-size: var(--fs-1);
   color: var(--label-2);
   margin-top: 2px;
   line-height: 1.5;
+}
+.renewal-breakdown {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  color: var(--label-2);
+  font-size: var(--fs-2);
+  line-height: 1.45;
+}
+.renewal-breakdown > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  overflow-wrap: anywhere;
+}
+.renewal-breakdown dd {
+  margin: 0;
+  margin-inline-start: auto;
+  text-align: end;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.renewal-total {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: var(--hairline) solid var(--line);
+  color: var(--label);
+  font-weight: 600;
 }
 .ins-subs {
   display: flex;
@@ -3253,10 +3294,16 @@ button.bl-col {
   padding: 18px 10px 6px;
 }
 .side-recent .side-item {
-  height: 34px;
+  height: auto;
+  min-height: 34px;
+  padding-block: 5px;
   font-size: var(--fs-2);
 }
 .side-recent .side-item small {
+  display: grid;
+  text-align: end;
+  max-width: 60%;
+  overflow-wrap: anywhere;
   margin-left: auto;
   font-size: var(--fs-1);
   color: var(--label-3);
@@ -4317,6 +4364,7 @@ button.bl-col {
   line-height: 1.4;
 }
 .tip-card p {
+  white-space: pre-line;
   margin: 0;
   font-size: var(--fs-2);
   color: var(--label-2);
@@ -10453,6 +10501,8 @@ button.ai-agent:hover {
 .cal-dc-info small {
   font-size: var(--fs-1);
   overflow-wrap: anywhere;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 .cal-dc-amt {
   grid-column: 3;
@@ -11967,6 +12017,82 @@ img.mm-flag {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.assign-title {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.assign-title .copy-parts > :last-child {
+  font-size: var(--fs-1);
+  font-weight: 500;
+  color: var(--label-2);
+}
+.sheet-body:has(.assign-phase) {
+  padding-bottom: 6px;
+}
+.assign-history {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--label-2);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.assign-marker,
+.assign-history > svg {
+  color: var(--orange);
+  flex: none;
+}
+.assign-phase {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  row-gap: 6px;
+  padding-block: 12px;
+}
+.assign-identity small,
+.assign-dates {
+  font-size: var(--fs-1);
+  color: var(--label-2);
+}
+.assign-identity small {
+  flex: none;
+  max-width: 40%;
+}
+.assign-phase .rv-period-r {
+  color: var(--label);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.assign-dates {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.assign-dates > span {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.assign-charges {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  font-size: var(--fs-1);
+}
+.assign-charges strong {
+  color: var(--label);
+  font-weight: 500;
+  font-size: var(--fs-2);
+  margin-inline-start: 4px;
+}
 .rv-period.lost .rv-period-l > span {
   color: var(--orange);
 }
@@ -12365,10 +12491,9 @@ button.name-edit:focus-visible {
     font: 500 11px/1.1 var(--font);
     white-space: nowrap;
   }
-  /* 助手输入框吸在底栏上方，底部安全区已由底栏让出 */
+  /* 让底栏占位计入输入框高度，滚到底时最后一条消息和操作按钮都能露出。 */
   :root:has(.dock:not(.hide)) .as-composer {
-    bottom: var(--tab-h);
-    padding-bottom: 10px;
+    padding-bottom: calc(10px + var(--tab-h));
   }
   /* 「回到底部」跟着输入框一起抬到底栏上方，不被输入框盖住 */
   :root:has(.dock:not(.hide)) .as-bottom {

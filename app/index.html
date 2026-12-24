@@ -51,6 +51,11 @@
           retrying = true;
           setTimeout(
             function () {
+              // 等待期间画面已经出来就不重载：否则计数被 main.tsx 清零，浏览器扩展等无关报错会让页面无限刷新
+              if (app && app.childElementCount) {
+                retrying = false;
+                return;
+              }
               location.reload();
             },
             1000 * (n + 1),

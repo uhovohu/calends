@@ -102,11 +102,11 @@
   "listSep": ", ",
   "insight": {
     "yearly": {
-      "title": {
-        "one": "{count} suscripción de largo plazo se renueva en los próximos 60 días",
-        "other": "{count} suscripciones de largo plazo se renuevan en los próximos 60 días"
-      },
-      "body": "Unos {sum} en total. Los cobros anuales son difíciles de reembolsar, así que es buen momento para decidir cuáles conservar."
+      "title": "Renovaciones de larga duración en los próximos 60 días",
+      "auto": "Cobros automáticos ({count}) {sum}",
+      "bill": "Facturas pendientes ({count}) {sum}",
+      "manual": "Renovaciones manuales ({count}) {sum}",
+      "all": "Si se renuevan todas {sum}"
     },
     "dup": {
       "title": "{names} podrían estar duplicadas",
@@ -140,10 +140,10 @@
     },
     "noMethod": {
       "title": {
-        "one": "{count} suscripción no tiene método de pago",
-        "other": "{count} suscripciones no tienen método de pago"
+        "one": "{count} suscripción necesita un método de pago",
+        "other": "{count} suscripciones necesitan un método de pago"
       },
-      "body": "Añade uno para que las previsiones de saldo y las estadísticas por método estén completas."
+      "body": "Falta el método de pago para próximos cargos automáticos."
     },
     "top": {
       "title": "{name} es tu suscripción más cara",
