@@ -1,0 +1,351 @@
+{
+  "title": "Plugins",
+  "back": "Zurück zu den Einstellungen",
+  "browse": "Plugins durchsuchen",
+  "origin": {
+    "official": "Offiziell",
+    "thirdParty": "Drittanbieter"
+  },
+  "tab": {
+    "browse": "Entdecken",
+    "installed": "Installiert",
+    "installedCount": "Installiert ({count})"
+  },
+  "market": {
+    "all": "Alle",
+    "official": "Offizielle Plugins",
+    "thirdParty": "Plugins von Drittanbietern",
+    "installed": "Installiert",
+    "desc": {
+      "nordTheme": "Arktisches, nordisch-blaues Theme in Hell und Dunkel",
+      "monthlyBudgetCard": "Zeigt, wie viel vom Monatsbudget deine Abos verbrauchen",
+      "barkWebhook": "Erinnerungen per Bark aufs iPhone senden",
+      "bankCsvImporter": "Bank-CSV-Auszüge in Abos umwandeln",
+      "fxProviderAdapter": "Wechselkurse von einem externen Anbieter abrufen",
+      "carpoolBundle": "Mehrere geteilte Abos bündeln, aufteilen und gemeinsam kassieren",
+      "carpoolCalendar": "Kalender der erhaltenen und offenen Zahlungen geteilter Abos"
+    },
+    "github": "GitHub-Community",
+    "unreviewed": "Ungeprüft",
+    "search": "Suchen",
+    "stale": "Offline-Kopie",
+    "revoked": "Widerrufen",
+    "updateTo": "Update auf {version}",
+    "officialBy": "Calends offiziell",
+    "registry": "Drittanbieter-Verzeichnis",
+    "quickPrompt": "Schon etwas im Blick?",
+    "empty": "Keine passenden Plugins",
+    "stars": "{count} Sterne",
+    "category": "Kategorie"
+  },
+  "cat": {
+    "appearance": "Darstellung",
+    "views": "Karten & Seiten",
+    "notify": "Benachrichtigungen",
+    "data": "Import & Kurse"
+  },
+  "kind": {
+    "theme": "Design",
+    "card": "Karte",
+    "notify": "Hinweis",
+    "fx": "Kurse",
+    "import": "Import",
+    "github": "GitHub",
+    "page": "Seite"
+  },
+  "registry": {
+    "custom": "Eigenes Verzeichnis",
+    "load": "Laden",
+    "url": "Verzeichnis-URL",
+    "key": "Ed25519-Public-Key",
+    "community": "Community-Verzeichnis laden",
+    "empty": "Keine Plugins in diesem Verzeichnis"
+  },
+  "installed": {
+    "empty": "Keine Plugins installiert"
+  },
+  "tier": "Stufe {tier}",
+  "enabled": "Plugin aktiviert",
+  "disabled": "Plugin deaktiviert",
+  "uninstall": "Deinstallieren",
+  "uninstallConfirm": "Deinstallation bestätigen",
+  "uninstalled": "Plugin deinstalliert",
+  "card": {
+    "source": "Von {name}",
+    "failed": "Diese Karte konnte nicht berechnet werden",
+    "unsupported": "Dieser Browser kann Plugin-Karten nicht sicher ausführen",
+    "badge": "Plugin"
+  },
+  "cap": {
+    "data": "Liest",
+    "writes": "Schreibt",
+    "contexts": "Läuft in",
+    "egress": "Sendet an",
+    "none": "Keine",
+    "ownAddress": "Von dir eingegebene Adresse",
+    "title": "Berechtigungen",
+    "scope": {
+      "overviewSummary": "Übersicht",
+      "subscriptionsSummary": "Abonnements",
+      "subscriptionsCharges": "Zahlungsverlauf",
+      "methodsSummary": "Zahlungsarten",
+      "fxRates": "Wechselkurse",
+      "publicProjected": "Öffentliche Seitendaten",
+      "peopleSummary": "Mitglieder",
+      "shareSummary": "Geteilte Übersicht",
+      "shareCollections": "Geteilte Zahlungen",
+      "pluginKv": "Plugin-Speicher",
+      "pluginEntity": "Abo-Zusatzfelder",
+      "pluginRecords": "Plugin-Einträge",
+      "proposalWrite": "Buchungsvorschläge",
+      "app": "In der App",
+      "public": "Öffentliche Seite",
+      "cron": "Geplante Aufgaben"
+    }
+  },
+  "config": {
+    "title": "Konfiguration",
+    "saved": "Konfiguration gespeichert",
+    "secretSet": "Gespeichert",
+    "sheetTitle": "{name} konfigurieren",
+    "enterValue": "Wert eingeben"
+  },
+  "field": {
+    "author": "Autor",
+    "enabled": "Aktiv",
+    "invalid": "Ungültiger Wert",
+    "none": "Keine",
+    "tier": "Stufe",
+    "version": "Version",
+    "source": "Quelle"
+  },
+  "install": {
+    "section": "Installieren",
+    "file": "Aus Datei installieren",
+    "paste": "Plugin-JSON einfügen",
+    "next": "Berechtigungen prüfen",
+    "title": "{name} installieren",
+    "upgradeTitle": "{name} aktualisieren",
+    "confirm": "Installieren",
+    "upgrade": "Aktualisieren",
+    "done": "Plugin installiert",
+    "upgraded": "Plugin aktualisiert",
+    "sourceChanged": "Die Quelle ändert sich: Ereigniszustellung und MCP-Zugriff werden ausgeschaltet, gespeicherte Geheimnisse gelöscht",
+    "badJson": "Keine gültige Plugin-Datei",
+    "sheetTitle": "Plugin installieren",
+    "upgradeSheetTitle": "Plugin aktualisieren"
+  },
+  "risk": {
+    "high": "Hohes Risiko",
+    "low": "Geringes Risiko",
+    "reason": {
+      "executable-data-read": "Führt Code aus, der Abodaten lesen kann",
+      "data-read-with-egress": "Kann Daten lesen und Anfragen nach außen senden",
+      "webhook-fixed-destination": "Sendet Erinnerungen an einen festen Server",
+      "proposal-write": "Kann Änderungen am Kontobuch vorschlagen, jede braucht deine Bestätigung",
+      "remote-hooks": "Sendet Daten an den eigenen Server des Plugins",
+      "member-pii-read": "Kann Mitgliedernamen und Zahlungsstatus lesen",
+      "mcp-records-read": "Lässt KI-Assistenten seine gespeicherten Einträge lesen",
+      "mcp-tools": "Lässt KI-Assistenten nach deiner Freigabe mit seinen Aktionen dein Buch ändern"
+    }
+  },
+  "upgrade": {
+    "expanded": "Diese Version verlangt mehr Berechtigungen als {from}"
+  },
+  "safe": {
+    "on": "Abgesicherter Modus: Plugins sind in dieser Sitzung aus",
+    "exit": "Abgesicherten Modus beenden"
+  },
+  "theme": {
+    "title": "Design",
+    "default": "Standard",
+    "saved": "Design geändert"
+  },
+  "status": {
+    "enabled": "Aktiv",
+    "disabled": "Aus",
+    "missing_assets": "Dateien fehlen, bitte neu installieren",
+    "error": "Fehler",
+    "unsupported": "Von dieser Calends-Version nicht unterstützt"
+  },
+  "webhook": {
+    "test": "Test senden",
+    "sent": "Test gesendet",
+    "failed": "Test fehlgeschlagen"
+  },
+  "nav": {
+    "section": "Plugins"
+  },
+  "page": {
+    "readsData": "Liest Kontobuchdaten"
+  },
+  "proposal": {
+    "title": "Änderung prüfen",
+    "reject": "Ablehnen",
+    "confirm": "Bestätigen",
+    "target": "Abo",
+    "new": "Neu",
+    "removed": "Entfernt: {count}",
+    "settledPast": "Mitgespeicherte frühere Zahlungen",
+    "action": {
+      "create_subscription": "Abo hinzufügen",
+      "update_subscription": "Abo bearbeiten",
+      "record_payment": "Zahlung erfassen",
+      "record_receivable": "Forderung erfassen",
+      "set_share": "Teilen einrichten",
+      "save_share_member": "Mitglied speichern"
+    },
+    "field": {
+      "name": "Name",
+      "price": "Preis",
+      "currency": "Währung",
+      "cycle": "Abrechnungszeitraum",
+      "start": "Startdatum",
+      "status": "Status",
+      "category": "Kategorie",
+      "methodId": "Zahlungsmethode",
+      "notes": "Notizen",
+      "tags": "Tags",
+      "url": "Website",
+      "payments": "Zahlungen",
+      "phases": "Tarifverlauf",
+      "share": "Teilen",
+      "billingStart": "Berechnungsbeginn",
+      "settledBefore": "Als bezahlt bis"
+    },
+    "batchCount": "{count} Schritte",
+    "createdPeople": "Neue Personen in deiner Liste",
+    "share": {
+      "role": "Rolle bei der Teilung",
+      "roleOwner": "Ich organisiere",
+      "roleMember": "Ich bin dabei",
+      "seats": "Plätze",
+      "since": "Geteilt seit",
+      "collectFrom": "Abrechnungsstichtag",
+      "rule": "Planbeitrag",
+      "ruleFee": "Folgt dem Planbeitrag",
+      "customFee": "Eigener Beitrag",
+      "memberAdded": "Neues Mitglied: {name}",
+      "memberFee": "Beitragsänderung: {name}",
+      "memberRule": "Beitragsregel: {name}",
+      "memberPerson": "Verknüpfte Person: {name}",
+      "receipt": "Zahlungseingang: {name}",
+      "waiver": "Erlass: {name}",
+      "waiverCount": "Erlassene Zeiträume: {count}",
+      "exempt": "Belegt einen Platz, zahlt nichts",
+      "joined": "Tritt am {date} bei",
+      "from": "Gültig ab {date}",
+      "date": "Datum: {date}",
+      "first": {
+        "prorate": "Erster Zeitraum anteilig",
+        "full": "Erster Zeitraum voller Beitrag",
+        "free": "Erster Zeitraum kostenlos"
+      },
+      "firstAmount": "Erster Zeitraum: {amount}",
+      "opening": "Vor der Erfassung beglichen: {count} Zeiträume",
+      "periods": "Deckt {list}"
+    },
+    "on": "Ein",
+    "off": "Aus"
+  },
+  "remote": {
+    "title": "Remote",
+    "signingSecret": "Signaturschlüssel",
+    "fx": "Wechselkurse",
+    "fxSync": "Jetzt synchronisieren",
+    "fxRollback": "Plugin-Kurse entfernen",
+    "fxSynced": "Wechselkurse synchronisiert",
+    "fxRolledBack": "Plugin-Kurse entfernt",
+    "fxSkipped": "Keine neuen Kurse gespeichert"
+  },
+  "outbox": {
+    "title": "Ereigniszustellung",
+    "on": "Ereigniszustellung an",
+    "off": "Ereigniszustellung aus",
+    "dead": "Fehlgeschlagene Zustellungen: {count}",
+    "retry": "Erneut versuchen",
+    "clear": "Leeren",
+    "retried": "Erneut eingereiht",
+    "cleared": "Geleert"
+  },
+  "github": {
+    "install": "Von GitHub installieren",
+    "ref": "Repository"
+  },
+  "rollback": {
+    "to": "Auf {version} zurücksetzen",
+    "title": "{name} zurücksetzen",
+    "action": "Zurücksetzen",
+    "done": "Auf {version} zurückgesetzt",
+    "assetsMissing": "Dateien der vorherigen Version fehlen",
+    "sourceChanged": "Die vorherige Version stammt aus einer anderen Quelle; Ereigniszustellung und MCP-Zugriff werden deaktiviert",
+    "schemaNewer": "{collection} enthält Einträge, die neuer als die vorherige Version sind"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "MCP-Lesezugriff",
+    "writeToken": "Schreib-Tokens erlauben",
+    "tools": "KI darf Aktionen ausführen"
+  },
+  "detail": {
+    "what": "Funktionen",
+    "when": "Wann es sich lohnt",
+    "type": "Typ",
+    "risk": "Risiko",
+    "officialNote": "Von Calends gepflegt und geprüft.",
+    "thirdPartyNote": "Drittanbieter-Plugins laufen in einer isolierten Sandbox. Prüfe die Berechtigungen vor der Installation.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Wendet die arktisch-blaue Nord-Farbpalette auf den hellen und dunklen Modus an.",
+        "what2": "Reines Stil-Paket ohne Skripte, ohne Datenzugriff und ohne Netzwerkverbindungen.",
+        "when1": "Wenn du statt des Standard-Monochrom-Looks kühlere, augenschonende Farben bevorzugst.",
+        "when2": "Lässt sich sofort anwenden und jederzeit mit einem Klick zurücksetzen."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Fügt der Übersicht eine Monatsbudget-Karte mit Ausgaben, Puffer und Auslastung hinzu.",
+        "what2": "Kann optional auch die Anzahl verfolgter Abos auf deiner öffentlichen Seite anzeigen.",
+        "when1": "Wenn du ein klares monatliches Abo-Limit direkt auf der Startseite im Blick behalten willst.",
+        "when2": "Dein Budget (Standard 100) lässt sich nach der Installation jederzeit anpassen."
+      },
+      "carpoolBundle": {
+        "what1": "Bündelt mehrere geteilte Abos zu einem Paketpreis und teilt ihn nach Kosten oder manuell auf die Abos auf.",
+        "what2": "Mitglieder und Zahlungen werden nach deiner Bestätigung auf jedes Abo gebucht, mit einem Beleg für alle Zahlungen.",
+        "when1": "Wenn eine Person dir mehrere geteilte Dienste zusammen bezahlt, etwa ein Familien-Medienpaket.",
+        "when2": "Du findest es auf der Seite Geteilt zwischen Abos und Personen; eine Übersichtskarte zeigt Offenes."
+      },
+      "carpoolCalendar": {
+        "what1": "Fügt auf der Seite Geteilt neben Karten und Liste eine Kalenderansicht hinzu, mit erhaltenen und offenen Zahlungen pro Monat.",
+        "what2": "Bucht offene Zahlungen nach Bestätigung mit einem Tipp und lässt fehlende Belegbilder nachreichen.",
+        "when1": "Wenn du sehen willst, wer diesen Monat wann gezahlt hat und wer überfällig ist.",
+        "when2": "Vor dem Erinnern an Zahlungen oder zum Monatsende, um Belege zu prüfen."
+      }
+    }
+  },
+  "attach": {
+    "title": "Beleg anhängen",
+    "choose": "Datei auswählen",
+    "confirm": "Anhängen",
+    "cancel": "Abbrechen",
+    "done": "Beleg angehängt"
+  },
+  "surface": {
+    "loading": "Wird geladen",
+    "queued": "Wartet, bis eine andere Plugin-Ansicht frei wird",
+    "retry": "Erneut versuchen",
+    "discard": "Nicht gespeicherte Änderungen verwerfen?",
+    "discardOk": "Verwerfen",
+    "invalid": "Gib eine gültige Zahl ein",
+    "locked": "Ergebnis unbekannt. Prüfe dein Kassenbuch, bevor du erneut absendest",
+    "source": "Von Plugin {name} ({id})",
+    "failed": "Fehler in dieser Plugin-Ansicht",
+    "noCapacity": "Schließe oder speichere zuerst eine andere Plugin-Ansicht",
+    "suspended": "Das Plugin ist wiederholt ausgefallen und für diesen Besuch deaktiviert",
+    "hung": "Das Plugin reagiert nicht und wurde beendet",
+    "flood": "Das Plugin hat zu viele Nachrichten gesendet und wurde beendet",
+    "stopped": "Das Plugin ist deaktiviert",
+    "submitTimeout": "Das Plugin hat nicht rechtzeitig aktualisiert. Nichts wurde gesendet, versuche es erneut",
+    "submitChanged": "Beträge haben sich geändert. Prüfe sie und drücke erneut",
+    "reloadFailed": "Aktualisierung fehlgeschlagen. Früherer Inhalt wird angezeigt",
+    "handlerFailed": "Die Aktion wurde nicht abgeschlossen"
+  }
+}

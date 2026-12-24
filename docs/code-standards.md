@@ -15,7 +15,7 @@ These rules apply to human and AI-authored changes. They describe what an author
 ## Data and privacy
 
 - Financial rules belong in `shared/`, with one implementation used by UI and Worker. Retain original amounts and currencies, phase boundaries and payment records; do not rewrite history just to simplify a display.
-- Add schema changes as new files in `worker/migrations/`. Update serialization and backup compatibility when persisted fields change. Existing JSON records and older supported backups must still load.
+- Add schema changes as new files in `worker/migrations/`, or in `worker/plugins/migrations/` for plugin tables, which must not exist in a ledger that never installed a plugin. Update serialization and backup compatibility when persisted fields change. Existing JSON records and older supported backups must still load.
 - Treat public exposure as a server contract. Check the response produced by `shared/mask.ts`, including nested phases, payment methods, settings and identifying text. Do not rely on CSS, omitted components or a client-side filter.
 - Check authorization on the actual request path. Include unauthenticated requests and read-only MCP tokens when they are affected.
 - A tool preview must not persist the proposed ledger mutation. Read/write MCP permission does not imply mandatory server-side confirmation; the built-in assistant separately forces drafts and confirms them in its apply endpoint.
@@ -23,6 +23,7 @@ These rules apply to human and AI-authored changes. They describe what an author
 
 ## UI and translations
 
+- A view stylesheet that overrides `styles.css` at equal specificity must load after it. List every stylesheet under `views/` that the app imports statically in `APP_STYLES` ([app/vite.config.ts](../app/vite.config.ts)); `scripts/style-order.test.mjs` checks this.
 - Reuse the existing components and visual system. App components live in `app/src/components/` and `app/src/views/`; the public page has its own components and styles under `app/src/public/`. Avoid broad CSS rules that leak between them.
 - Use `CardTitle` for app title/hint pairs, `IconButton` for circular actions and the shared `icon-text`/row classes for icon/text alignment. Center with flex and `align-items: center`; do not compensate for font baselines with offsets, negative margins or transforms. Keep icon actions at least 32px (40px on narrow/coarse-pointer screens), with an accessible name and visible keyboard focus. Shrinking text needs `min-width: 0` and ellipsis; amount columns keep their width, right alignment and tabular numerals. Portal overlays and constrain them to the viewport. Keep equivalent rules in the separate public components.
 - Parallel app metrics use `MetricCards` / `Metric` from `ui.tsx`: independent gray rounded cards following subscription-detail KPIs, with a muted small label, a semibold value and an optional muted note. Keep formatting, signs, semantic colors and missing-data states in the caller; do not repeat the same metric on a page. `ui.css` owns typography, equally sized columns (up to four) and container-based wrapping into two columns or a vertical stack. Shared-plan detail content may retain its direct label/value/note slots inside `MetricCards`.

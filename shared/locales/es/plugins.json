@@ -1,0 +1,351 @@
+{
+  "title": "Complementos",
+  "back": "Volver a ajustes",
+  "browse": "Explorar plugins",
+  "origin": {
+    "official": "Oficial",
+    "thirdParty": "De terceros"
+  },
+  "tab": {
+    "browse": "Explorar",
+    "installed": "Instalados",
+    "installedCount": "Instalados ({count})"
+  },
+  "market": {
+    "all": "Todos",
+    "official": "Plugins oficiales",
+    "thirdParty": "Plugins de terceros",
+    "installed": "Instalado",
+    "desc": {
+      "nordTheme": "Tema ártico en tonos azules, claro y oscuro",
+      "monthlyBudgetCard": "Muestra cuánto del presupuesto mensual usan tus suscripciones",
+      "barkWebhook": "Envía recordatorios al iPhone con Bark",
+      "bankCsvImporter": "Convierte el CSV del banco en suscripciones",
+      "fxProviderAdapter": "Sincroniza tipos de cambio de un proveedor externo",
+      "carpoolBundle": "Agrupa planes compartidos, reparte el precio y cobra de una vez",
+      "carpoolCalendar": "Calendario de cobros recibidos y pendientes de planes compartidos"
+    },
+    "github": "Comunidad de GitHub",
+    "unreviewed": "Sin revisar",
+    "search": "Buscar",
+    "stale": "Copia sin conexión",
+    "revoked": "Revocado",
+    "updateTo": "Actualizar a {version}",
+    "officialBy": "Oficial de Calends",
+    "registry": "Catálogo de terceros",
+    "quickPrompt": "¿Ya sabes cuál quieres?",
+    "empty": "No hay plugins que coincidan",
+    "stars": "{count} estrellas",
+    "category": "Categoría"
+  },
+  "cat": {
+    "appearance": "Apariencia",
+    "views": "Tarjetas y páginas",
+    "notify": "Notificaciones",
+    "data": "Importación y divisas"
+  },
+  "kind": {
+    "theme": "Tema",
+    "card": "Tarjeta",
+    "notify": "Aviso",
+    "fx": "Divisas",
+    "import": "Importar",
+    "github": "GitHub",
+    "page": "Página"
+  },
+  "registry": {
+    "custom": "Registro personalizado",
+    "load": "Cargar",
+    "url": "URL del registro",
+    "key": "Clave pública Ed25519",
+    "community": "Cargar registro de la comunidad",
+    "empty": "No hay plugins en este registro"
+  },
+  "installed": {
+    "empty": "No hay plugins instalados"
+  },
+  "tier": "Nivel {tier}",
+  "enabled": "Complemento activado",
+  "disabled": "Complemento desactivado",
+  "uninstall": "Desinstalar",
+  "uninstallConfirm": "Confirmar desinstalación",
+  "uninstalled": "Complemento desinstalado",
+  "card": {
+    "source": "De {name}",
+    "failed": "No se pudo calcular esta tarjeta",
+    "unsupported": "Este navegador no puede ejecutar tarjetas de plugins de forma segura",
+    "badge": "Complemento"
+  },
+  "cap": {
+    "data": "Lee",
+    "writes": "Escribe",
+    "contexts": "Se ejecuta en",
+    "egress": "Envía a",
+    "none": "Ninguno",
+    "ownAddress": "La dirección que introduzcas",
+    "title": "Permisos",
+    "scope": {
+      "overviewSummary": "Resumen general",
+      "subscriptionsSummary": "Suscripciones",
+      "subscriptionsCharges": "Historial de cobros",
+      "methodsSummary": "Métodos de pago",
+      "fxRates": "Tipos de cambio",
+      "publicProjected": "Datos de página pública",
+      "peopleSummary": "Miembros",
+      "shareSummary": "Resumen compartido",
+      "shareCollections": "Cobros compartidos",
+      "pluginKv": "Almacén del complemento",
+      "pluginEntity": "Campos de suscripción",
+      "pluginRecords": "Registros del complemento",
+      "proposalWrite": "Propuestas de cambio",
+      "app": "En la app",
+      "public": "Página pública",
+      "cron": "Tareas programadas"
+    }
+  },
+  "config": {
+    "title": "Configuración",
+    "saved": "Configuración guardada",
+    "secretSet": "Guardado",
+    "sheetTitle": "Configurar {name}",
+    "enterValue": "Introducir valor"
+  },
+  "field": {
+    "author": "Autor",
+    "enabled": "Activo",
+    "invalid": "Valor no válido",
+    "none": "Ninguno",
+    "tier": "Nivel",
+    "version": "Versión",
+    "source": "Origen"
+  },
+  "install": {
+    "section": "Instalar",
+    "file": "Instalar desde archivo",
+    "paste": "Pegar JSON del complemento",
+    "next": "Revisar permisos",
+    "title": "Instalar {name}",
+    "upgradeTitle": "Actualizar {name}",
+    "confirm": "Instalar",
+    "upgrade": "Actualizar",
+    "done": "Complemento instalado",
+    "upgraded": "Complemento actualizado",
+    "sourceChanged": "El origen cambia: la entrega de eventos y el acceso MCP se desactivan y se borran los secretos guardados",
+    "badJson": "No es un archivo de complemento válido",
+    "sheetTitle": "Instalar complemento",
+    "upgradeSheetTitle": "Actualizar complemento"
+  },
+  "risk": {
+    "high": "Riesgo alto",
+    "low": "Riesgo bajo",
+    "reason": {
+      "executable-data-read": "Ejecuta código que puede leer los datos del registro",
+      "data-read-with-egress": "Puede leer datos y enviar solicitudes al exterior",
+      "webhook-fixed-destination": "Envía recordatorios a un servidor fijo",
+      "proposal-write": "Puede proponer cambios en el registro y cada uno requiere tu confirmación",
+      "remote-hooks": "Envía datos al servidor propio del complemento",
+      "member-pii-read": "Puede leer nombres de miembros y estado de cobros",
+      "mcp-records-read": "Permite que los asistentes de IA lean sus registros",
+      "mcp-tools": "Si lo permites, los asistentes de IA pueden cambiar tu registro con sus acciones"
+    }
+  },
+  "upgrade": {
+    "expanded": "Esta versión pide más permisos que {from}"
+  },
+  "safe": {
+    "on": "Modo seguro: los complementos están desactivados en esta sesión",
+    "exit": "Salir del modo seguro"
+  },
+  "theme": {
+    "title": "Tema",
+    "default": "Predeterminado",
+    "saved": "Tema actualizado"
+  },
+  "status": {
+    "enabled": "Activo",
+    "disabled": "Inactivo",
+    "missing_assets": "Faltan archivos, vuelve a instalarlo",
+    "error": "Error",
+    "unsupported": "No compatible con esta versión de Calends"
+  },
+  "webhook": {
+    "test": "Enviar prueba",
+    "sent": "Prueba enviada",
+    "failed": "La prueba falló"
+  },
+  "nav": {
+    "section": "Complementos"
+  },
+  "page": {
+    "readsData": "Lee datos del registro"
+  },
+  "proposal": {
+    "title": "Revisar cambio",
+    "reject": "Rechazar",
+    "confirm": "Confirmar",
+    "target": "Suscripción",
+    "new": "Nueva",
+    "removed": "Eliminados: {count}",
+    "settledPast": "Cobros anteriores que se registran",
+    "action": {
+      "create_subscription": "Añadir suscripción",
+      "update_subscription": "Editar suscripción",
+      "record_payment": "Registrar pago",
+      "record_receivable": "Registrar cobro",
+      "set_share": "Configurar uso compartido",
+      "save_share_member": "Guardar miembro"
+    },
+    "field": {
+      "name": "Nombre",
+      "price": "Precio",
+      "currency": "Moneda",
+      "cycle": "Ciclo de cobro",
+      "start": "Fecha de inicio",
+      "status": "Estado",
+      "category": "Categoría",
+      "methodId": "Método de pago",
+      "notes": "Notas",
+      "tags": "Etiquetas",
+      "url": "Sitio web",
+      "payments": "Pagos",
+      "phases": "Historial del plan",
+      "share": "Compartido",
+      "billingStart": "Inicio de cálculo",
+      "settledBefore": "Pagado antes de"
+    },
+    "batchCount": "{count} pasos",
+    "createdPeople": "Personas nuevas en tu lista",
+    "share": {
+      "role": "Función en el plan compartido",
+      "roleOwner": "Lo organizo yo",
+      "roleMember": "Me uní",
+      "seats": "Plazas",
+      "since": "Compartido desde",
+      "collectFrom": "Fecha base de cobro",
+      "rule": "Cuota del plan",
+      "ruleFee": "Sigue la cuota del plan",
+      "customFee": "Cuota propia",
+      "memberAdded": "Nuevo miembro: {name}",
+      "memberFee": "Cambio de cuota: {name}",
+      "memberRule": "Regla de cuota: {name}",
+      "memberPerson": "Persona vinculada: {name}",
+      "receipt": "Cobro: {name}",
+      "waiver": "Exención: {name}",
+      "waiverCount": "Periodos exentos: {count}",
+      "exempt": "Ocupa una plaza, no paga",
+      "joined": "Se une el {date}",
+      "from": "Desde el {date}",
+      "date": "Fecha: {date}",
+      "first": {
+        "prorate": "Primer periodo prorrateado",
+        "full": "Primer periodo con cuota completa",
+        "free": "Primer periodo gratis"
+      },
+      "firstAmount": "Primer periodo: {amount}",
+      "opening": "Saldado antes del registro: {count} periodos",
+      "periods": "Cubre {list}"
+    },
+    "on": "Activado",
+    "off": "Desactivado"
+  },
+  "remote": {
+    "title": "Remoto",
+    "signingSecret": "Secreto de firma",
+    "fx": "Tipos de cambio",
+    "fxSync": "Sincronizar ahora",
+    "fxRollback": "Quitar tipos del complemento",
+    "fxSynced": "Tipos de cambio sincronizados",
+    "fxRolledBack": "Tipos del complemento quitados",
+    "fxSkipped": "No se guardaron tipos nuevos"
+  },
+  "outbox": {
+    "title": "Entrega de eventos",
+    "on": "Entrega de eventos activada",
+    "off": "Entrega de eventos desactivada",
+    "dead": "Entregas fallidas: {count}",
+    "retry": "Reintentar",
+    "clear": "Vaciar",
+    "retried": "En cola de nuevo",
+    "cleared": "Vaciado"
+  },
+  "github": {
+    "install": "Instalar desde GitHub",
+    "ref": "Repositorio"
+  },
+  "rollback": {
+    "to": "Volver a {version}",
+    "title": "Revertir {name}",
+    "action": "Revertir",
+    "done": "Revertido a {version}",
+    "assetsMissing": "Faltan archivos de la versión anterior",
+    "sourceChanged": "La versión anterior viene de otra fuente; se desactivarán la entrega de eventos y el acceso MCP",
+    "schemaNewer": "{collection} tiene registros más nuevos que la versión anterior"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "Acceso de lectura MCP",
+    "writeToken": "Permitir tokens de escritura",
+    "tools": "Permitir que la IA ejecute acciones"
+  },
+  "detail": {
+    "what": "Qué hace",
+    "when": "Cuándo usarlo",
+    "type": "Tipo",
+    "risk": "Riesgo",
+    "officialNote": "Mantenido y revisado por Calends.",
+    "thirdPartyNote": "Los complementos de terceros se ejecutan en un entorno aislado. Revisa los permisos antes de instalar.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Aplica la paleta azul ártico Nord tanto en modo claro como oscuro.",
+        "what2": "Solo tokens de diseño: sin scripts, sin acceso a tus datos y sin tráfico de red.",
+        "when1": "Cuando prefieres tonos fríos y suaves frente al estilo monocromo predeterminado.",
+        "when2": "Se aplica al instante y puedes volver al tema original en un clic."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Añade una tarjeta de presupuesto mensual en el resumen con gasto, margen restante y porcentaje.",
+        "what2": "Opcionalmente muestra el número de suscripciones en tu página pública.",
+        "when1": "Cuando quieres fijar un límite mensual de suscripciones y verlo de un vistazo.",
+        "when2": "Puedes ajustar el importe del presupuesto (por defecto 100) tras instalarlo."
+      },
+      "carpoolBundle": {
+        "what1": "Agrupa varios planes compartidos en un paquete con precio único y lo reparte entre las suscripciones por coste o a mano.",
+        "what2": "Añade miembros y registra el cobro en cada suscripción tras tu confirmación, con un mismo comprobante para todos.",
+        "when1": "Cuando una persona te paga varios servicios compartidos juntos, como un paquete familiar de streaming.",
+        "when2": "Está en la página Compartidos entre Planes y Personas; una tarjeta del resumen muestra lo pendiente."
+      },
+      "carpoolCalendar": {
+        "what1": "Añade una vista Calendario junto a Tarjetas y Lista en Compartidos, con cobros recibidos y pendientes por mes.",
+        "what2": "Registra un cobro pendiente con un toque tras confirmar y permite añadir el comprobante que falte.",
+        "when1": "Cuando quieres ver quién pagó qué día y quién va con retraso este mes.",
+        "when2": "Antes de reclamar pagos o al cerrar el mes para revisar comprobantes."
+      }
+    }
+  },
+  "attach": {
+    "title": "Adjuntar comprobante",
+    "choose": "Elegir archivo",
+    "confirm": "Adjuntar",
+    "cancel": "Cancelar",
+    "done": "Comprobante adjuntado"
+  },
+  "surface": {
+    "loading": "Cargando",
+    "queued": "Esperando a que se libere otra vista de plugin",
+    "retry": "Reintentar",
+    "discard": "¿Descartar los cambios sin guardar?",
+    "discardOk": "Descartar",
+    "invalid": "Introduce un número válido",
+    "locked": "Resultado desconocido. Revisa tu libro antes de volver a enviar",
+    "source": "Del plugin {name} ({id})",
+    "failed": "Esta vista de plugin ha fallado",
+    "noCapacity": "Cierra o guarda primero otra vista de plugin",
+    "suspended": "El plugin falló repetidamente y se ha desactivado en esta visita",
+    "hung": "El plugin dejó de responder y se detuvo",
+    "flood": "El plugin envió demasiados mensajes y se detuvo",
+    "stopped": "El plugin está desactivado",
+    "submitTimeout": "El plugin no se actualizó a tiempo. No se envió nada, inténtalo de nuevo",
+    "submitChanged": "Los importes han cambiado. Revísalos y pulsa otra vez",
+    "reloadFailed": "No se pudo actualizar. Se muestra el contenido anterior",
+    "handlerFailed": "La acción no se completó"
+  }
+}

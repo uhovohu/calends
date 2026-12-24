@@ -1,0 +1,351 @@
+{
+  "title": "Plugins",
+  "back": "Back to settings",
+  "browse": "Browse plugins",
+  "origin": {
+    "official": "Official",
+    "thirdParty": "Third-party"
+  },
+  "tab": {
+    "browse": "Browse",
+    "installed": "Installed",
+    "installedCount": "Installed ({count})"
+  },
+  "market": {
+    "all": "All",
+    "official": "Official plugins",
+    "thirdParty": "Third-party plugins",
+    "installed": "Installed",
+    "desc": {
+      "nordTheme": "Arctic, north-bluish theme in light and dark",
+      "monthlyBudgetCard": "Shows how much of a monthly budget your subscriptions use",
+      "barkWebhook": "Push reminders to iPhone with Bark",
+      "bankCsvImporter": "Parse bank statement CSV into subscriptions",
+      "fxProviderAdapter": "Sync exchange rates from an external provider",
+      "carpoolBundle": "Bundle shared plans, split the price and collect in one go",
+      "carpoolCalendar": "Calendar view of carpool payments received and due"
+    },
+    "github": "GitHub community",
+    "unreviewed": "Unreviewed",
+    "search": "Search",
+    "stale": "Offline copy",
+    "revoked": "Revoked",
+    "updateTo": "Update {version}",
+    "officialBy": "Calends Official",
+    "registry": "Third-party registry",
+    "quickPrompt": "Know what you want?",
+    "empty": "No matching plugins",
+    "stars": "{count} stars",
+    "category": "Category"
+  },
+  "cat": {
+    "appearance": "Appearance",
+    "views": "Cards & pages",
+    "notify": "Notifications",
+    "data": "Import & FX"
+  },
+  "kind": {
+    "theme": "Theme",
+    "card": "Card",
+    "notify": "Notify",
+    "fx": "FX",
+    "import": "Import",
+    "github": "GitHub",
+    "page": "Page"
+  },
+  "registry": {
+    "custom": "Custom registry",
+    "load": "Load",
+    "url": "Registry URL",
+    "key": "Ed25519 public key",
+    "community": "Load community registry",
+    "empty": "No plugins in this registry"
+  },
+  "installed": {
+    "empty": "No plugins installed"
+  },
+  "tier": "Tier {tier}",
+  "enabled": "Plugin turned on",
+  "disabled": "Plugin turned off",
+  "uninstall": "Uninstall",
+  "uninstallConfirm": "Confirm uninstall",
+  "uninstalled": "Plugin uninstalled",
+  "card": {
+    "source": "From {name}",
+    "failed": "This card couldn't be computed",
+    "unsupported": "This browser can't run plugin cards safely",
+    "badge": "Plugin"
+  },
+  "cap": {
+    "data": "Reads",
+    "writes": "Writes",
+    "contexts": "Runs in",
+    "egress": "Sends to",
+    "none": "None",
+    "ownAddress": "The address you enter",
+    "title": "Permissions",
+    "scope": {
+      "overviewSummary": "Overview summary",
+      "subscriptionsSummary": "Subscriptions",
+      "subscriptionsCharges": "Charge history",
+      "methodsSummary": "Payment methods",
+      "fxRates": "Exchange rates",
+      "publicProjected": "Public page data",
+      "peopleSummary": "Members",
+      "shareSummary": "Shared summary",
+      "shareCollections": "Shared collections",
+      "pluginKv": "Plugin key-value store",
+      "pluginEntity": "Subscription fields",
+      "pluginRecords": "Plugin records",
+      "proposalWrite": "Ledger proposals",
+      "app": "In app",
+      "public": "Public page",
+      "cron": "Scheduled jobs"
+    }
+  },
+  "config": {
+    "title": "Configuration",
+    "saved": "Configuration saved",
+    "secretSet": "Saved",
+    "sheetTitle": "Configure {name}",
+    "enterValue": "Enter value"
+  },
+  "field": {
+    "author": "Author",
+    "enabled": "On",
+    "invalid": "Invalid value",
+    "none": "None",
+    "tier": "Tier",
+    "version": "Version",
+    "source": "Source"
+  },
+  "install": {
+    "section": "Install",
+    "file": "Install from file",
+    "paste": "Paste plugin JSON",
+    "next": "Review permissions",
+    "title": "Install {name}",
+    "upgradeTitle": "Update {name}",
+    "confirm": "Install",
+    "upgrade": "Update",
+    "done": "Plugin installed",
+    "upgraded": "Plugin updated",
+    "sourceChanged": "Source changes: event delivery and MCP access turn off and saved secrets are cleared",
+    "badJson": "Not a valid plugin file",
+    "sheetTitle": "Install plugin",
+    "upgradeSheetTitle": "Update plugin"
+  },
+  "risk": {
+    "high": "High risk",
+    "low": "Low risk",
+    "reason": {
+      "executable-data-read": "Runs code that can read ledger data",
+      "data-read-with-egress": "Can read data and send requests out",
+      "webhook-fixed-destination": "Sends reminders to a fixed server",
+      "proposal-write": "Can propose ledger changes, each one needs your confirmation",
+      "remote-hooks": "Sends data to the plugin's own server",
+      "member-pii-read": "Can read member names and collection status",
+      "mcp-records-read": "Lets AI assistants read its stored records",
+      "mcp-tools": "Lets AI assistants use its actions to change your ledger, once you allow it"
+    }
+  },
+  "upgrade": {
+    "expanded": "This version asks for more permissions than {from}"
+  },
+  "safe": {
+    "on": "Safe mode: plugins are off for this session",
+    "exit": "Exit safe mode"
+  },
+  "theme": {
+    "title": "Theme",
+    "default": "Default",
+    "saved": "Theme updated"
+  },
+  "status": {
+    "enabled": "On",
+    "disabled": "Off",
+    "missing_assets": "Files missing, reinstall it",
+    "error": "Error",
+    "unsupported": "Not supported by this version of Calends"
+  },
+  "webhook": {
+    "test": "Send test",
+    "sent": "Test sent",
+    "failed": "Test failed"
+  },
+  "nav": {
+    "section": "Plugins"
+  },
+  "page": {
+    "readsData": "Reads ledger data"
+  },
+  "proposal": {
+    "title": "Review change",
+    "reject": "Reject",
+    "confirm": "Confirm",
+    "target": "Subscription",
+    "new": "New",
+    "removed": "Removed: {count}",
+    "settledPast": "Past charges saved as records",
+    "action": {
+      "create_subscription": "Add subscription",
+      "update_subscription": "Edit subscription",
+      "record_payment": "Record payment",
+      "record_receivable": "Record receivable",
+      "set_share": "Set up sharing",
+      "save_share_member": "Save member"
+    },
+    "field": {
+      "name": "Name",
+      "price": "Price",
+      "currency": "Currency",
+      "cycle": "Billing cycle",
+      "start": "Start date",
+      "status": "Status",
+      "category": "Category",
+      "methodId": "Payment method",
+      "notes": "Notes",
+      "tags": "Tags",
+      "url": "Website",
+      "payments": "Payments",
+      "phases": "Plan history",
+      "share": "Sharing",
+      "billingStart": "Billing start",
+      "settledBefore": "Paid before"
+    },
+    "batchCount": "{count} steps",
+    "createdPeople": "New people in your roster",
+    "share": {
+      "role": "Sharing role",
+      "roleOwner": "I organize",
+      "roleMember": "I joined",
+      "seats": "Seats",
+      "since": "Sharing since",
+      "collectFrom": "Collection anchor",
+      "rule": "Plan fee",
+      "ruleFee": "Follows plan fee",
+      "customFee": "Custom fee",
+      "memberAdded": "New member: {name}",
+      "memberFee": "Fee change: {name}",
+      "memberRule": "Fee rule: {name}",
+      "memberPerson": "Linked person: {name}",
+      "receipt": "Receipt: {name}",
+      "waiver": "Waiver: {name}",
+      "waiverCount": "Periods waived: {count}",
+      "exempt": "Takes a seat, pays nothing",
+      "joined": "Joins {date}",
+      "from": "Effective {date}",
+      "date": "Date: {date}",
+      "first": {
+        "prorate": "First period prorated",
+        "full": "First period at full fee",
+        "free": "First period free"
+      },
+      "firstAmount": "First period: {amount}",
+      "opening": "Settled before tracking: {count} periods",
+      "periods": "Covers {list}"
+    },
+    "on": "On",
+    "off": "Off"
+  },
+  "remote": {
+    "title": "Remote",
+    "signingSecret": "Signing secret",
+    "fx": "Exchange rates",
+    "fxSync": "Sync now",
+    "fxRollback": "Remove plugin rates",
+    "fxSynced": "Exchange rates synced",
+    "fxRolledBack": "Plugin rates removed",
+    "fxSkipped": "No new rates were saved"
+  },
+  "outbox": {
+    "title": "Event delivery",
+    "on": "Event delivery on",
+    "off": "Event delivery off",
+    "dead": "Failed deliveries: {count}",
+    "retry": "Retry",
+    "clear": "Clear",
+    "retried": "Queued again",
+    "cleared": "Cleared"
+  },
+  "github": {
+    "install": "Install from GitHub",
+    "ref": "Repository"
+  },
+  "rollback": {
+    "to": "Roll back to {version}",
+    "title": "Roll back {name}",
+    "action": "Roll back",
+    "done": "Rolled back to {version}",
+    "assetsMissing": "Files of the previous version are missing",
+    "sourceChanged": "Previous version comes from another source; event delivery and MCP access will turn off",
+    "schemaNewer": "{collection} has records newer than the previous version"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "MCP read access",
+    "writeToken": "Allow write tokens",
+    "tools": "Let AI run plugin actions"
+  },
+  "detail": {
+    "what": "What it does",
+    "when": "When to use it",
+    "type": "Type",
+    "risk": "Risk",
+    "officialNote": "Maintained and audited by Calends.",
+    "thirdPartyNote": "Third-party code runs inside an isolated sandbox. Review permissions before installing.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Applies the Nord Arctic blue palette to both light and dark modes across Calends.",
+        "what2": "Uses pure theme tokens with zero scripts and zero network requests.",
+        "when1": "You prefer a cooler, low-glare color scheme over the default monochrome look.",
+        "when2": "You want an instant visual theme that stays reversible in one click."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Adds a Monthly Budget card to Overview showing spent amount, remaining headroom, and budget usage percentage.",
+        "what2": "Optionally publishes a Tracked Subscriptions count card on your public page.",
+        "when1": "You want a clear monthly spending cap right on the Overview screen.",
+        "when2": "You want to monitor whether recurring subscriptions are approaching your budget."
+      },
+      "carpoolBundle": {
+        "what1": "Bundles several shared plans into one priced package and splits the price across the subscriptions by cost or by hand.",
+        "what2": "Adds members and records one payment back on every covered subscription after you confirm, with one receipt image for all of them.",
+        "when1": "When one person pays you for several shared services together, such as a family media package.",
+        "when2": "Find it on the Shared page between Plans and People; an overview card shows what is still owed."
+      },
+      "carpoolCalendar": {
+        "what1": "Adds a Calendar view next to Cards and List on the Shared page, showing payments received and due month by month.",
+        "what2": "Records a due payment with one tap after you confirm, and lets you add a missing receipt image.",
+        "when1": "When you want to see who paid on which day and who is overdue this month.",
+        "when2": "Before chasing payments or checking that every payment has a receipt."
+      }
+    }
+  },
+  "attach": {
+    "title": "Attach receipt",
+    "choose": "Choose file",
+    "confirm": "Attach",
+    "cancel": "Cancel",
+    "done": "Receipt attached"
+  },
+  "surface": {
+    "loading": "Loading",
+    "queued": "Waiting for another plugin view to free up",
+    "retry": "Retry",
+    "discard": "Discard unsaved changes?",
+    "discardOk": "Discard",
+    "invalid": "Enter a valid number",
+    "locked": "Result unknown. Check your ledger before submitting again",
+    "source": "From plugin {name} ({id})",
+    "failed": "This plugin view failed",
+    "noCapacity": "Close or save another plugin view first",
+    "suspended": "Plugin kept failing and is off for this visit",
+    "hung": "Plugin stopped responding and was stopped",
+    "flood": "Plugin sent too many messages and was stopped",
+    "stopped": "Plugin is turned off",
+    "submitTimeout": "The plugin did not update in time. Nothing was submitted, try again",
+    "submitChanged": "Amounts changed. Check them and press again",
+    "reloadFailed": "Refresh failed. Showing earlier content",
+    "handlerFailed": "The action did not finish"
+  }
+}

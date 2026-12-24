@@ -155,5 +155,32 @@ export const MIGRATIONS: Array<{ name: string; statements: string[] }> = [
     "statements": [
       "-- 扫码连接 App 的一次性配对码（docs/sync-api.md「扫码配对」）：\n-- 至多一个码（id 固定为 1，新码覆盖旧码），只存 SHA-256，5 分钟过期，只能兑换一次。\n-- 兑换后保留这一行并记下换出的令牌（token_id、token_name），网页凭配对码查询结果，直到生成下一个码\nCREATE TABLE sync_pair (\n  id INTEGER PRIMARY KEY CHECK (id = 1),\n  hash TEXT NOT NULL,\n  expires_at INTEGER NOT NULL,\n  token_id TEXT,\n  token_name TEXT\n);\n"
     ]
+  },
+  {
+    "name": "0015_file_receipt_group.sql",
+    "statements": [
+      "-- 打包收款「一图多绑」：同一次上传挂到多笔收款的几条 files 行共享一个 receipt_group，重复凭证提示把它们算作同一个逻辑凭证。\n-- 只加一列，不加索引（查询按 sha256 找行）与触发器；旧版不认识这一列时照常读写（新列缺省为 NULL）。\nALTER TABLE files ADD COLUMN receipt_group TEXT;\n"
+    ]
+  }
+];
+export const PLUGIN_MIGRATIONS: Array<{ name: string; statements: string[] }> = [
+  {
+    "name": "0001_init.sql",
+    "statements": [
+      "-- 插件表（ARCHITECTURE.md「插件」）：不在 worker/migrations 里，wrangler 与启动迁移都不建；第一次安装插件（或恢复带插件的备份）时\n-- 由 worker/plugins/schema.ts 与那次写入同一个事务建好。从没装过插件的库里一张插件表都没有。\n-- 不改核心表、不加触发器；版本号、当前主题与市场缓存存核心 kv 的 plugins:* 键。\n\n-- 已装插件：配置、授权、上一版本快照（一键回滚）与集合记录的用量账本，一个插件一行。\n-- etag 是随机版本戳：安装、升级、回滚、启停、改配置或授权、恢复备份都换新；凡是先读后写的操作都在同一事务里核对它没变\nCREATE TABLE plugins (\n  id TEXT PRIMARY KEY NOT NULL,\n  etag TEXT NOT NULL,\n  version TEXT NOT NULL,\n  tier INTEGER NOT NULL,\n  status TEXT NOT NULL DEFAULT 'enabled',\n  manifest TEXT NOT NULL,\n  source_type TEXT NOT NULL,\n  source_ref TEXT,\n  source_config TEXT,\n  user_config TEXT,\n  granted_caps TEXT NOT NULL,\n  installed_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL,\n  last_error TEXT,\n  previous TEXT,\n  record_rows INTEGER NOT NULL DEFAULT 0 CHECK (record_rows >= 0),\n  record_bytes INTEGER NOT NULL DEFAULT 0 CHECK (record_bytes >= 0),\n  writes_day TEXT NOT NULL DEFAULT '',\n  writes_today INTEGER NOT NULL DEFAULT 0 CHECK (writes_today >= 0)\n)",
+      "-- 插件自己的数据。kind：kv（collection 为空串，record_id 是键）、entity（挂在核心记录上，collection 是实体类型）、record（集合记录）。\n-- plugin_guard_* 是整批回滚的守卫：条件不成立时向这里插入一行 kind = '!…'，具名约束失败让同一事务的写入全部撤销，这种行永远存不下来。\nCREATE TABLE plugin_data (\n  plugin_id TEXT NOT NULL,\n  kind TEXT NOT NULL,\n  collection TEXT NOT NULL,\n  record_id TEXT NOT NULL,\n  version INTEGER NOT NULL DEFAULT 1,\n  schema_ver INTEGER NOT NULL DEFAULT 1,\n  data TEXT NOT NULL,\n  size INTEGER NOT NULL,\n  idx1 TEXT,\n  idx2 TEXT,\n  idx3 TEXT,\n  deleted_at TEXT,\n  created_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL,\n  PRIMARY KEY (plugin_id, kind, collection, record_id),\n  CONSTRAINT plugin_guard_cas CHECK (kind <> '!cas'),\n  CONSTRAINT plugin_guard_quota CHECK (kind <> '!quota'),\n  CONSTRAINT plugin_guard_rate CHECK (kind <> '!rate'),\n  CONSTRAINT plugin_guard_live CHECK (kind <> '!live'),\n  CHECK (kind IN ('kv', 'entity', 'record')),\n  CHECK (version >= 1 AND schema_ver >= 1 AND size BETWEEN 0 AND 65536)\n)",
+      "CREATE INDEX plugin_data_updated ON plugin_data(plugin_id, collection, updated_at DESC, record_id DESC) WHERE kind = 'record'",
+      "CREATE INDEX plugin_data_idx1 ON plugin_data(plugin_id, collection, idx1, record_id) WHERE deleted_at IS NULL AND idx1 IS NOT NULL",
+      "CREATE INDEX plugin_data_idx2 ON plugin_data(plugin_id, collection, idx2, updated_at DESC, record_id DESC) WHERE deleted_at IS NULL AND idx2 IS NOT NULL",
+      "CREATE INDEX plugin_data_idx3 ON plugin_data(plugin_id, collection, idx3, updated_at DESC, record_id DESC) WHERE deleted_at IS NULL AND idx3 IS NOT NULL",
+      "CREATE INDEX plugin_data_entity ON plugin_data(collection, record_id) WHERE kind = 'entity'",
+      "CREATE INDEX plugin_data_deleted ON plugin_data(deleted_at) WHERE deleted_at IS NOT NULL",
+      "-- 只写不回显：接口只返回「已设置」，明文备份不含这张表，所以不与其他数据合表\nCREATE TABLE plugin_secrets (\n  plugin_id TEXT NOT NULL,\n  key TEXT NOT NULL,\n  value TEXT NOT NULL,\n  updated_at TEXT NOT NULL,\n  PRIMARY KEY (plugin_id, key)\n)",
+      "-- 没有对象存储时的资源内容，按哈希寻址；路径与哈希在清单里\nCREATE TABLE plugin_blobs (\n  sha256 TEXT PRIMARY KEY NOT NULL,\n  content TEXT NOT NULL,\n  size INTEGER NOT NULL CHECK (size >= 0),\n  created_at TEXT NOT NULL\n)",
+      "-- 提案票据：一次性，用过或过期即作废\nCREATE TABLE plugin_proposals (\n  id TEXT PRIMARY KEY NOT NULL,\n  plugin_id TEXT NOT NULL,\n  action TEXT NOT NULL,\n  payload_hash TEXT NOT NULL,\n  payload TEXT NOT NULL,\n  expires_at TEXT NOT NULL,\n  used_at TEXT,\n  created_at TEXT NOT NULL\n)",
+      "-- 待投递给 Tier 3 远端的事件：失败重试，投递成功即删\nCREATE TABLE plugin_outbox (\n  id TEXT PRIMARY KEY NOT NULL,\n  plugin_id TEXT NOT NULL,\n  event_type TEXT NOT NULL,\n  payload TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'pending',\n  attempts INTEGER NOT NULL DEFAULT 0,\n  next_at TEXT NOT NULL,\n  last_error TEXT,\n  created_at TEXT NOT NULL,\n  updated_at TEXT NOT NULL\n)",
+      "CREATE INDEX plugin_outbox_due ON plugin_outbox(plugin_id, status, next_at)",
+      "-- 公开页插件卡片的静态快照：绑定脱敏数据、公开页配置、插件清单的哈希与所有者当天日期，任一变化即不再下发\nCREATE TABLE plugin_public_snapshots (\n  plugin_id TEXT NOT NULL,\n  card_id TEXT NOT NULL,\n  mask_hash TEXT NOT NULL,\n  page_hash TEXT NOT NULL,\n  manifest_hash TEXT NOT NULL,\n  owner_day TEXT NOT NULL,\n  spec TEXT NOT NULL,\n  updated_at TEXT NOT NULL,\n  PRIMARY KEY (plugin_id, card_id)\n)"
+    ]
   }
 ];

@@ -1,0 +1,351 @@
+{
+  "title": "Eklentiler",
+  "back": "Ayarlara dön",
+  "browse": "Eklentilere göz at",
+  "origin": {
+    "official": "Resmi",
+    "thirdParty": "Üçüncü taraf"
+  },
+  "tab": {
+    "browse": "Göz at",
+    "installed": "Yüklü",
+    "installedCount": "Yüklü ({count})"
+  },
+  "market": {
+    "all": "Tümü",
+    "official": "Resmi eklentiler",
+    "thirdParty": "Üçüncü taraf eklentiler",
+    "installed": "Yüklü",
+    "desc": {
+      "nordTheme": "Kutup mavisi tonlarında açık ve koyu tema",
+      "monthlyBudgetCard": "Aboneliklerin aylık bütçenin ne kadarını kullandığını gösterir",
+      "barkWebhook": "Bark ile hatırlatmaları iPhone'a gönderir",
+      "bankCsvImporter": "Banka ekstresi CSV'sini aboneliklere dönüştürür",
+      "fxProviderAdapter": "Döviz kurlarını harici bir sağlayıcıdan eşitler",
+      "carpoolBundle": "Paylaşımlı planları paketleyin, fiyatı bölün ve tek seferde tahsil edin",
+      "carpoolCalendar": "Paylaşımlı planlarda alınan ve bekleyen ödemelerin takvimi"
+    },
+    "github": "GitHub topluluğu",
+    "unreviewed": "İncelenmedi",
+    "search": "Ara",
+    "stale": "Çevrimdışı kopya",
+    "revoked": "İptal edildi",
+    "updateTo": "{version} sürümüne güncelle",
+    "officialBy": "Calends resmi",
+    "registry": "Üçüncü taraf katalog",
+    "quickPrompt": "Ne kuracağınızı biliyor musunuz?",
+    "empty": "Eşleşen eklenti yok",
+    "stars": "{count} yıldız",
+    "category": "Kategori"
+  },
+  "cat": {
+    "appearance": "Görünüm",
+    "views": "Kartlar ve sayfalar",
+    "notify": "Bildirimler",
+    "data": "İçe aktarma ve kur"
+  },
+  "kind": {
+    "theme": "Tema",
+    "card": "Kart",
+    "notify": "Bildirim",
+    "fx": "Kur",
+    "import": "İçe aktar",
+    "github": "GitHub",
+    "page": "Sayfa"
+  },
+  "registry": {
+    "custom": "Özel dizin",
+    "load": "Yükle",
+    "url": "Dizin adresi",
+    "key": "Ed25519 açık anahtarı",
+    "community": "Topluluk dizinini yükle",
+    "empty": "Bu dizinde eklenti yok"
+  },
+  "installed": {
+    "empty": "Yüklü eklenti yok"
+  },
+  "tier": "Seviye {tier}",
+  "enabled": "Eklenti açıldı",
+  "disabled": "Eklenti kapatıldı",
+  "uninstall": "Kaldır",
+  "uninstallConfirm": "Kaldırmayı onayla",
+  "uninstalled": "Eklenti kaldırıldı",
+  "card": {
+    "source": "Kaynak: {name}",
+    "failed": "Bu kart hesaplanamadı",
+    "unsupported": "Bu tarayıcı eklenti kartlarını güvenli şekilde çalıştıramıyor",
+    "badge": "Eklenti"
+  },
+  "cap": {
+    "data": "Okur",
+    "writes": "Yazar",
+    "contexts": "Çalıştığı yer",
+    "egress": "Gönderdiği yer",
+    "none": "Yok",
+    "ownAddress": "Girdiğiniz adres",
+    "title": "İzinler",
+    "scope": {
+      "overviewSummary": "Genel özet",
+      "subscriptionsSummary": "Abonelikler",
+      "subscriptionsCharges": "Ödeme geçmişi",
+      "methodsSummary": "Ödeme yöntemleri",
+      "fxRates": "Döviz kurları",
+      "publicProjected": "Herkese açık sayfa verisi",
+      "peopleSummary": "Üyeler",
+      "shareSummary": "Paylaşım özeti",
+      "shareCollections": "Paylaşım tahsilatları",
+      "pluginKv": "Eklenti anahtar-değer deposu",
+      "pluginEntity": "Abonelik alanları",
+      "pluginRecords": "Eklenti kayıtları",
+      "proposalWrite": "Kayıt önerileri",
+      "app": "Uygulama içinde",
+      "public": "Herkese açık sayfa",
+      "cron": "Zamanlanmış görevler"
+    }
+  },
+  "config": {
+    "title": "Yapılandırma",
+    "saved": "Yapılandırma kaydedildi",
+    "secretSet": "Kaydedildi",
+    "sheetTitle": "{name} yapılandır",
+    "enterValue": "Değer girin"
+  },
+  "field": {
+    "author": "Yazar",
+    "enabled": "Açık",
+    "invalid": "Geçersiz değer",
+    "none": "Yok",
+    "tier": "Seviye",
+    "version": "Sürüm",
+    "source": "Kaynak"
+  },
+  "install": {
+    "section": "Yükle",
+    "file": "Dosyadan yükle",
+    "paste": "Eklenti JSON yapıştır",
+    "next": "İzinleri incele",
+    "title": "{name} yükle",
+    "upgradeTitle": "{name} güncelle",
+    "confirm": "Yükle",
+    "upgrade": "Güncelle",
+    "done": "Eklenti yüklendi",
+    "upgraded": "Eklenti güncellendi",
+    "sourceChanged": "Kaynak değişiyor: olay iletimi ve MCP erişimi kapanır, kayıtlı gizli değerler silinir",
+    "badJson": "Geçerli bir eklenti dosyası değil",
+    "sheetTitle": "Eklenti yükle",
+    "upgradeSheetTitle": "Eklentiyi güncelle"
+  },
+  "risk": {
+    "high": "Yüksek risk",
+    "low": "Düşük risk",
+    "reason": {
+      "executable-data-read": "Kayıt verilerini okuyabilen kod çalıştırır",
+      "data-read-with-egress": "Veri okuyup dışarı istek gönderebilir",
+      "webhook-fixed-destination": "Hatırlatmaları sabit bir sunucuya gönderir",
+      "proposal-write": "Deftere değişiklik önerebilir, her biri onayınızı gerektirir",
+      "remote-hooks": "Verileri eklentinin kendi sunucusuna gönderir",
+      "member-pii-read": "Üye adlarını ve tahsilat durumunu okuyabilir",
+      "mcp-records-read": "Yapay zekâ asistanlarının kayıtlarını okumasına izin verir",
+      "mcp-tools": "İzin verirseniz yapay zekâ asistanları işlemleriyle defterinizi değiştirebilir"
+    }
+  },
+  "upgrade": {
+    "expanded": "Bu sürüm {from} sürümünden daha fazla izin istiyor"
+  },
+  "safe": {
+    "on": "Güvenli mod: bu oturumda eklentiler kapalı",
+    "exit": "Güvenli moddan çık"
+  },
+  "theme": {
+    "title": "Tema",
+    "default": "Varsayılan",
+    "saved": "Tema güncellendi"
+  },
+  "status": {
+    "enabled": "Açık",
+    "disabled": "Kapalı",
+    "missing_assets": "Dosyalar eksik, yeniden yükleyin",
+    "error": "Hata",
+    "unsupported": "Bu Calends sürümünde desteklenmiyor"
+  },
+  "webhook": {
+    "test": "Test gönder",
+    "sent": "Test gönderildi",
+    "failed": "Test başarısız"
+  },
+  "nav": {
+    "section": "Eklentiler"
+  },
+  "page": {
+    "readsData": "Defter verilerini okur"
+  },
+  "proposal": {
+    "title": "Değişikliği incele",
+    "reject": "Reddet",
+    "confirm": "Onayla",
+    "target": "Abonelik",
+    "new": "Yeni",
+    "removed": "Kaldırılan: {count}",
+    "settledPast": "Kaydedilen geçmiş ödemeler",
+    "action": {
+      "create_subscription": "Abonelik ekle",
+      "update_subscription": "Aboneliği düzenle",
+      "record_payment": "Ödeme kaydet",
+      "record_receivable": "Alacak kaydet",
+      "set_share": "Paylaşımı ayarla",
+      "save_share_member": "Üyeyi kaydet"
+    },
+    "field": {
+      "name": "Ad",
+      "price": "Fiyat",
+      "currency": "Para birimi",
+      "cycle": "Faturalama döngüsü",
+      "start": "Başlangıç tarihi",
+      "status": "Durum",
+      "category": "Kategori",
+      "methodId": "Ödeme yöntemi",
+      "notes": "Notlar",
+      "tags": "Etiketler",
+      "url": "Web sitesi",
+      "payments": "Ödemeler",
+      "phases": "Plan geçmişi",
+      "share": "Paylaşım",
+      "billingStart": "Ücretlendirme başlangıcı",
+      "settledBefore": "Öncesi ödenmiş"
+    },
+    "batchCount": "{count} adım",
+    "createdPeople": "Listenize eklenecek kişiler",
+    "share": {
+      "role": "Paylaşım rolü",
+      "roleOwner": "Ben düzenliyorum",
+      "roleMember": "Katıldım",
+      "seats": "Koltuk",
+      "since": "Paylaşım başlangıcı",
+      "collectFrom": "Tahsilat referans tarihi",
+      "rule": "Plan ücreti",
+      "ruleFee": "Plan ücretini izler",
+      "customFee": "Özel ücret",
+      "memberAdded": "Yeni üye: {name}",
+      "memberFee": "Ücret değişikliği: {name}",
+      "memberRule": "Ücret kuralı: {name}",
+      "memberPerson": "Bağlı kişi: {name}",
+      "receipt": "Tahsilat: {name}",
+      "waiver": "Muafiyet: {name}",
+      "waiverCount": "Muaf dönem: {count}",
+      "exempt": "Yer tutar, ödeme yapmaz",
+      "joined": "{date} tarihinde katılır",
+      "from": "{date} tarihinden itibaren",
+      "date": "Tarih: {date}",
+      "first": {
+        "prorate": "İlk dönem kıst",
+        "full": "İlk dönem tam ücret",
+        "free": "İlk dönem ücretsiz"
+      },
+      "firstAmount": "İlk dönem: {amount}",
+      "opening": "Kayıttan önce ödenmiş: {count} dönem",
+      "periods": "Kapsar: {list}"
+    },
+    "on": "Açık",
+    "off": "Kapalı"
+  },
+  "remote": {
+    "title": "Uzak",
+    "signingSecret": "İmza anahtarı",
+    "fx": "Döviz kurları",
+    "fxSync": "Şimdi eşitle",
+    "fxRollback": "Eklenti kurlarını kaldır",
+    "fxSynced": "Döviz kurları eşitlendi",
+    "fxRolledBack": "Eklenti kurları kaldırıldı",
+    "fxSkipped": "Yeni kur kaydedilmedi"
+  },
+  "outbox": {
+    "title": "Olay iletimi",
+    "on": "Olay iletimi açık",
+    "off": "Olay iletimi kapalı",
+    "dead": "Başarısız iletim: {count}",
+    "retry": "Tekrar dene",
+    "clear": "Temizle",
+    "retried": "Yeniden sıraya alındı",
+    "cleared": "Temizlendi"
+  },
+  "github": {
+    "install": "GitHub'dan yükle",
+    "ref": "Depo"
+  },
+  "rollback": {
+    "to": "{version} sürümüne geri dön",
+    "title": "{name} geri al",
+    "action": "Geri al",
+    "done": "{version} sürümüne geri alındı",
+    "assetsMissing": "Önceki sürümün dosyaları eksik",
+    "sourceChanged": "Önceki sürüm başka bir kaynaktan; olay iletimi ve MCP erişimi kapanacak",
+    "schemaNewer": "{collection} içinde önceki sürümden yeni kayıtlar var"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "MCP okuma erişimi",
+    "writeToken": "Yazma tokenlarına izin ver",
+    "tools": "Yapay zekânın işlem yapmasına izin ver"
+  },
+  "detail": {
+    "what": "Ne yapar",
+    "when": "Ne zaman kullanılır",
+    "type": "Tür",
+    "risk": "Risk",
+    "officialNote": "Calends tarafından bakımı yapılır ve denetlenir.",
+    "thirdPartyNote": "Üçüncü taraf eklentiler yalıtılmış korumalı alanda çalışır. Yüklemeden önce izinleri inceleyin.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Açık ve koyu temalara Nord kutup mavisi renk paletini uygular.",
+        "what2": "Komut dosyası, veri erişimi veya ağ isteği içermeyen saf stil paketidir.",
+        "when1": "Varsayılan tek renkli görünüm yerine daha serin ve göz yormayan renkler istediğinizde.",
+        "when2": "Yüklenince hemen uygulanır ve tek tıkla varsayılana dönülebilir."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Genel Bakış sayfasına aylık harcama, kalan pay ve kullanım yüzdesini gösteren bütçe kartı ekler.",
+        "what2": "Herkese açık sayfa açıksa takip edilen abonelik sayısını da gösterebilir.",
+        "when1": "Aylık abonelik harcamanıza üst sınır koyup tek bakışta takip etmek istediğinizde.",
+        "when2": "Yükledikten sonra ayarlardan bütçe tutarını (varsayılan 100) dilediğiniz gibi değiştirebilirsiniz."
+      },
+      "carpoolBundle": {
+        "what1": "Birden çok paylaşımlı aboneliği tek fiyatlı bir pakette toplar ve fiyatı maliyete göre ya da elle aboneliklere böler.",
+        "what2": "Onayınızdan sonra üye ekler ve ödemeyi her aboneliğe kaydeder; tek bir dekont hepsine bağlanabilir.",
+        "when1": "Bir kişi size birkaç paylaşımlı hizmeti birlikte ödediğinde, örneğin aile medya paketi.",
+        "when2": "Paylaşılan sayfasında Planlar ile Kişiler arasındadır; özet kartı kalan alacağı gösterir."
+      },
+      "carpoolCalendar": {
+        "what1": "Paylaşılan sayfasında Kartlar ve Liste yanına Takvim görünümü ekler; alınan ve bekleyen ödemeleri ay ay gösterir.",
+        "what2": "Bekleyen ödemeyi onaydan sonra tek dokunuşla kaydeder, eksik dekontu sonradan eklemenizi sağlar.",
+        "when1": "Bu ay kimin hangi gün ödediğini ve kimin geciktiğini görmek istediğinizde.",
+        "when2": "Ödeme hatırlatmadan önce ya da ay sonunda dekontları kontrol ederken."
+      }
+    }
+  },
+  "attach": {
+    "title": "Makbuz ekle",
+    "choose": "Dosya seç",
+    "confirm": "Ekle",
+    "cancel": "İptal",
+    "done": "Makbuz eklendi"
+  },
+  "surface": {
+    "loading": "Yükleniyor",
+    "queued": "Başka bir eklenti görünümünün boşalması bekleniyor",
+    "retry": "Yeniden dene",
+    "discard": "Kaydedilmemiş değişiklikler silinsin mi?",
+    "discardOk": "Sil",
+    "invalid": "Geçerli bir sayı girin",
+    "locked": "Sonuç bilinmiyor. Yeniden göndermeden önce defterinizi kontrol edin",
+    "source": "{name} eklentisi ({id})",
+    "failed": "Eklenti görünümünde hata oluştu",
+    "noCapacity": "Önce başka bir eklenti görünümünü kapatın veya kaydedin",
+    "suspended": "Eklenti sürekli hata verdi ve bu ziyaret için kapatıldı",
+    "hung": "Eklenti yanıt vermediği için durduruldu",
+    "flood": "Eklenti çok fazla ileti gönderdiği için durduruldu",
+    "stopped": "Eklenti kapalı",
+    "submitTimeout": "Eklenti zamanında güncellenmedi. Hiçbir şey gönderilmedi, yeniden deneyin",
+    "submitChanged": "Tutarlar değişti. Kontrol edip tekrar basın",
+    "reloadFailed": "Yenilenemedi. Önceki içerik gösteriliyor",
+    "handlerFailed": "İşlem tamamlanmadı"
+  }
+}

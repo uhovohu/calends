@@ -37,6 +37,11 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** 非组件代码（插件会话）跟踪登录状态 */
+export function onStoreChange(listener: () => void): () => void {
+  return subscribe(listener);
+}
+
 /** 组件里读整个 store：每次 set() 换新对象，订阅者随之重渲染 */
 export function useStore(): Store {
   return useSyncExternalStore(subscribe, () => store);
@@ -143,8 +148,13 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       await clearLocalSession();
       throw Object.assign(new Error(t('ui.error.loginRequired')), { status: res.status });
     }
-    const body = (await readBody(res)) as T & { error?: string; code?: string };
-    if (!res.ok) throw Object.assign(new Error(body.error ?? t('ui.error.requestFailed', { status: res.status })), { code: body.code, status: res.status });
+    const body = (await readBody(res)) as T & { error?: string; code?: string; fieldErrors?: unknown };
+    if (!res.ok)
+      throw Object.assign(
+        new Error(body.error ?? t('ui.error.requestFailed', { status: res.status })),
+        { code: body.code, status: res.status },
+        Array.isArray(body.fieldErrors) ? { fieldErrors: body.fieldErrors } : {},
+      );
     if (writing) acknowledgeWrite(res);
     return body;
   } finally {
@@ -317,6 +327,36 @@ export function refresh(): Promise<void> {
       resumeSync();
     });
   return checking;
+}
+
+/**
+ * 立刻拉一次最新账本、不走 CHECK_THROTTLE 节流：插件提案刚确认写入后用，调用方 await 它再把结果交给插件，
+ * 插件紧接着读数据或挂凭证时拿到的就是写入后的快照。只读模式与离线时什么都不做；拉取失败保留当前数据。
+ * 返回是否真的换上了最新账本：拿不到不能当作已同步。
+ */
+export async function refreshNow(): Promise<boolean> {
+  if (!store.state || store.state.readonly) return false;
+  if (checking) await checking.catch(() => undefined);
+  try {
+    const state = await freshState();
+    if (state) {
+      lastCheck = Date.now();
+      replaceSyncedState(state);
+      set({ phase: 'ready', error: undefined });
+      return true;
+    }
+    checkAgain = true;
+  } catch {
+    /* 离线或登录过期：保留现有数据，api 已处理 401 */
+  } finally {
+    resumeSync();
+  }
+  return false;
+}
+
+/** 同步读 store 里最新的账本（可能比组件渲染时拿到的 props 新）；还没加载时为 undefined */
+export function currentState(): AppState | undefined {
+  return store.state;
 }
 
 if (typeof document !== 'undefined') {

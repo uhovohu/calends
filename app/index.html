@@ -27,6 +27,44 @@
         t = localStorage.getItem('ledger:theme');
       } catch (e) {}
       document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      // 插件主题包：绘制前套上本机镜像的颜色令牌，换肤不闪烁；安全模式（?safe=1）与公开页跳过
+      try {
+        if (!/(?:^|[?&])safe=1(?:&|$)/.test(location.search) && !/\/public\/?$/.test(location.pathname)) {
+          var p = JSON.parse(localStorage.getItem('ledger:plugin-theme') || 'null');
+          var v = p && p[document.documentElement.dataset.theme];
+          if (v && typeof v === 'object')
+            for (var k in v)
+              if (/^--[a-z0-9-]{1,32}$/.test(k) && typeof v[k] === 'string' && /^(#[0-9a-fA-F]{3,8}|rgba?\([0-9., ]{5,40}\))$/.test(v[k]))
+                document.documentElement.style.setProperty(k, v[k]);
+        }
+      } catch (e) {}
+      // 刚部署完的几分钟里，新脚本可能还没同步到就近节点：画面出来前有任何一块没加载成功，就隔几秒重载，最多 5 次，不停在空白页（画面出来后由 main.tsx 清零）
+      var retrying = false;
+      function retryBoot() {
+        if (retrying) return;
+        try {
+          var app = document.getElementById('app');
+          if (app && app.childElementCount) return;
+          var n = Number(sessionStorage.getItem('ledger:boot-retry')) || 0;
+          if (n >= 5 || !navigator.onLine) return;
+          sessionStorage.setItem('ledger:boot-retry', n + 1);
+          retrying = true;
+          setTimeout(
+            function () {
+              location.reload();
+            },
+            1000 * (n + 1),
+          );
+        } catch (e) {}
+      }
+      addEventListener(
+        'error',
+        function (e) {
+          if (e.target && e.target.tagName === 'SCRIPT') retryBoot();
+        },
+        true,
+      );
+      addEventListener('unhandledrejection', retryBoot);
     </script>
   </head>
   <body>

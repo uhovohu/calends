@@ -32,6 +32,16 @@ async function fixture(t) {
 
 const b64url = (bytes) => Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+test('/assets/ 下找不到的文件回 404，不把首页当脚本返回；页面路由照常回首页', async (t) => {
+  const { call } = await fixture(t);
+  const missing = await call('/assets/index-gone.js');
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get('cache-control'), 'no-store');
+  assert.equal((await call('/list')).status, 200);
+  const js = { fetch: async () => new Response('ok()', { headers: { 'content-type': 'text/javascript' } }) };
+  assert.equal((await call('/assets/index-here.js', {}, { ASSETS: js })).status, 200);
+});
+
 test('同步令牌经助手 apply 不能改公开页、通知渠道和偏好', async (t) => {
   const { env, call } = await fixture(t);
   const { token } = await createSyncToken(env, 'Fictional phone');
@@ -52,14 +62,19 @@ test('同步令牌经助手 apply 不能改公开页、通知渠道和偏好', a
 test('页面带同源嵌入限制，接口响应不受影响', async (t) => {
   const { call } = await fixture(t);
   const page = await call('/oauth/authorize');
-  assert.equal(page.headers.get('content-security-policy'), "frame-ancestors 'self'");
+  assert.equal(page.headers.get('content-security-policy'), "frame-ancestors 'self'; frame-src 'self'");
   assert.equal(page.headers.get('x-frame-options'), 'SAMEORIGIN');
+  // 全站内容安全策略其余指令仍以 Report-Only 试运行：强制策略只有 frame-ancestors 与 frame-src（子帧只能是同源的插件引导页）
+  const report = page.headers.get('content-security-policy-report-only') ?? '';
+  for (const part of ["script-src 'self' 'sha256-", "'wasm-unsafe-eval'", "object-src 'none'", "base-uri 'self'", 'https://fonts.googleapis.com'])
+    assert.ok(report.includes(part), part);
   const api = await call('/api/sync/v1/hello');
   assert.equal(api.headers.get('x-frame-options'), null);
+  assert.equal(api.headers.get('content-security-policy-report-only'), null);
   // 只让部分路径先跑 Worker 的 Cloudflare 部署，页面直接由静态资源返回，靠 _headers 带上同样的头
   const rules = readFileSync(new URL('../app/public/_headers', import.meta.url), 'utf8');
   assert.match(rules, /^\/\*$/m);
-  assert.match(rules, /Content-Security-Policy: frame-ancestors 'self'/);
+  assert.match(rules, /Content-Security-Policy: frame-ancestors 'self'; frame-src 'self'$/m);
   assert.match(rules, /X-Frame-Options: SAMEORIGIN/);
 });
 

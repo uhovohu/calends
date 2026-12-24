@@ -1,0 +1,351 @@
+{
+  "title": "Plugin",
+  "back": "Kembali ke pengaturan",
+  "browse": "Jelajahi plugin",
+  "origin": {
+    "official": "Resmi",
+    "thirdParty": "Pihak ketiga"
+  },
+  "tab": {
+    "browse": "Jelajahi",
+    "installed": "Terpasang",
+    "installedCount": "Terpasang ({count})"
+  },
+  "market": {
+    "all": "Semua",
+    "official": "Plugin resmi",
+    "thirdParty": "Plugin pihak ketiga",
+    "installed": "Terpasang",
+    "desc": {
+      "nordTheme": "Tema arktik bernuansa biru, terang dan gelap",
+      "monthlyBudgetCard": "Menampilkan porsi anggaran bulanan yang dipakai langganan",
+      "barkWebhook": "Kirim pengingat ke iPhone lewat Bark",
+      "bankCsvImporter": "Ubah CSV mutasi bank menjadi langganan",
+      "fxProviderAdapter": "Sinkronkan kurs dari penyedia eksternal",
+      "carpoolBundle": "Gabungkan paket bersama, bagi harga, dan tagih sekaligus",
+      "carpoolCalendar": "Kalender pembayaran paket bersama yang diterima dan jatuh tempo"
+    },
+    "github": "Komunitas GitHub",
+    "unreviewed": "Belum ditinjau",
+    "search": "Cari",
+    "stale": "Salinan offline",
+    "revoked": "Dicabut",
+    "updateTo": "Perbarui ke {version}",
+    "officialBy": "Resmi Calends",
+    "registry": "Katalog pihak ketiga",
+    "quickPrompt": "Sudah tahu yang mau dipasang?",
+    "empty": "Tidak ada plugin yang cocok",
+    "stars": "{count} bintang",
+    "category": "Kategori"
+  },
+  "cat": {
+    "appearance": "Tampilan",
+    "views": "Kartu & halaman",
+    "notify": "Notifikasi",
+    "data": "Impor & kurs"
+  },
+  "kind": {
+    "theme": "Tema",
+    "card": "Kartu",
+    "notify": "Notifikasi",
+    "fx": "Kurs",
+    "import": "Impor",
+    "github": "GitHub",
+    "page": "Halaman"
+  },
+  "registry": {
+    "custom": "Registri khusus",
+    "load": "Muat",
+    "url": "URL registri",
+    "key": "Kunci publik Ed25519",
+    "community": "Muat registri komunitas",
+    "empty": "Tidak ada plugin di registri ini"
+  },
+  "installed": {
+    "empty": "Belum ada plugin terpasang"
+  },
+  "tier": "Tingkat {tier}",
+  "enabled": "Plugin diaktifkan",
+  "disabled": "Plugin dinonaktifkan",
+  "uninstall": "Copot",
+  "uninstallConfirm": "Konfirmasi copot",
+  "uninstalled": "Plugin dicopot",
+  "card": {
+    "source": "Dari {name}",
+    "failed": "Kartu ini tidak bisa dihitung",
+    "unsupported": "Browser ini tidak dapat menjalankan kartu plugin dengan aman",
+    "badge": "Plugin"
+  },
+  "cap": {
+    "data": "Membaca",
+    "writes": "Menulis",
+    "contexts": "Berjalan di",
+    "egress": "Mengirim ke",
+    "none": "Tidak ada",
+    "ownAddress": "Alamat yang Anda masukkan",
+    "title": "Izin",
+    "scope": {
+      "overviewSummary": "Ringkasan ikhtisar",
+      "subscriptionsSummary": "Langganan",
+      "subscriptionsCharges": "Riwayat tagihan",
+      "methodsSummary": "Metode pembayaran",
+      "fxRates": "Kurs mata uang",
+      "publicProjected": "Data halaman publik",
+      "peopleSummary": "Anggota",
+      "shareSummary": "Ringkasan patungan",
+      "shareCollections": "Rincian tagihan patungan",
+      "pluginKv": "Penyimpanan nilai plugin",
+      "pluginEntity": "Kolom tambahan langganan",
+      "pluginRecords": "Catatan plugin",
+      "proposalWrite": "Usulan perubahan buku",
+      "app": "Di aplikasi",
+      "public": "Halaman publik",
+      "cron": "Tugas terjadwal"
+    }
+  },
+  "config": {
+    "title": "Konfigurasi",
+    "saved": "Konfigurasi disimpan",
+    "secretSet": "Tersimpan",
+    "sheetTitle": "Atur {name}",
+    "enterValue": "Masukkan nilai"
+  },
+  "field": {
+    "author": "Pembuat",
+    "enabled": "Aktif",
+    "invalid": "Nilai tidak valid",
+    "none": "Tidak ada",
+    "tier": "Tingkat",
+    "version": "Versi",
+    "source": "Sumber"
+  },
+  "install": {
+    "section": "Pasang",
+    "file": "Pasang dari file",
+    "paste": "Tempel JSON plugin",
+    "next": "Tinjau izin",
+    "title": "Pasang {name}",
+    "upgradeTitle": "Perbarui {name}",
+    "confirm": "Pasang",
+    "upgrade": "Perbarui",
+    "done": "Plugin terpasang",
+    "upgraded": "Plugin diperbarui",
+    "sourceChanged": "Sumber berubah: pengiriman peristiwa dan akses MCP dimatikan, rahasia tersimpan dihapus",
+    "badJson": "Bukan file plugin yang valid",
+    "sheetTitle": "Pasang plugin",
+    "upgradeSheetTitle": "Perbarui plugin"
+  },
+  "risk": {
+    "high": "Risiko tinggi",
+    "low": "Risiko rendah",
+    "reason": {
+      "executable-data-read": "Menjalankan kode yang bisa membaca data buku",
+      "data-read-with-egress": "Bisa membaca data dan mengirim permintaan keluar",
+      "webhook-fixed-destination": "Mengirim pengingat ke server tetap",
+      "proposal-write": "Dapat mengusulkan perubahan buku besar, setiap usulan perlu konfirmasi Anda",
+      "remote-hooks": "Mengirim data ke server milik plugin",
+      "member-pii-read": "Dapat membaca nama anggota dan status penagihan",
+      "mcp-records-read": "Mengizinkan asisten AI membaca catatan yang disimpannya",
+      "mcp-tools": "Jika diizinkan, asisten AI dapat mengubah buku catatan Anda lewat tindakannya"
+    }
+  },
+  "upgrade": {
+    "expanded": "Versi ini meminta izin lebih banyak daripada {from}"
+  },
+  "safe": {
+    "on": "Mode aman: plugin nonaktif untuk sesi ini",
+    "exit": "Keluar dari mode aman"
+  },
+  "theme": {
+    "title": "Tema",
+    "default": "Bawaan",
+    "saved": "Tema diperbarui"
+  },
+  "status": {
+    "enabled": "Aktif",
+    "disabled": "Nonaktif",
+    "missing_assets": "File hilang, pasang ulang",
+    "error": "Galat",
+    "unsupported": "Tidak didukung versi Calends ini"
+  },
+  "webhook": {
+    "test": "Kirim uji",
+    "sent": "Uji terkirim",
+    "failed": "Uji gagal"
+  },
+  "nav": {
+    "section": "Plugin"
+  },
+  "page": {
+    "readsData": "Membaca data buku besar"
+  },
+  "proposal": {
+    "title": "Tinjau perubahan",
+    "reject": "Tolak",
+    "confirm": "Konfirmasi",
+    "target": "Langganan",
+    "new": "Baru",
+    "removed": "Dihapus: {count}",
+    "settledPast": "Tagihan lama yang ikut dicatat",
+    "action": {
+      "create_subscription": "Tambah langganan",
+      "update_subscription": "Ubah langganan",
+      "record_payment": "Catat pembayaran",
+      "record_receivable": "Catat piutang",
+      "set_share": "Atur berbagi",
+      "save_share_member": "Simpan anggota"
+    },
+    "field": {
+      "name": "Nama",
+      "price": "Harga",
+      "currency": "Mata uang",
+      "cycle": "Siklus tagihan",
+      "start": "Tanggal mulai",
+      "status": "Status",
+      "category": "Kategori",
+      "methodId": "Metode pembayaran",
+      "notes": "Catatan",
+      "tags": "Tag",
+      "url": "Situs web",
+      "payments": "Pembayaran",
+      "phases": "Riwayat paket",
+      "share": "Berbagi",
+      "billingStart": "Awal penagihan",
+      "settledBefore": "Lunas sebelum"
+    },
+    "batchCount": "{count} langkah",
+    "createdPeople": "Orang baru di daftar Anda",
+    "share": {
+      "role": "Peran berbagi",
+      "roleOwner": "Saya penyelenggara",
+      "roleMember": "Saya bergabung",
+      "seats": "Kursi",
+      "since": "Berbagi sejak",
+      "collectFrom": "Tanggal acuan penagihan",
+      "rule": "Iuran paket",
+      "ruleFee": "Mengikuti iuran paket",
+      "customFee": "Iuran khusus",
+      "memberAdded": "Anggota baru: {name}",
+      "memberFee": "Perubahan iuran: {name}",
+      "memberRule": "Aturan iuran: {name}",
+      "memberPerson": "Orang tertaut: {name}",
+      "receipt": "Penerimaan: {name}",
+      "waiver": "Pembebasan: {name}",
+      "waiverCount": "Periode dibebaskan: {count}",
+      "exempt": "Mengisi kursi, tidak membayar",
+      "joined": "Bergabung {date}",
+      "from": "Berlaku {date}",
+      "date": "Tanggal: {date}",
+      "first": {
+        "prorate": "Periode pertama prorata",
+        "full": "Periode pertama iuran penuh",
+        "free": "Periode pertama gratis"
+      },
+      "firstAmount": "Periode pertama: {amount}",
+      "opening": "Lunas sebelum pencatatan: {count} periode",
+      "periods": "Mencakup {list}"
+    },
+    "on": "Aktif",
+    "off": "Nonaktif"
+  },
+  "remote": {
+    "title": "Jarak jauh",
+    "signingSecret": "Rahasia tanda tangan",
+    "fx": "Kurs",
+    "fxSync": "Sinkronkan sekarang",
+    "fxRollback": "Hapus kurs plugin",
+    "fxSynced": "Kurs disinkronkan",
+    "fxRolledBack": "Kurs plugin dihapus",
+    "fxSkipped": "Tidak ada kurs baru yang disimpan"
+  },
+  "outbox": {
+    "title": "Pengiriman peristiwa",
+    "on": "Pengiriman peristiwa aktif",
+    "off": "Pengiriman peristiwa nonaktif",
+    "dead": "Pengiriman gagal: {count}",
+    "retry": "Coba lagi",
+    "clear": "Kosongkan",
+    "retried": "Diantrekan lagi",
+    "cleared": "Dikosongkan"
+  },
+  "github": {
+    "install": "Pasang dari GitHub",
+    "ref": "Repositori"
+  },
+  "rollback": {
+    "to": "Kembalikan ke {version}",
+    "title": "Kembalikan {name}",
+    "action": "Kembalikan",
+    "done": "Dikembalikan ke {version}",
+    "assetsMissing": "File versi sebelumnya tidak ada",
+    "sourceChanged": "Versi sebelumnya berasal dari sumber lain; pengiriman peristiwa dan akses MCP akan dimatikan",
+    "schemaNewer": "{collection} berisi catatan yang lebih baru dari versi sebelumnya"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "Akses baca MCP",
+    "writeToken": "Izinkan token tulis",
+    "tools": "Izinkan AI menjalankan tindakan"
+  },
+  "detail": {
+    "what": "Fungsi utama",
+    "when": "Kapan digunakan",
+    "type": "Jenis",
+    "risk": "Risiko",
+    "officialNote": "Dikelola dan diaudit secara resmi oleh Calends.",
+    "thirdPartyNote": "Plugin pihak ketiga berjalan di sandbox terisolasi. Tinjau izin sebelum memasang.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Menerapkan palet biru Nord untuk mode terang maupun gelap di seluruh Calends.",
+        "what2": "Murni token tampilan tanpa skrip, tanpa akses data, dan tanpa permintaan jaringan.",
+        "when1": "Saat menginginkan warna dingin yang nyaman di mata dibanding tampilan monokrom bawaan.",
+        "when2": "Langsung aktif setelah dipasang dan mudah dikembalikan kapan saja."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Menambahkan kartu Anggaran Bulanan di Ikhtisar lengkap dengan total pengeluaran, sisa, dan persentase.",
+        "what2": "Dapat menampilkan jumlah langganan di halaman publik bila diaktifkan.",
+        "when1": "Saat ingin memasang batas pengeluaran langganan bulanan yang mudah dipantau.",
+        "when2": "Ubah nominal anggaran (bawaan 100) kapan saja melalui menu konfigurasi."
+      },
+      "carpoolBundle": {
+        "what1": "Menggabungkan beberapa langganan bersama menjadi satu bundel berharga tetap dan membaginya per langganan menurut biaya atau manual.",
+        "what2": "Menambah anggota dan mencatat pembayaran ke setiap langganan setelah Anda konfirmasi, dengan satu bukti untuk semuanya.",
+        "when1": "Saat satu orang membayar beberapa layanan bersama sekaligus, misalnya paket media keluarga.",
+        "when2": "Ada di halaman Berbagi di antara Paket dan Orang; kartu ringkasan menampilkan sisa tagihan."
+      },
+      "carpoolCalendar": {
+        "what1": "Menambahkan tampilan Kalender di samping Kartu dan Daftar pada halaman Berbagi, berisi pembayaran diterima dan jatuh tempo per bulan.",
+        "what2": "Mencatat tagihan dengan satu ketukan setelah konfirmasi dan bisa menambahkan bukti yang belum ada.",
+        "when1": "Saat ingin melihat siapa membayar kapan dan siapa yang terlambat bulan ini.",
+        "when2": "Sebelum menagih atau di akhir bulan untuk memeriksa bukti pembayaran."
+      }
+    }
+  },
+  "attach": {
+    "title": "Lampirkan bukti",
+    "choose": "Pilih berkas",
+    "confirm": "Lampirkan",
+    "cancel": "Batal",
+    "done": "Bukti dilampirkan"
+  },
+  "surface": {
+    "loading": "Memuat",
+    "queued": "Menunggu tampilan plugin lain dibebaskan",
+    "retry": "Coba lagi",
+    "discard": "Buang perubahan yang belum disimpan?",
+    "discardOk": "Buang",
+    "invalid": "Masukkan angka yang valid",
+    "locked": "Hasil tidak diketahui. Periksa buku catatan sebelum mengirim lagi",
+    "source": "Dari plugin {name} ({id})",
+    "failed": "Tampilan plugin ini gagal",
+    "noCapacity": "Tutup atau simpan tampilan plugin lain dulu",
+    "suspended": "Plugin terus gagal dan dimatikan untuk kunjungan ini",
+    "hung": "Plugin tidak merespons dan dihentikan",
+    "flood": "Plugin mengirim terlalu banyak pesan dan dihentikan",
+    "stopped": "Plugin dimatikan",
+    "submitTimeout": "Plugin tidak diperbarui tepat waktu. Tidak ada yang dikirim, coba lagi",
+    "submitChanged": "Jumlah berubah. Periksa lalu tekan lagi",
+    "reloadFailed": "Gagal memuat ulang. Menampilkan konten sebelumnya",
+    "handlerFailed": "Tindakan tidak selesai"
+  }
+}

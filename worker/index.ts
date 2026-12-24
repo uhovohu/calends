@@ -14,6 +14,7 @@ import {
 } from './cf-updater.ts';
 import { validateAvatar, validatePeopleAvatars } from '../shared/avatar.ts';
 import { normalizeBasePath, stripBase, siteUrl, withBase } from '../shared/base.ts';
+import { esc } from '../shared/format.ts';
 import { addDays, todayIn } from '../shared/billing.ts';
 import { bundleLinkError } from '../shared/bundle.ts';
 import { perkError, resaleError } from '../shared/perks.ts';
@@ -122,6 +123,11 @@ import { WriteConflict, withWriteGuard } from './write-guard.ts';
 import { t } from '../shared/i18n.ts';
 import { ensureMigrated } from './migrate.ts';
 import { HttpError, readJson } from './http.ts';
+import { applyHtmlSecurityHeaders } from './security-headers.ts';
+import { isPluginPath, pluginPreAuth, pluginRoutes } from './plugins/routes.ts';
+import { isEntityConflict, pluginsDormant, prepareEntityWrites, sweepPluginOrphans } from './plugins/store.ts';
+import { flushPluginOutbox, scheduledPluginEvents } from './plugins/outbox.ts';
+import { checkPluginUpdates } from './plugins/github.ts';
 import {
   backupWithFiles,
   decodedFileHeader,
@@ -138,6 +144,7 @@ import {
   sweepFiles,
   uploadByTicket,
   uploadFile,
+  uploadBundledReceipt,
   uploadThumb,
   zipFiles,
   type FileRow,
@@ -153,14 +160,6 @@ const json = (data: unknown, status = 200, rev?: number | Revision) =>
     },
   });
 const bad = (msg: string, status = 400) => json({ error: msg }, status);
-/** 页面不许被别的来源嵌进 iframe（防点击劫持授权确认页）；同源仍可嵌，公开页编辑器的预览靠它 */
-function noFrame(res: Response): Response {
-  if (!res.headers.get('content-type')?.includes('text/html')) return res;
-  const headers = new Headers(res.headers);
-  headers.set('content-security-policy', "frame-ancestors 'self'");
-  headers.set('x-frame-options', 'SAMEORIGIN');
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
-}
 
 function mailStatus(env: Env) {
   return env.EMAIL && env.MAIL_FROM
@@ -396,6 +395,11 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
     if (!(await getSettings(env)).publicView && !dev) return bad(t('server.notPublic'), 404);
     return json(maskForPublic(await loadState(env, false)));
   }
+  // 插件：计算沙箱引导页与公开页插件快照在登录前可用（都不含私有数据），其余插件接口照常要登录
+  if (isPluginPath(path)) {
+    const pre = await pluginPreAuth(req, env, path, dev);
+    if (pre) return pre;
+  }
   if (!authed) return bad('unauthorized', 401);
   if (path === '/api/rev' && method === 'GET') return json({ rev: await getRev(env) });
   if (path === '/api/state' && method === 'GET') return json(await loadState(env));
@@ -414,8 +418,30 @@ async function api(req: Request, env: Env, path: string): Promise<Response> {
 /** 不进守卫的写：整本恢复（本就整体覆盖）、聊天流、汇率补齐与刷新（同日期服务器胜）、测试提醒 */
 const UNGUARDED = new Set(['/api/backup', '/api/assistant/chat', '/api/fx/refresh', '/api/fx/backfill', '/api/notify/test']);
 
+/**
+ * 编辑页插件分区随订阅一起保存：请求体可带 pluginEntities（缺省 = 扩展数据保持不变，绝不清空）。
+ * 先按插件声明的 Schema 校验，不合格返回 400 且订阅也不保存；通过时得到与订阅同事务提交的行级乐观锁语句。
+ */
+async function pluginEntityStmts(env: Env, subId: string, raw: unknown): Promise<D1PreparedStatement[] | Response | undefined> {
+  if (raw === undefined || raw === null) return undefined;
+  const r = await prepareEntityWrites(env, 'subscription', subId, raw);
+  if (!r.ok) return json({ error: t('server.pluginInvalid'), code: 'invalid_plugin_data', fieldErrors: r.fieldErrors }, 400);
+  return r.stmts;
+}
+
+/** 订阅写入里的插件扩展数据冲突（别处先改了同一条扩展数据）：回 409，订阅与扩展数据都没写入 */
+async function withEntityConflict(fn: () => Promise<Response>): Promise<Response> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (isEntityConflict(e)) return json({ error: t('server.writeConflict'), code: 'write_conflict' }, 409);
+    throw e;
+  }
+}
+
 async function routes(req: Request, env: Env, path: string): Promise<Response> {
   const method = req.method;
+  if (isPluginPath(path)) return pluginRoutes(req, env, path);
 
   // 图片中转：供导出画布同源加载，以及粘贴在线图标时由后端拉取一次后转存本地
   if (path === '/api/img' && method === 'GET') {
@@ -423,6 +449,8 @@ async function routes(req: Request, env: Env, path: string): Promise<Response> {
   }
   // 文件中心：内容经登录会话读写；公开页拿不到，MCP 只能经上方的限时文件链接或文件工具
   if (path === '/api/files' && method === 'POST') return json(await uploadFile(req, env), 201);
+  // 打包收款一图多绑：同一份凭证挂到多笔收款（插件页经宿主原生选图弹窗触发，插件碰不到文件字节）
+  if (path === '/api/files/bundle-receipt' && method === 'POST') return json(await uploadBundledReceipt(req, env), 201);
   if (path === '/api/files/zip' && method === 'GET') {
     const ids = (new URL(req.url).searchParams.get('ids') ?? '').split(',').filter(Boolean);
     return zipFiles(env, ids);
@@ -605,7 +633,7 @@ async function routes(req: Request, env: Env, path: string): Promise<Response> {
     return json({ ok: true });
   }
   if (path === '/api/subscriptions/batch' && method === 'POST') {
-    const body = (await readJson(req)) as { subscriptions?: Subscription[] } | null;
+    const body = (await readJson(req)) as { subscriptions?: Subscription[]; pluginEntities?: unknown; pluginTarget?: unknown } | null;
     const records = body?.subscriptions;
     if (
       !Array.isArray(records) ||
@@ -635,15 +663,29 @@ async function routes(req: Request, env: Env, path: string): Promise<Response> {
       }
       const error = meterLinkError(subscriptions, workingSubs) ?? bundleLinkError(subscriptions, workingSubs);
       if (error) return bad(error);
-      const rev = await saveLedgerEdit(env, { subscriptions: preparedList }, [], [], expectedRev);
-      return json({ subscriptions: preparedList }, 200, rev);
+      // 插件分区的数据挂在其中一条（pluginTarget）上，与整批订阅同事务提交
+      let extra: D1PreparedStatement[] | undefined;
+      if (body?.pluginEntities != null) {
+        const target = typeof body.pluginTarget === 'string' && records.some((s) => s.id === body.pluginTarget) ? body.pluginTarget : undefined;
+        if (!target) return bad(t('mcp.error.invalidInput', { field: 'pluginTarget' }));
+        const r = await pluginEntityStmts(env, target, body.pluginEntities);
+        if (r instanceof Response) return r;
+        extra = r;
+      }
+      return withEntityConflict(async () => {
+        const rev = await saveLedgerEdit(env, { subscriptions: preparedList }, [], [], expectedRev, extra);
+        return json({ subscriptions: preparedList }, 200, rev);
+      });
     });
   }
   let m = path.match(/^\/api\/subscriptions\/([\w-]+)$/);
   if (m) {
     if (method === 'PUT') {
-      const raw = (await readJson(req)) as Subscription;
+      const raw = (await readJson(req)) as Subscription & { pluginEntities?: unknown };
       if (raw.id !== m[1]) return bad(t('server.idMismatch'));
+      // 插件扩展数据不进订阅记录：先取出来，订阅本身的 JSON 与原来完全一样
+      const pluginEntities = raw.pluginEntities;
+      delete raw.pluginEntities;
       // 可选 If-Match：网页编辑所依据的那条记录的 updatedAt（"-" = 当时没有）。记录已被别处改过或删掉时 409，不拿旧快照覆盖
       const ifMatch = req.headers.get('if-match');
       return withRevRetry(async () => {
@@ -657,8 +699,12 @@ async function routes(req: Request, env: Env, path: string): Promise<Response> {
         const prepared = prepareSubWrite(previous, raw, today, { subscriptions, methods: await loadMethods(env), fx: await getFx(env) });
         if (prepared.error !== undefined) return bad(prepared.error);
         const sub = prepared.sub;
-        const rev = await upsert(env, 'subscriptions', sub.id, sub, expectedRev);
-        return json(sub, 200, rev);
+        const extra = await pluginEntityStmts(env, sub.id, pluginEntities);
+        if (extra instanceof Response) return extra;
+        return withEntityConflict(async () => {
+          const rev = await upsert(env, 'subscriptions', sub.id, sub, expectedRev, extra);
+          return json(sub, 200, rev);
+        });
       });
     }
     if (method === 'DELETE') {
@@ -991,8 +1037,8 @@ async function routes(req: Request, env: Env, path: string): Promise<Response> {
       // 没有要发的提醒时也给一页可读的说明，不回落成原始 JSON
       const html = digests[0]
         ? renderEmail(digests[0], env.SITE_URL ?? '').html
-        : `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${t('notify.previewEmpty')}</title><p style="font:15px/1.6 system-ui,sans-serif;color:#555;text-align:center;margin-top:20vh">${t('notify.previewEmpty')}</p>`;
-      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+        : `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(t('notify.previewEmpty'))}</title><p style="font:15px/1.6 system-ui,sans-serif;color:#555;text-align:center;margin-top:20vh">${esc(t('notify.previewEmpty'))}</p>`;
+      return applyHtmlSecurityHeaders(new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
     }
     return json({ day, digests, log: log.results, mail: mailStatus(env) });
   }
@@ -1117,6 +1163,10 @@ async function handleFetch(req: Request, env: Env): Promise<Response> {
       });
     }
     const asset = await env.ASSETS.fetch(new Request(url, req));
+    // 找不到的文件会回落成首页；/assets/ 下只有脚本和样式，回 200 的 HTML 会被离线缓存记成空白页，如实回 404
+    if (url.pathname.startsWith('/assets/') && asset.headers.get('content-type')?.includes('text/html')) {
+      return new Response('not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+    }
     // Assets 对 index.html 等的规范化重定向也必须留在当前安装前缀下。
     const location = asset.headers.get('location');
     if (prefix && asset.status >= 300 && asset.status < 400 && location) {
@@ -1128,12 +1178,23 @@ async function handleFetch(req: Request, env: Env): Promise<Response> {
         return new Response(asset.body, { status: asset.status, headers });
       }
     }
-    return noFrame(asset);
+    return applyHtmlSecurityHeaders(asset);
   } catch (e) {
     if (e instanceof HttpError) return bad(e.message, e.status);
     if (e instanceof RevConflictError) return bad(e.message, 409);
+    if (e instanceof WriteConflict) return json({ error: e.message, code: e.code }, 409);
     console.error(e);
     return bad('server error', 500);
+  }
+}
+
+/** Tier 3 事件投递：没有打开投递的插件时两步都只读一次插件表、不写任何东西；失败只记日志 */
+async function scheduledOutbox(env: Env, now: number): Promise<void> {
+  try {
+    await scheduledPluginEvents(env, now);
+    await flushPluginOutbox(env, now);
+  } catch (e) {
+    console.error('[plugins:outbox]', e);
   }
 }
 
@@ -1143,6 +1204,7 @@ async function handleScheduled(controller: ScheduledController, env: Env, ctx: E
   if (new Date(controller.scheduledTime).getUTCMinutes() >= 15) {
     await scheduledNotifications(env, controller.scheduledTime);
     await scheduledAutoBackup(env, controller.scheduledTime);
+    if (!(await pluginsDormant(env).catch(() => false))) await scheduledOutbox(env, controller.scheduledTime);
     await scheduledCfUpdate(env, env.APP_VERSION || pkg.version, controller.scheduledTime).catch((e) => console.error('[cf-update]', e));
     return;
   }
@@ -1152,8 +1214,16 @@ async function handleScheduled(controller: ScheduledController, env: Env, ctx: E
   }
   await scheduledNotifications(env, controller.scheduledTime);
   await scheduledAutoBackup(env, controller.scheduledTime);
+  // 零插件短路：从没装过插件且插件表为空时，孤儿清扫、事件投递与更新检查都不跑（零写库、零对象存储列举、零出站）
+  const dormant = await pluginsDormant(env).catch(() => false);
+  if (!dormant) await scheduledOutbox(env, controller.scheduledTime);
   await sweepFiles(env).catch((e) => console.error('[files]', e));
   await sweepOAuth(env).catch((e) => console.error('[oauth]', e));
+  if (!dormant) {
+    await sweepPluginOrphans(env).catch((e) => console.error('[plugins]', e));
+    // 插件更新检查：只写可用更新缓存，绝不自动升级
+    await checkPluginUpdates(env, controller.scheduledTime).catch((e) => console.error('[plugins:updates]', e));
+  }
   await reportTelemetry(env).catch((e) => console.error('[telemetry]', e));
   await scheduledCfUpdate(env, env.APP_VERSION || pkg.version, controller.scheduledTime).catch((e) => console.error('[cf-update]', e));
 }

@@ -1,0 +1,351 @@
+{
+  "title": "Extensions",
+  "back": "Retour aux réglages",
+  "browse": "Parcourir les plugins",
+  "origin": {
+    "official": "Officiel",
+    "thirdParty": "Tiers"
+  },
+  "tab": {
+    "browse": "Parcourir",
+    "installed": "Installés",
+    "installedCount": "Installés ({count})"
+  },
+  "market": {
+    "all": "Tous",
+    "official": "Plugins officiels",
+    "thirdParty": "Plugins tiers",
+    "installed": "Installé",
+    "desc": {
+      "nordTheme": "Thème arctique aux tons bleutés, clair et sombre",
+      "monthlyBudgetCard": "Montre la part du budget mensuel utilisée par vos abonnements",
+      "barkWebhook": "Envoie les rappels sur iPhone avec Bark",
+      "bankCsvImporter": "Convertit le CSV bancaire en abonnements",
+      "fxProviderAdapter": "Synchronise les taux de change depuis un service externe",
+      "carpoolBundle": "Regroupez des partages, répartissez le prix et encaissez en une fois",
+      "carpoolCalendar": "Calendrier des paiements reçus et dus des partages"
+    },
+    "github": "Communauté GitHub",
+    "unreviewed": "Non vérifié",
+    "search": "Rechercher",
+    "stale": "Copie hors ligne",
+    "revoked": "Révoqué",
+    "updateTo": "Mise à jour vers {version}",
+    "officialBy": "Officiel Calends",
+    "registry": "Catalogue tiers",
+    "quickPrompt": "Vous savez déjà lequel ?",
+    "empty": "Aucun plugin correspondant",
+    "stars": "{count} étoiles",
+    "category": "Catégorie"
+  },
+  "cat": {
+    "appearance": "Apparence",
+    "views": "Cartes et pages",
+    "notify": "Notifications",
+    "data": "Import et devises"
+  },
+  "kind": {
+    "theme": "Thème",
+    "card": "Carte",
+    "notify": "Alerte",
+    "fx": "Devises",
+    "import": "Import",
+    "github": "GitHub",
+    "page": "Page"
+  },
+  "registry": {
+    "custom": "Registre personnalisé",
+    "load": "Charger",
+    "url": "URL du registre",
+    "key": "Clé publique Ed25519",
+    "community": "Charger le registre communautaire",
+    "empty": "Aucun plugin dans ce registre"
+  },
+  "installed": {
+    "empty": "Aucun plugin installé"
+  },
+  "tier": "Niveau {tier}",
+  "enabled": "Extension activée",
+  "disabled": "Extension désactivée",
+  "uninstall": "Désinstaller",
+  "uninstallConfirm": "Confirmer la désinstallation",
+  "uninstalled": "Extension désinstallée",
+  "card": {
+    "source": "Par {name}",
+    "failed": "Impossible de calculer cette carte",
+    "unsupported": "Ce navigateur ne peut pas exécuter les cartes de plugin en toute sécurité",
+    "badge": "Extension"
+  },
+  "cap": {
+    "data": "Lit",
+    "writes": "Écrit",
+    "contexts": "S'exécute dans",
+    "egress": "Envoie à",
+    "none": "Aucun",
+    "ownAddress": "L'adresse que vous saisissez",
+    "title": "Autorisations",
+    "scope": {
+      "overviewSummary": "Synthèse générale",
+      "subscriptionsSummary": "Abonnements",
+      "subscriptionsCharges": "Historique des paiements",
+      "methodsSummary": "Moyens de paiement",
+      "fxRates": "Taux de change",
+      "publicProjected": "Données publiques",
+      "peopleSummary": "Membres",
+      "shareSummary": "Synthèse partagée",
+      "shareCollections": "Encaissements partagés",
+      "pluginKv": "Stockage clé-valeur",
+      "pluginEntity": "Champs d’abonnement",
+      "pluginRecords": "Enregistrements de l’extension",
+      "proposalWrite": "Propositions de modification",
+      "app": "Dans l’application",
+      "public": "Page publique",
+      "cron": "Tâches planifiées"
+    }
+  },
+  "config": {
+    "title": "Configuration",
+    "saved": "Configuration enregistrée",
+    "secretSet": "Enregistré",
+    "sheetTitle": "Configurer {name}",
+    "enterValue": "Saisir une valeur"
+  },
+  "field": {
+    "author": "Auteur",
+    "enabled": "Activée",
+    "invalid": "Valeur non valide",
+    "none": "Aucun",
+    "tier": "Niveau",
+    "version": "Version",
+    "source": "Source"
+  },
+  "install": {
+    "section": "Installer",
+    "file": "Installer depuis un fichier",
+    "paste": "Coller le JSON de l'extension",
+    "next": "Vérifier les autorisations",
+    "title": "Installer {name}",
+    "upgradeTitle": "Mettre à jour {name}",
+    "confirm": "Installer",
+    "upgrade": "Mettre à jour",
+    "done": "Extension installée",
+    "upgraded": "Extension mise à jour",
+    "sourceChanged": "La source change : la livraison d'événements et l'accès MCP sont désactivés, les secrets enregistrés sont effacés",
+    "badJson": "Ce n'est pas un fichier d'extension valide",
+    "sheetTitle": "Installer une extension",
+    "upgradeSheetTitle": "Mettre à jour l’extension"
+  },
+  "risk": {
+    "high": "Risque élevé",
+    "low": "Risque faible",
+    "reason": {
+      "executable-data-read": "Exécute du code qui peut lire les données du registre",
+      "data-read-with-egress": "Peut lire des données et envoyer des requêtes vers l’extérieur",
+      "webhook-fixed-destination": "Envoie les rappels à un serveur fixe",
+      "proposal-write": "Peut proposer des modifications du registre, chacune doit être confirmée par vous",
+      "remote-hooks": "Envoie des données au serveur propre de l'extension",
+      "member-pii-read": "Peut lire les noms des membres et l'état des encaissements",
+      "mcp-records-read": "Permet aux assistants IA de lire ses enregistrements",
+      "mcp-tools": "Avec votre accord, les assistants IA peuvent modifier votre registre via ses actions"
+    }
+  },
+  "upgrade": {
+    "expanded": "Cette version demande plus d'autorisations que {from}"
+  },
+  "safe": {
+    "on": "Mode sans échec : extensions désactivées pour cette session",
+    "exit": "Quitter le mode sans échec"
+  },
+  "theme": {
+    "title": "Thème",
+    "default": "Par défaut",
+    "saved": "Thème modifié"
+  },
+  "status": {
+    "enabled": "Activée",
+    "disabled": "Désactivée",
+    "missing_assets": "Fichiers manquants, réinstallez-la",
+    "error": "Erreur",
+    "unsupported": "Non prise en charge par cette version de Calends"
+  },
+  "webhook": {
+    "test": "Envoyer un test",
+    "sent": "Test envoyé",
+    "failed": "Échec du test"
+  },
+  "nav": {
+    "section": "Extensions"
+  },
+  "page": {
+    "readsData": "Lit les données du registre"
+  },
+  "proposal": {
+    "title": "Vérifier la modification",
+    "reject": "Refuser",
+    "confirm": "Confirmer",
+    "target": "Abonnement",
+    "new": "Nouveau",
+    "removed": "Supprimés : {count}",
+    "settledPast": "Paiements passés enregistrés",
+    "action": {
+      "create_subscription": "Ajouter un abonnement",
+      "update_subscription": "Modifier un abonnement",
+      "record_payment": "Enregistrer un paiement",
+      "record_receivable": "Enregistrer un encaissement",
+      "set_share": "Configurer le partage",
+      "save_share_member": "Enregistrer le membre"
+    },
+    "field": {
+      "name": "Nom",
+      "price": "Prix",
+      "currency": "Devise",
+      "cycle": "Cycle de facturation",
+      "start": "Date de début",
+      "status": "Statut",
+      "category": "Catégorie",
+      "methodId": "Moyen de paiement",
+      "notes": "Notes",
+      "tags": "Étiquettes",
+      "url": "Site web",
+      "payments": "Paiements",
+      "phases": "Historique des formules",
+      "share": "Partage",
+      "billingStart": "Début de facturation",
+      "settledBefore": "Payé avant le"
+    },
+    "batchCount": "{count} étapes",
+    "createdPeople": "Nouvelles personnes dans votre liste",
+    "share": {
+      "role": "Rôle dans le partage",
+      "roleOwner": "J’organise",
+      "roleMember": "J’ai rejoint",
+      "seats": "Places",
+      "since": "Partagé depuis",
+      "collectFrom": "Date de référence des encaissements",
+      "rule": "Tarif du plan",
+      "ruleFee": "Suit le tarif du plan",
+      "customFee": "Tarif personnalisé",
+      "memberAdded": "Nouveau membre : {name}",
+      "memberFee": "Changement de tarif : {name}",
+      "memberRule": "Règle de tarif : {name}",
+      "memberPerson": "Personne associée : {name}",
+      "receipt": "Encaissement : {name}",
+      "waiver": "Exonération : {name}",
+      "waiverCount": "Périodes exonérées : {count}",
+      "exempt": "Occupe une place, ne paie rien",
+      "joined": "Rejoint le {date}",
+      "from": "À partir du {date}",
+      "date": "Date : {date}",
+      "first": {
+        "prorate": "Première période au prorata",
+        "full": "Première période au tarif plein",
+        "free": "Première période gratuite"
+      },
+      "firstAmount": "Première période : {amount}",
+      "opening": "Réglé avant le suivi : {count} périodes",
+      "periods": "Couvre {list}"
+    },
+    "on": "Activé",
+    "off": "Désactivé"
+  },
+  "remote": {
+    "title": "Distant",
+    "signingSecret": "Secret de signature",
+    "fx": "Taux de change",
+    "fxSync": "Synchroniser",
+    "fxRollback": "Retirer les taux de l’extension",
+    "fxSynced": "Taux de change synchronisés",
+    "fxRolledBack": "Taux de l’extension retirés",
+    "fxSkipped": "Aucun nouveau taux enregistré"
+  },
+  "outbox": {
+    "title": "Envoi d'événements",
+    "on": "Envoi d'événements activé",
+    "off": "Envoi d'événements désactivé",
+    "dead": "Envois échoués : {count}",
+    "retry": "Réessayer",
+    "clear": "Vider",
+    "retried": "Remis en file",
+    "cleared": "Vidé"
+  },
+  "github": {
+    "install": "Installer depuis GitHub",
+    "ref": "Dépôt"
+  },
+  "rollback": {
+    "to": "Revenir à {version}",
+    "title": "Restaurer {name}",
+    "action": "Restaurer",
+    "done": "Restauré en {version}",
+    "assetsMissing": "Des fichiers de la version précédente sont manquants",
+    "sourceChanged": "La version précédente provient d'une autre source ; la diffusion des événements et l'accès MCP seront désactivés",
+    "schemaNewer": "{collection} contient des enregistrements plus récents que la version précédente"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "Accès MCP en lecture",
+    "writeToken": "Autoriser les jetons d'écriture",
+    "tools": "Autoriser l’IA à exécuter des actions"
+  },
+  "detail": {
+    "what": "Fonctionnalités",
+    "when": "Quand l’utiliser",
+    "type": "Type",
+    "risk": "Risque",
+    "officialNote": "Maintenu et vérifié par Calends.",
+    "thirdPartyNote": "Les extensions tierces s’exécutent dans un bac à sable isolé. Vérifiez les autorisations avant l’installation.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Applique la palette bleu arctique Nord en mode clair et sombre.",
+        "what2": "Uniquement des jetons de style : aucun script, aucune lecture de données, aucun appel réseau.",
+        "when1": "Lorsque vous préférez des teintes froides et reposantes au thème monochrome par défaut.",
+        "when2": "Activé immédiatement et réversible en un clic à tout moment."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Ajoute une carte Budget mensuel à la synthèse avec le montant dépensé, la marge et le pourcentage.",
+        "what2": "Peut également afficher le nombre d’abonnements sur votre page publique.",
+        "when1": "Lorsque vous souhaitez suivre un plafond mensuel d’abonnements en un coup d’œil.",
+        "when2": "Personnalisez le montant du budget (100 par défaut) dans la configuration après installation."
+      },
+      "carpoolBundle": {
+        "what1": "Regroupe plusieurs abonnements partagés en un forfait à prix unique, réparti entre eux selon le coût ou à la main.",
+        "what2": "Ajoute des membres et enregistre le paiement sur chaque abonnement après votre confirmation, avec un seul justificatif pour tous.",
+        "when1": "Quand une personne vous paie plusieurs services partagés ensemble, comme un forfait multimédia familial.",
+        "when2": "Accessible sur la page Partagés entre Abonnements et Personnes ; une carte de l’aperçu montre ce qui reste dû."
+      },
+      "carpoolCalendar": {
+        "what1": "Ajoute une vue Calendrier à côté de Cartes et Liste sur la page Partagés, avec les paiements reçus et dus par mois.",
+        "what2": "Enregistre un paiement dû en un geste après confirmation et permet d’ajouter un justificatif manquant.",
+        "when1": "Quand vous voulez voir qui a payé quel jour et qui est en retard ce mois-ci.",
+        "when2": "Avant de relancer ou en fin de mois pour vérifier les justificatifs."
+      }
+    }
+  },
+  "attach": {
+    "title": "Joindre un justificatif",
+    "choose": "Choisir un fichier",
+    "confirm": "Joindre",
+    "cancel": "Annuler",
+    "done": "Justificatif joint"
+  },
+  "surface": {
+    "loading": "Chargement",
+    "queued": "En attente qu’une autre vue de plugin se libère",
+    "retry": "Réessayer",
+    "discard": "Abandonner les modifications non enregistrées ?",
+    "discardOk": "Abandonner",
+    "invalid": "Saisissez un nombre valide",
+    "locked": "Résultat inconnu. Vérifiez votre registre avant de renvoyer",
+    "source": "Plugin {name} ({id})",
+    "failed": "Cette vue de plugin a échoué",
+    "noCapacity": "Fermez ou enregistrez d’abord une autre vue de plugin",
+    "suspended": "Le plugin a échoué plusieurs fois et est désactivé pour cette visite",
+    "hung": "Le plugin ne répondait plus et a été arrêté",
+    "flood": "Le plugin envoyait trop de messages et a été arrêté",
+    "stopped": "Le plugin est désactivé",
+    "submitTimeout": "Le plugin ne s’est pas mis à jour à temps. Rien n’a été envoyé, réessayez",
+    "submitChanged": "Les montants ont changé. Vérifiez puis appuyez à nouveau",
+    "reloadFailed": "Échec de l’actualisation. Ancien contenu affiché",
+    "handlerFailed": "L’action n’a pas abouti"
+  }
+}

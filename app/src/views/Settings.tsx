@@ -24,6 +24,8 @@ import { compressSiteAvatar } from '../handoff.ts';
 import { useRemoteImagePaste } from '../remote-icon.ts';
 import { MethodPicker } from '../components/MethodPicker.tsx';
 import { ChannelsGroup } from './Channels.tsx';
+import { usePlugins } from '../plugins/runtime.ts';
+import { orderedModules, pluginNav, type ModuleDef } from '../registry.ts';
 import { SecurityGroup } from './Security.tsx';
 import { EyeOff } from '../components/ui-icons.tsx';
 import {
@@ -39,36 +41,16 @@ import {
 import { CategoriesGroup } from './Categories.tsx';
 import { usePref } from '../prefs.ts';
 import { PublicSubsSheet, publicCandidates } from './PublicSubs.tsx';
-import { go, sortNav } from '../router.ts';
+import { go } from '../router.ts';
 import { LOCALES, intlLocale, isLocale, locale, t } from '../../../shared/i18n.ts';
 import { FlagBox } from '../components/marks.tsx';
 import { timeZones } from '../timezones.ts';
 import { zoneCountry } from '../zone-countries.ts';
 import { preferredLocale } from '../i18n.ts';
 import { APP_VERSION, autoCheckUpdate, availableUpdate, checkUpdateNow, clearUpdateCache, useUpdateState } from '../update-check.ts';
-import { RELEASES_PAGE, SETTINGS_CHECK_INTERVAL, type ReleaseInfo } from '../../../shared/version.ts';
+import { notesForLocale, RELEASES_PAGE, SETTINGS_CHECK_INTERVAL, type ReleaseInfo } from '../../../shared/version.ts';
 import { isUpdateActive, type UpdatePhase, type UpdateStateRecord, type UpdateStatusResponse } from '../../../shared/update.ts';
 
-/** 可设为启动页的页面（标签取 app.nav.*） */
-const START_PAGES: Array<[string, string]> = [
-  ['list', 'list'],
-  ['calendar', 'calendar'],
-  ['report', 'report'],
-  ['wallet', 'wallet'],
-];
-/** 侧边栏模块：[排序键, 文案键, 能否隐藏]。概览、订阅始终显示，只能调整位置 */
-const NAV_ROWS: Array<[string, string, boolean]> = [
-  ['overview', 'overview', false],
-  ['list', 'list', false],
-  ['calendar', 'calendar', true],
-  ['report', 'report', true],
-  ['wallet', 'wallet', true],
-  ['family', 'family', true],
-  ['behalf', 'behalf', true],
-  ['files', 'files', true],
-  ['assistant', 'assistant', true],
-  ['connect', 'ai', true],
-];
 import { CurrencySelect, Picker } from '../components/Picker.tsx';
 import { cnDateFull, localDay, localTime } from '../../../shared/format.ts';
 
@@ -168,13 +150,13 @@ function ReminderPreview({ preview, timezone }: { preview: Preview | null; timez
   );
 }
 
-export function Settings({ state, today }: { state: AppState; today: string }) {
+export function Settings({ state, today, modules }: { state: AppState; today: string; modules: ModuleDef[] }) {
   const s = state.settings;
   const lang = intlLocale();
   // 约 400 个时区各建两次 Intl 格式器，按时区、语言和日期（夏令时偏移）缓存
   const zones = useMemo(() => timeZones(s.timezone, lang).map((z) => ({ ...z, icon: <FlagBox cc={zoneCountry(z.value)} /> })), [s.timezone, lang, today]);
   // 侧边栏模块按设置里的顺序列出，拖动后存回 navOrder（服务端，多台设备一致）
-  const navRows = sortNav(NAV_ROWS, ([k]) => k, s.navOrder);
+  const navRows = orderedModules(modules, s.navOrder);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
@@ -189,6 +171,8 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
   const [importing, setImporting] = useState<ImportSource | null>(null);
   const [reading, setReading] = useState(false);
   const [sendLog, setSendLog] = useState(false);
+  const pluginSnap = usePlugins();
+  const installedPlugins = pluginSnap.plugins;
   const apps = useSyncTokens(!state.readonly);
   const [appsDock, setAppsDock] = usePref<AppDock>('apps-dock', 'top', isAppDock);
   const appPosition = appEntryPosition(apps, appsDock, state.readonly);
@@ -356,7 +340,10 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
             <Picker
               value={s.startPage ?? ''}
               onChange={(v) => run(() => saveSettings({ startPage: v || undefined }))}
-              options={[{ value: '', label: t('app.nav.overview') }, ...START_PAGES.map(([k, l]) => ({ value: k, label: t(`app.nav.${l}`) }))]}
+              options={[
+                { value: '', label: t('app.nav.overview') },
+                ...modules.filter((m) => m.nav.startOption).map((m) => ({ value: m.id, label: t(`app.nav.${m.nav.label}`) })),
+              ]}
               ariaLabel={t('settings.general.startPageAria')}
             />
           </Cell>
@@ -413,6 +400,26 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
           <VersionCells />
         </Group>
 
+        {!state.readonly && (
+          <Group title={t('plugins.title')}>
+            {installedPlugins.map((p) => {
+              // 异常（文件缺失、出错）只在副标题说一次，右侧不再重复
+              const abnormal = p.status === 'missing_assets' || p.status === 'error';
+              return (
+                <Cell
+                  key={p.id}
+                  label={p.manifest.name}
+                  sub={abnormal ? t(`plugins.status.${p.status}`) : undefined}
+                  onClick={() => go(`settings/plugins?plugin=${encodeURIComponent(p.id)}`)}
+                >
+                  {!abnormal && <span className={p.status === 'enabled' ? undefined : 'soft'}>{t(`plugins.status.${p.status}`)}</span>}
+                </Cell>
+              );
+            })}
+            <Cell label={<span style={{ color: 'var(--accent)' }}>{t('plugins.browse')}</span>} onClick={() => go('settings/plugins')} />
+          </Group>
+        )}
+
         <Group title={t('settings.sidebar.title')}>
           {/* 模块顺序：拖动把手调整，侧边栏跟着变；能隐藏的右边有开关 */}
           <DndContext
@@ -420,26 +427,42 @@ export function Settings({ state, today }: { state: AppState; today: string }) {
             collisionDetection={closestCenter}
             onDragEnd={(e: DragEndEvent) => {
               if (!e.over || e.active.id === e.over.id) return;
-              const keys = navRows.map(([k]) => k);
+              const keys = navRows.map((m) => m.id);
               const next = arrayMove(keys, keys.indexOf(String(e.active.id)), keys.indexOf(String(e.over.id)));
               void run(() => saveSettings({ navOrder: next }));
             }}
           >
-            <SortableContext items={navRows.map(([k]) => k)} strategy={verticalListSortingStrategy}>
-              {navRows.map(([k, l, hideable]) => (
+            <SortableContext items={navRows.map((m) => m.id)} strategy={verticalListSortingStrategy}>
+              {navRows.map(({ id, nav }) => (
                 <NavRow
-                  key={k}
-                  id={k}
-                  label={t(`app.nav.${l}`)}
-                  checked={hideable ? !(s.hiddenNav ?? []).includes(k) : undefined}
+                  key={id}
+                  id={id}
+                  label={t(`app.nav.${nav.label}`)}
+                  checked={nav.hideable ? !(s.hiddenNav ?? []).includes(id) : undefined}
                   onToggle={(v) => {
-                    const rest = (s.hiddenNav ?? []).filter((x) => x !== k);
-                    void run(() => saveSettings({ hiddenNav: v ? rest : [...rest, k] }));
+                    const rest = (s.hiddenNav ?? []).filter((x) => x !== id);
+                    void run(() => saveSettings({ hiddenNav: v ? rest : [...rest, id] }));
                   }}
                 />
               ))}
             </SortableContext>
           </DndContext>
+          {/* 启用中的插件独立页：与核心模块共用 hiddenNav，可随时在侧栏隐藏（仍可从插件卡片或 ⌘K 打开） */}
+          {pluginNav(pluginSnap).map(({ path, label }) => {
+            const shown = !(s.hiddenNav ?? []).includes(path);
+            return (
+              <Cell key={path} label={label}>
+                <Toggle
+                  label={label}
+                  checked={shown}
+                  onChange={(v) => {
+                    const rest = (s.hiddenNav ?? []).filter((x) => x !== path);
+                    void run(() => saveSettings({ hiddenNav: v ? rest : [...rest, path] }));
+                  }}
+                />
+              </Cell>
+            );
+          })}
           {/* 即将扣款在侧边栏最下面，这里也放在最后 */}
           <Cell label={t('settings.sidebar.upcoming')}>
             <Toggle
@@ -1192,7 +1215,7 @@ function UpgradeSheet({
 
   const startUpgrade = async () => {
     if (!release || starting || inProgress) return;
-    const ok = await ask(t('settings.update.confirm', { version: release.version }), { ok: t('settings.update.confirmOk') });
+    const ok = await ask(() => t('settings.update.confirm', { version: release.version }), { ok: () => t('settings.update.confirmOk') });
     if (!ok) return;
     setStarting(true);
     try {
@@ -1223,7 +1246,9 @@ function UpgradeSheet({
 
   const rollbackCf = async () => {
     const prevVer = info?.cf?.previousVersion || 'previous';
-    const ok = await ask(t('settings.update.rollbackConfirm', { version: prevVer }), { ok: t('settings.update.rollbackNow', { version: prevVer }) });
+    const ok = await ask(() => t('settings.update.rollbackConfirm', { version: prevVer }), {
+      ok: () => t('settings.update.rollbackNow', { version: prevVer }),
+    });
     if (!ok) return;
     setStarting(true);
     try {
@@ -1249,6 +1274,7 @@ function UpgradeSheet({
   const phaseKey = liveState?.phase ? PHASE_KEYS[liveState.phase] : undefined;
   const phaseText = reconnecting ? t('settings.update.reconnecting') : phaseKey ? t(phaseKey, { version: targetVersion ?? '' }) : t('settings.update.updating');
   const manifestReady = isCloudflare ? release?.cfManifestReady : release?.manifestReady;
+  const localizedNotes = notesForLocale(release, locale());
   const waitingManifest = supported && manifestReady === false && !inProgress && !reloading;
   const canRollbackCf = Boolean(isCloudflare && supported && info?.cf?.previousVersionId && !inProgress && !reloading);
   const canResumeCf = Boolean(isCloudflare && supported && info?.stepPending && cfStepError && !reloading);
@@ -1352,11 +1378,11 @@ function UpgradeSheet({
               )}
             </>
           )}
-          {/* 摘录只有纯文本，唯一的链接是校验过的发布页；旧缓存没有摘录时只留链接 */}
+          {/* 摘录只有纯文本，唯一的链接是校验过的发布页；优先按用户当前语言展示，旧缓存没有摘录时只留链接 */}
           {release && (
             <section className="release-notes">
-              {release.notes && <h3>{t('settings.update.notes')}</h3>}
-              {release.notes?.map((n, i) =>
+              {localizedNotes && <h3>{t('settings.update.notes')}</h3>}
+              {localizedNotes?.map((n, i) =>
                 n.kind === 'h' ? (
                   <h4 key={i}>{n.text}</h4>
                 ) : n.kind === 'li' ? (

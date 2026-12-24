@@ -226,10 +226,18 @@ function harness(file: string, names: string, prefs: Record<string, string> = {}
     Gantt: 'Gantt',
     PerksView: 'PerksView',
     PerksCard: 'PerksCard',
+    PluginSectionSlot: 'PluginSectionSlot',
     Resales: 'Resales',
     Tag: 'Tag',
     Composition: 'Composition',
     useCallback: (fn: unknown) => fn,
+    // 插件运行时（零插件）：视图槽为空，按需加载的沙箱帧不会渲染
+    lazy: () => 'PluginSandboxFrame',
+    Suspense: 'Suspense',
+    usePlugins: () => ({ loaded: true, rev: 0, plugins: [], activeTheme: null, overlayKey: '' }),
+    viewsFor: () => [],
+    pluginViewKey: (pluginId: string, viewId: string) => `plugin:${pluginId}:${viewId}`,
+    familyViewPath: (pluginId: string, viewId: string) => `family/view/${pluginId}/${viewId}`,
     // 弹窗叠加层级（overlays 的 SheetNested）：测试里都当作最底层
     createContext: (value: unknown) => ({ Provider: 'Provider', value }),
     use: () => false,

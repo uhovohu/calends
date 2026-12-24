@@ -44,6 +44,17 @@ export interface Env {
   EMAIL_ERROR?: string;
   /** 站点地址（提醒里的链接）；不配置时用访问后台时记下的地址 */
   SITE_URL?: string;
+  /** 精选插件目录（可选）：https 地址与 Ed25519 公钥（64 位十六进制原始公钥或 base64 SPKI），两项都配才生效 */
+  PLUGIN_REGISTRY_URL?: string;
+  PLUGIN_REGISTRY_PUBLIC_KEY?: string;
+  /** 官方签名精选目录与社区索引（可选）：缺省用内置地址，Docker 与 install.sh 经 entrypoint 透传 */
+  PLUGIN_OFFICIAL_REGISTRY_URL?: string;
+  PLUGIN_OFFICIAL_REGISTRY_PUBLIC_KEY?: string;
+  PLUGIN_COMMUNITY_INDEX_URL?: string;
+  /** 社区索引的 Ed25519 公钥（可选）：配了就验签，验不过整份拒收 */
+  PLUGIN_COMMUNITY_INDEX_PUBLIC_KEY?: string;
+  /** 可选：GitHub 令牌，只用于社区发现的实时兜底查询；绝不下发浏览器 */
+  GITHUB_TOKEN?: string;
   BASE_PATH?: string;
   /** 运行方式：install.sh 安装为 installer，其他 Node 安装（含 Docker）为 node；不设即 Cloudflare。只用来给出升级方法 */
   RUNTIME?: string;

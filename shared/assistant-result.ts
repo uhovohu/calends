@@ -12,6 +12,8 @@ export interface ToolFailure {
    * Omitted for failures raised by the tool itself.
    */
   kind?: 'protocol' | 'input';
+  /** Plugin input fields the schema reported as missing, as paths into `args.input`. */
+  missing?: string[];
   /** Model round in which the call failed. */
   round?: number;
 }
@@ -66,6 +68,41 @@ export function writeMismatches(before: AppState, expected: AppState, actual: Ap
   return fields;
 }
 
+/** 逐层比较文字（含列表与嵌套）；数字与开关是金额、座位这类可以改正的值，不参与 */
+function sameText(a: unknown, b: unknown): boolean {
+  if (typeof a === 'string') return a === b;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => sameText(x, b[i]));
+  if (a && typeof a === 'object') return !!b && typeof b === 'object' && Object.entries(a).every(([k, v]) => sameText(v, (b as Record<string, unknown>)[k]));
+  return true;
+}
+
+/** 重试比原来多出的列表各在哪个字段（含嵌套），路径写法与输入校验一致 */
+function addedLists(a: unknown, b: unknown, path = ''): string[] {
+  if (a === undefined && Array.isArray(b)) return [path];
+  if (!b || typeof b !== 'object') return [];
+  return Object.entries(b).flatMap(([k, v]) =>
+    addedLists((a as Record<string, unknown> | undefined)?.[k], v, Array.isArray(b) ? `${path}[${k}]` : path ? `${path}.${k}` : k),
+  );
+}
+
+function samePluginCall(f: ToolFailure, retry: Record<string, unknown>): boolean {
+  if (f.args.plugin_id !== retry.plugin_id || f.args.tool !== retry.tool) return false;
+  const failed = f.args.input as Record<string, unknown>;
+  const input = (retry.input ?? {}) as Record<string, unknown>;
+  // 不写列表通常表示「全部」，重试时补上列表可能只做了其中一部分；输入校验指明缺这一项时才算改正
+  if (addedLists(failed, input).some((path) => !f.missing?.includes(path))) return false;
+  return sameText(failed, input);
+}
+
+const LOOKUPS = new Set(['get_subscription', 'get_carpool']);
+const hasText = (v: unknown, text: string): boolean => (v && typeof v === 'object' ? Object.values(v).some((x) => hasText(x, text)) : v === text);
+
+/** 先按名字在订阅里查、没查到，后来用插件操作办成了同一个名字的事：那次查询不算没完成。只认只读查询 */
+function foundInPlugin(f: ToolFailure, input: unknown): boolean {
+  const ref = f.args.subscription;
+  return LOOKUPS.has(f.name) && typeof ref === 'string' && !!ref && hasText(input, ref);
+}
+
 /** Recover a failed operation only when the same tool, target and dated operation succeeds. */
 export function remainingFailures(failures: ToolFailure[], name: string, args: Record<string, unknown>, result: unknown): ToolFailure[] {
   const r = (result ?? {}) as {
@@ -90,7 +127,10 @@ export function remainingFailures(failures: ToolFailure[], name: string, args: R
       ['fields', Object.keys((a.set ?? {}) as object).sort()],
     ]);
   return failures.filter((f) => {
+    if (name === 'run_plugin_tool' && foundInPlugin(f, args.input)) return false;
     if (f.name !== name) return true;
+    // 插件操作的目标在各自的 input 里，宿主不认识字段含义：文字项都相同才算同一件事做成了，否则如实留着未完成
+    if (name === 'run_plugin_tool' && f.args.input) return !samePluginCall(f, args);
     // Malformed JSON has no recoverable target/selector. A valid retry of that tool resolves it.
     if (!Object.keys(f.args).length) return false;
     // A schema violation is corrected by adding or moving fields: the retry must keep every selector the

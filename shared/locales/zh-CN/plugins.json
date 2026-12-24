@@ -1,0 +1,351 @@
+{
+  "title": "插件",
+  "back": "返回设置",
+  "browse": "浏览插件",
+  "origin": {
+    "official": "官方",
+    "thirdParty": "第三方"
+  },
+  "tab": {
+    "browse": "插件市场",
+    "installed": "已安装",
+    "installedCount": "已安装 {count}"
+  },
+  "market": {
+    "all": "全部",
+    "official": "官方插件",
+    "thirdParty": "第三方插件",
+    "installed": "已安装",
+    "desc": {
+      "nordTheme": "北极蓝调配色，含浅色与深色",
+      "monthlyBudgetCard": "显示订阅占月度预算的比例",
+      "barkWebhook": "通过 Bark 把提醒推送到 iPhone",
+      "bankCsvImporter": "把银行对账单 CSV 解析成订阅",
+      "fxProviderAdapter": "从外部汇率服务同步汇率",
+      "carpoolBundle": "多订阅打包拆账，一笔收款落回各订阅",
+      "carpoolCalendar": "在合租页按月查看实收、待收与凭证"
+    },
+    "github": "GitHub 社区",
+    "unreviewed": "未审核",
+    "search": "搜索",
+    "stale": "离线副本",
+    "revoked": "已撤销",
+    "updateTo": "可更新到 {version}",
+    "officialBy": "Calends 官方",
+    "registry": "第三方目录",
+    "quickPrompt": "已有想装的？",
+    "empty": "没有匹配的插件",
+    "stars": "{count} 星标",
+    "category": "分类"
+  },
+  "cat": {
+    "appearance": "外观与主题",
+    "views": "卡片与页面",
+    "notify": "通知推送",
+    "data": "导入与汇率"
+  },
+  "kind": {
+    "theme": "主题",
+    "card": "卡片",
+    "notify": "通知",
+    "fx": "汇率",
+    "import": "导入",
+    "github": "GitHub",
+    "page": "页面"
+  },
+  "registry": {
+    "custom": "自定义目录源",
+    "load": "加载",
+    "url": "目录地址",
+    "key": "Ed25519 公钥",
+    "community": "加载社区目录",
+    "empty": "目录里没有插件"
+  },
+  "installed": {
+    "empty": "还没有安装插件"
+  },
+  "tier": "等级 {tier}",
+  "enabled": "已启用插件",
+  "disabled": "已停用插件",
+  "uninstall": "卸载",
+  "uninstallConfirm": "确认卸载",
+  "uninstalled": "已卸载插件",
+  "card": {
+    "source": "来自 {name}",
+    "failed": "这张卡片没算出来",
+    "unsupported": "当前浏览器无法安全运行插件卡片",
+    "badge": "插件"
+  },
+  "cap": {
+    "data": "读取",
+    "writes": "写入",
+    "contexts": "运行于",
+    "egress": "发往",
+    "none": "无",
+    "ownAddress": "你填写的地址",
+    "title": "权限",
+    "scope": {
+      "overviewSummary": "概览统计",
+      "subscriptionsSummary": "订阅列表",
+      "subscriptionsCharges": "扣款记录",
+      "methodsSummary": "支付方式",
+      "fxRates": "汇率",
+      "publicProjected": "公开页数据",
+      "peopleSummary": "成员名册",
+      "shareSummary": "合租汇总",
+      "shareCollections": "合租收款明细",
+      "pluginKv": "插件键值存储",
+      "pluginEntity": "订阅扩展字段",
+      "pluginRecords": "插件台账记录",
+      "proposalWrite": "改账建议",
+      "app": "应用内",
+      "public": "公开页",
+      "cron": "定时任务"
+    }
+  },
+  "config": {
+    "title": "配置",
+    "saved": "已保存配置",
+    "secretSet": "已保存",
+    "sheetTitle": "配置 {name}",
+    "enterValue": "输入内容"
+  },
+  "field": {
+    "author": "作者",
+    "enabled": "启用",
+    "invalid": "值不合规",
+    "none": "无",
+    "tier": "等级",
+    "version": "版本",
+    "source": "来源"
+  },
+  "install": {
+    "section": "安装",
+    "file": "从文件安装",
+    "paste": "粘贴插件 JSON",
+    "next": "查看权限",
+    "title": "安装 {name}",
+    "upgradeTitle": "更新 {name}",
+    "confirm": "安装",
+    "upgrade": "更新",
+    "done": "已安装插件",
+    "upgraded": "已更新插件",
+    "sourceChanged": "来源将变更：事件投递与 MCP 授权会关闭，已存的密钥会清除",
+    "badJson": "不是有效的插件文件",
+    "sheetTitle": "安装插件",
+    "upgradeSheetTitle": "更新插件"
+  },
+  "risk": {
+    "high": "高风险",
+    "low": "低风险",
+    "reason": {
+      "executable-data-read": "会运行代码并读取账本数据",
+      "data-read-with-egress": "能读取数据并向外发送请求",
+      "webhook-fixed-destination": "把提醒发往固定的服务器",
+      "proposal-write": "可提出改账建议，每一笔都要你确认",
+      "remote-hooks": "会把数据发往插件自己的服务器",
+      "member-pii-read": "可读取成员名字与收款状态",
+      "mcp-records-read": "允许 AI 助手读取它保存的记录",
+      "mcp-tools": "你允许后，AI 助手可以用它的操作修改账本"
+    }
+  },
+  "upgrade": {
+    "expanded": "这个版本比 {from} 要了更多权限"
+  },
+  "safe": {
+    "on": "安全模式：本次会话不启用插件",
+    "exit": "退出安全模式"
+  },
+  "theme": {
+    "title": "主题",
+    "default": "默认",
+    "saved": "已切换主题"
+  },
+  "status": {
+    "enabled": "启用",
+    "disabled": "停用",
+    "missing_assets": "文件缺失，请重新安装",
+    "error": "出错",
+    "unsupported": "当前 Calends 版本不支持"
+  },
+  "webhook": {
+    "test": "发送测试",
+    "sent": "已发送测试",
+    "failed": "测试失败"
+  },
+  "nav": {
+    "section": "插件"
+  },
+  "page": {
+    "readsData": "可读取账本数据"
+  },
+  "proposal": {
+    "title": "确认改动",
+    "reject": "拒绝",
+    "confirm": "确认",
+    "target": "订阅",
+    "new": "新建",
+    "removed": "删除 {count} 条",
+    "settledPast": "一并记下的过往扣款",
+    "action": {
+      "create_subscription": "新建订阅",
+      "update_subscription": "修改订阅",
+      "record_payment": "记录付款",
+      "record_receivable": "记录收款",
+      "set_share": "设置合租",
+      "save_share_member": "保存合租成员"
+    },
+    "field": {
+      "name": "名称",
+      "price": "价格",
+      "currency": "币种",
+      "cycle": "计费周期",
+      "start": "开始日期",
+      "status": "状态",
+      "category": "分类",
+      "methodId": "付款方式",
+      "notes": "备注",
+      "tags": "标签",
+      "url": "网站",
+      "payments": "付款记录",
+      "phases": "套餐历史",
+      "share": "合租",
+      "billingStart": "计费起点",
+      "settledBefore": "此前视为已缴"
+    },
+    "batchCount": "共 {count} 步",
+    "createdPeople": "将新建的名册人员",
+    "share": {
+      "role": "合租角色",
+      "roleOwner": "我组织的",
+      "roleMember": "我参与的",
+      "seats": "座位",
+      "since": "开始合租",
+      "collectFrom": "收款基准日",
+      "rule": "统一收费",
+      "ruleFee": "按车的收费规则",
+      "customFee": "自定收费",
+      "memberAdded": "新成员：{name}",
+      "memberFee": "调价：{name}",
+      "memberRule": "收费方式：{name}",
+      "memberPerson": "关联人员：{name}",
+      "receipt": "收款：{name}",
+      "waiver": "免收：{name}",
+      "waiverCount": "免收 {count} 期",
+      "exempt": "占座不分摊",
+      "joined": "{date} 加入",
+      "from": "{date} 起生效",
+      "date": "日期：{date}",
+      "first": {
+        "prorate": "首期按天折算",
+        "full": "首期收整期",
+        "free": "首期免收"
+      },
+      "firstAmount": "首期：{amount}",
+      "opening": "开始记账前已结清 {count} 期",
+      "periods": "覆盖 {list}"
+    },
+    "on": "开启",
+    "off": "关闭"
+  },
+  "remote": {
+    "title": "远程",
+    "signingSecret": "签名密钥",
+    "fx": "汇率",
+    "fxSync": "立即同步",
+    "fxRollback": "撤回插件汇率",
+    "fxSynced": "已同步汇率",
+    "fxRolledBack": "已撤回插件汇率",
+    "fxSkipped": "没有保存新的汇率"
+  },
+  "outbox": {
+    "title": "事件投递",
+    "on": "已开启事件投递",
+    "off": "已关闭事件投递",
+    "dead": "投递失败 {count} 条",
+    "retry": "重试",
+    "clear": "清空",
+    "retried": "已重新排队",
+    "cleared": "已清空"
+  },
+  "github": {
+    "install": "从 GitHub 安装",
+    "ref": "仓库"
+  },
+  "rollback": {
+    "to": "回滚到 {version}",
+    "title": "回滚 {name}",
+    "action": "回滚",
+    "done": "已回滚到 {version}",
+    "assetsMissing": "上一版本的文件缺失",
+    "sourceChanged": "上一版本来自其他来源，事件投递与 MCP 授权将关闭",
+    "schemaNewer": "{collection} 里有比上一版本更新的记录"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "MCP 只读访问",
+    "writeToken": "允许写权限令牌",
+    "tools": "允许 AI 执行操作"
+  },
+  "detail": {
+    "what": "功能介绍",
+    "when": "什么时候使用",
+    "type": "类型",
+    "risk": "安全评估",
+    "officialNote": "由 Calends 官方维护与审核。",
+    "thirdPartyNote": "第三方插件在隔离沙箱中运行，安装前请仔细核对所需权限。",
+    "guide": {
+      "nordTheme": {
+        "what1": "为 Calends 换上经典的 Nord 北极蓝调配色，完整适配浅色与深色模式。",
+        "what2": "纯样式令牌包，不含任何可执行脚本，也不读取任何账本数据或发起网络请求。",
+        "when1": "想要更柔和、低眩光的冷色调界面，替代默认的黑白灰风格时。",
+        "when2": "安装后会自动启用，随时可在配置或停用开关里一键恢复默认配色。"
+      },
+      "monthlyBudgetCard": {
+        "what1": "在「概览」页新增一张月度预算卡片，实时显示本月订阅支出、预算余量与已用占比。",
+        "what2": "如开启了公开页，还可额外提供一张脱敏后的「公开订阅数」统计卡片。",
+        "when1": "想给自己设定每月订阅支出红线，一眼看出有没有超预算时。",
+        "when2": "安装后可在「配置」里自由设定你的月度预算金额（默认 100，按本位币计算）。"
+      },
+      "carpoolBundle": {
+        "what1": "把多条合租订阅打包成一个套餐，统一定价，按订阅成本比例或手动拆账。",
+        "what2": "添加成员与打包收款经你确认后一次写回各条订阅，并支持一图多绑收款凭证。",
+        "when1": "同一个人一次付你好几项合租服务时，例如家庭影音套餐。",
+        "when2": "入口在合租页「合租」与「人员」之间，概览页卡片显示还有多少待收。"
+      },
+      "carpoolCalendar": {
+        "what1": "在合租页「卡片」「列表」旁新增「日历」视图，按月查看实收与待收。",
+        "what2": "待收一键记收款（需你确认），未传图的收款可随时补传凭证。",
+        "when1": "想看清本月谁哪天付了、谁已逾期时。",
+        "when2": "催款前或月底核对每笔收款是否都留了凭证时。"
+      }
+    }
+  },
+  "attach": {
+    "title": "附加收款凭证",
+    "choose": "选择文件",
+    "confirm": "附加",
+    "cancel": "取消",
+    "done": "凭证已附加"
+  },
+  "surface": {
+    "loading": "载入中",
+    "queued": "等待其他插件界面让出位置",
+    "retry": "重试",
+    "discard": "放弃尚未保存的修改？",
+    "discardOk": "放弃",
+    "invalid": "请输入有效数字",
+    "locked": "结果未知，请先到账本核对，勿重复提交",
+    "source": "来自插件 {name}（{id}）",
+    "failed": "插件界面出错",
+    "noCapacity": "先关闭或保存其他插件界面",
+    "suspended": "插件连续出错，本次浏览已停用",
+    "hung": "插件没有响应，已停止",
+    "flood": "插件消息过多，已停止",
+    "stopped": "插件已停用",
+    "submitTimeout": "插件没有及时更新，未提交，请重试",
+    "submitChanged": "金额已更新，请确认后再点一次",
+    "reloadFailed": "刷新失败，显示的是之前的内容",
+    "handlerFailed": "操作没有完成"
+  }
+}

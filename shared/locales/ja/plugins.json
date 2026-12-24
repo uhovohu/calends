@@ -1,0 +1,351 @@
+{
+  "title": "プラグイン",
+  "back": "設定に戻る",
+  "browse": "プラグインを探す",
+  "origin": {
+    "official": "公式",
+    "thirdParty": "サードパーティ"
+  },
+  "tab": {
+    "browse": "探す",
+    "installed": "インストール済み",
+    "installedCount": "インストール済み ({count})"
+  },
+  "market": {
+    "all": "すべて",
+    "official": "公式プラグイン",
+    "thirdParty": "サードパーティ製プラグイン",
+    "installed": "インストール済み",
+    "desc": {
+      "nordTheme": "北極の青を基調にしたテーマ（ライトとダーク）",
+      "monthlyBudgetCard": "サブスクが月の予算をどれだけ使っているかを表示",
+      "barkWebhook": "Bark で iPhone にリマインダーを送信",
+      "bankCsvImporter": "銀行明細の CSV をサブスクに変換",
+      "fxProviderAdapter": "外部サービスから為替レートを同期",
+      "carpoolBundle": "複数のシェアをセットにして按分し、まとめて回収",
+      "carpoolCalendar": "シェアの受取と未回収を月ごとのカレンダーで表示"
+    },
+    "github": "GitHub コミュニティ",
+    "unreviewed": "未審査",
+    "search": "検索",
+    "stale": "オフラインのコピー",
+    "revoked": "取り消し済み",
+    "updateTo": "{version} に更新可能",
+    "officialBy": "Calends 公式",
+    "registry": "サードパーティカタログ",
+    "quickPrompt": "入れたいものが決まっている？",
+    "empty": "一致するプラグインはありません",
+    "stars": "スター {count}",
+    "category": "カテゴリ"
+  },
+  "cat": {
+    "appearance": "外観とテーマ",
+    "views": "カードとページ",
+    "notify": "通知",
+    "data": "インポートと為替"
+  },
+  "kind": {
+    "theme": "テーマ",
+    "card": "カード",
+    "notify": "通知",
+    "fx": "為替",
+    "import": "インポート",
+    "github": "GitHub",
+    "page": "ページ"
+  },
+  "registry": {
+    "custom": "カスタムレジストリ",
+    "load": "読み込む",
+    "url": "レジストリの URL",
+    "key": "Ed25519 公開鍵",
+    "community": "コミュニティレジストリを読み込む",
+    "empty": "このレジストリにプラグインはありません"
+  },
+  "installed": {
+    "empty": "インストールされたプラグインはありません"
+  },
+  "tier": "ティア {tier}",
+  "enabled": "プラグインをオンにしました",
+  "disabled": "プラグインをオフにしました",
+  "uninstall": "アンインストール",
+  "uninstallConfirm": "アンインストールを確認",
+  "uninstalled": "プラグインをアンインストールしました",
+  "card": {
+    "source": "{name} より",
+    "failed": "このカードを計算できませんでした",
+    "unsupported": "このブラウザではプラグインカードを安全に実行できません",
+    "badge": "プラグイン"
+  },
+  "cap": {
+    "data": "読み取り",
+    "writes": "書き込み",
+    "contexts": "実行場所",
+    "egress": "送信先",
+    "none": "なし",
+    "ownAddress": "入力したアドレス",
+    "title": "権限",
+    "scope": {
+      "overviewSummary": "概要の集計",
+      "subscriptionsSummary": "サブスク一覧",
+      "subscriptionsCharges": "請求履歴",
+      "methodsSummary": "支払い方法",
+      "fxRates": "為替レート",
+      "publicProjected": "公開ページデータ",
+      "peopleSummary": "メンバー一覧",
+      "shareSummary": "割り勘サマリー",
+      "shareCollections": "割り勘の回収明細",
+      "pluginKv": "プラグイン設定保存",
+      "pluginEntity": "サブスク拡張項目",
+      "pluginRecords": "プラグイン記録",
+      "proposalWrite": "帳簿の変更提案",
+      "app": "アプリ内",
+      "public": "公開ページ",
+      "cron": "定期実行"
+    }
+  },
+  "config": {
+    "title": "設定",
+    "saved": "設定を保存しました",
+    "secretSet": "保存済み",
+    "sheetTitle": "{name} の設定",
+    "enterValue": "値を入力"
+  },
+  "field": {
+    "author": "作者",
+    "enabled": "オン",
+    "invalid": "無効な値",
+    "none": "なし",
+    "tier": "ティア",
+    "version": "バージョン",
+    "source": "ソース"
+  },
+  "install": {
+    "section": "インストール",
+    "file": "ファイルからインストール",
+    "paste": "プラグイン JSON を貼り付け",
+    "next": "権限を確認",
+    "title": "{name} をインストール",
+    "upgradeTitle": "{name} を更新",
+    "confirm": "インストール",
+    "upgrade": "更新",
+    "done": "プラグインをインストールしました",
+    "upgraded": "プラグインを更新しました",
+    "sourceChanged": "ソースが変わります：イベント配信と MCP アクセスはオフになり、保存済みのシークレットは消去されます",
+    "badJson": "有効なプラグインファイルではありません",
+    "sheetTitle": "プラグインをインストール",
+    "upgradeSheetTitle": "プラグインを更新"
+  },
+  "risk": {
+    "high": "高リスク",
+    "low": "低リスク",
+    "reason": {
+      "executable-data-read": "台帳データを読み取るコードを実行します",
+      "data-read-with-egress": "データを読み取り外部へ送信できます",
+      "webhook-fixed-destination": "固定のサーバーへリマインダーを送ります",
+      "proposal-write": "台帳の変更を提案できます。毎回あなたの確認が必要です",
+      "remote-hooks": "データをプラグイン独自のサーバーに送信します",
+      "member-pii-read": "メンバー名と集金状況を読み取れます",
+      "mcp-records-read": "AI アシスタントが保存済みレコードを読み取れます",
+      "mcp-tools": "許可すると、AI アシスタントがこの操作で台帳を変更できます"
+    }
+  },
+  "upgrade": {
+    "expanded": "このバージョンは {from} より多くの権限を求めています"
+  },
+  "safe": {
+    "on": "セーフモード：このセッションではプラグインはオフです",
+    "exit": "セーフモードを終了"
+  },
+  "theme": {
+    "title": "テーマ",
+    "default": "デフォルト",
+    "saved": "テーマを変更しました"
+  },
+  "status": {
+    "enabled": "オン",
+    "disabled": "オフ",
+    "missing_assets": "ファイルがありません。再インストールしてください",
+    "error": "エラー",
+    "unsupported": "このバージョンの Calends では使えません"
+  },
+  "webhook": {
+    "test": "テスト送信",
+    "sent": "テストを送信しました",
+    "failed": "テストに失敗しました"
+  },
+  "nav": {
+    "section": "プラグイン"
+  },
+  "page": {
+    "readsData": "台帳データを読み取ります"
+  },
+  "proposal": {
+    "title": "変更の確認",
+    "reject": "拒否",
+    "confirm": "確定",
+    "target": "サブスクリプション",
+    "new": "新規",
+    "removed": "削除 {count} 件",
+    "settledPast": "あわせて記録する過去の支払い",
+    "action": {
+      "create_subscription": "サブスクリプションを追加",
+      "update_subscription": "サブスクリプションを編集",
+      "record_payment": "支払いを記録",
+      "record_receivable": "受取を記録",
+      "set_share": "共有を設定",
+      "save_share_member": "共有メンバーを保存"
+    },
+    "field": {
+      "name": "名前",
+      "price": "価格",
+      "currency": "通貨",
+      "cycle": "請求周期",
+      "start": "開始日",
+      "status": "ステータス",
+      "category": "カテゴリ",
+      "methodId": "支払い方法",
+      "notes": "メモ",
+      "tags": "タグ",
+      "url": "ウェブサイト",
+      "payments": "支払い履歴",
+      "phases": "プラン履歴",
+      "share": "共有",
+      "billingStart": "課金の起点",
+      "settledBefore": "支払済みとする日"
+    },
+    "batchCount": "全 {count} ステップ",
+    "createdPeople": "名簿に追加される人",
+    "share": {
+      "role": "シェアの役割",
+      "roleOwner": "自分が主催",
+      "roleMember": "参加中",
+      "seats": "席数",
+      "since": "シェア開始日",
+      "collectFrom": "集金の基準日",
+      "rule": "プランの料金",
+      "ruleFee": "プランの料金に従う",
+      "customFee": "個別の料金",
+      "memberAdded": "新しいメンバー：{name}",
+      "memberFee": "料金の変更：{name}",
+      "memberRule": "料金ルール：{name}",
+      "memberPerson": "紐付ける人：{name}",
+      "receipt": "受け取り：{name}",
+      "waiver": "免除：{name}",
+      "waiverCount": "免除する期間：{count}",
+      "exempt": "席を使うが支払いなし",
+      "joined": "{date} に参加",
+      "from": "{date} から適用",
+      "date": "日付：{date}",
+      "first": {
+        "prorate": "初回は日割り",
+        "full": "初回は満額",
+        "free": "初回は無料"
+      },
+      "firstAmount": "初回：{amount}",
+      "opening": "記録開始前に精算済み：{count} 期間",
+      "periods": "対象 {list}"
+    },
+    "on": "オン",
+    "off": "オフ"
+  },
+  "remote": {
+    "title": "リモート",
+    "signingSecret": "署名シークレット",
+    "fx": "為替レート",
+    "fxSync": "今すぐ同期",
+    "fxRollback": "プラグインのレートを取り消す",
+    "fxSynced": "為替レートを同期しました",
+    "fxRolledBack": "プラグインのレートを取り消しました",
+    "fxSkipped": "新しいレートは保存されませんでした"
+  },
+  "outbox": {
+    "title": "イベント配信",
+    "on": "イベント配信をオンにしました",
+    "off": "イベント配信をオフにしました",
+    "dead": "配信失敗 {count} 件",
+    "retry": "再試行",
+    "clear": "消去",
+    "retried": "再度キューに入れました",
+    "cleared": "消去しました"
+  },
+  "github": {
+    "install": "GitHub からインストール",
+    "ref": "リポジトリ"
+  },
+  "rollback": {
+    "to": "{version} にロールバック",
+    "title": "{name} をロールバック",
+    "action": "ロールバック",
+    "done": "{version} にロールバックしました",
+    "assetsMissing": "前のバージョンのファイルがありません",
+    "sourceChanged": "前のバージョンは別のソースのものです。イベント配信と MCP アクセスはオフになります",
+    "schemaNewer": "{collection} に前のバージョンより新しいレコードがあります"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "MCP 読み取りアクセス",
+    "writeToken": "書き込みトークンを許可",
+    "tools": "AI による操作の実行を許可"
+  },
+  "detail": {
+    "what": "できること",
+    "when": "おすすめの利用シーン",
+    "type": "種類",
+    "risk": "リスク",
+    "officialNote": "Calends 公式により保守および審査されています。",
+    "thirdPartyNote": "サードパーティ製プラグインは隔離されたサンドボックスで動作します。インストール前に権限を確認してください。",
+    "guide": {
+      "nordTheme": {
+        "what1": "ライトモードとダークモードの両方に Nord の北極ブルー配色を適用します。",
+        "what2": "スクリプトも通信も一切含まない純粋なデザインテーマです。",
+        "when1": "標準のモノクロ配色より落ち着いた寒色系インターフェースを好むとき。",
+        "when2": "いつでもワンクリックで元に戻せるテーマを試したいとき。"
+      },
+      "monthlyBudgetCard": {
+        "what1": "概要画面に月間予算カードを追加し、支出額と予算の残高および消化率を表示します。",
+        "what2": "公開ページを有効にしている場合、公開サブスク数カードも表示できます。",
+        "when1": "毎月のサブスク支出に上限を設け、概要画面でひと目で把握したいとき。",
+        "when2": "設定画面で自分の予算額（初期値 100）を自由に調整したいとき。"
+      },
+      "carpoolBundle": {
+        "what1": "複数のシェア中サブスクを一つのセットにまとめ、費用比または手動で料金を按分します。",
+        "what2": "メンバー追加とまとめて回収は、確認後に各サブスクへ一度に書き戻し、1 枚の画像を全件の証憑にできます。",
+        "when1": "同じ人が複数のシェアサービスをまとめて支払うとき（家族の動画セットなど）。",
+        "when2": "シェアページの「プラン」と「相手」の間にあり、概要のカードで未回収額を確認できます。"
+      },
+      "carpoolCalendar": {
+        "what1": "シェアページの「カード」「リスト」の横にカレンダー表示を追加し、受取と未回収を月ごとに表示します。",
+        "what2": "未回収は確認のうえワンタップで記録でき、画像のない受取には後から証憑を追加できます。",
+        "when1": "今月だれがいつ支払い、だれが延滞しているかを確認したいとき。",
+        "when2": "催促の前や月末に、すべての受取に証憑があるか確認するとき。"
+      }
+    }
+  },
+  "attach": {
+    "title": "受領証憑を添付",
+    "choose": "ファイルを選択",
+    "confirm": "添付",
+    "cancel": "キャンセル",
+    "done": "証憑を添付しました"
+  },
+  "surface": {
+    "loading": "読み込み中",
+    "queued": "他のプラグイン画面が空くのを待っています",
+    "retry": "再試行",
+    "discard": "未保存の変更を破棄しますか？",
+    "discardOk": "破棄",
+    "invalid": "有効な数値を入力してください",
+    "locked": "結果が不明です。再送信する前に台帳を確認してください",
+    "source": "プラグイン {name}（{id}）",
+    "failed": "プラグイン画面でエラーが発生しました",
+    "noCapacity": "先に他のプラグイン画面を閉じるか保存してください",
+    "suspended": "エラーが続いたため、今回の表示では停止しました",
+    "hung": "プラグインが応答しないため停止しました",
+    "flood": "メッセージが多すぎるためプラグインを停止しました",
+    "stopped": "プラグインは無効です",
+    "submitTimeout": "プラグインの更新が間に合いませんでした。送信していません。再試行してください",
+    "submitChanged": "金額が更新されました。確認してもう一度押してください",
+    "reloadFailed": "再読み込みに失敗しました。以前の内容を表示しています",
+    "handlerFailed": "操作は完了しませんでした"
+  }
+}

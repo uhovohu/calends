@@ -136,6 +136,11 @@
     "get_file": "Ler arquivo",
     "upload_file": "Enviar arquivo",
     "update_file": "Editar arquivo",
-    "record_resale": "Registrar receita de revenda"
+    "record_resale": "Registrar receita de revenda",
+    "list_plugin_collections": "Coleções de plugins",
+    "query_plugin_records": "Registros de plugins",
+    "list_plugin_tools": "Ações de plugins",
+    "describe_plugin_tool": "Detalhes da ação",
+    "run_plugin_tool": "Executar ação de plugin"
   }
 }

@@ -4,6 +4,7 @@ import { chargesTotal, convertedTotal, emptyTotal, scaleTotal, sumTotals } from 
 import {
   chargesBetween,
   currentPhase,
+  currentPrice,
   cycleDays,
   monthlyGross,
   memberAboard,
@@ -20,8 +21,8 @@ import {
   memberSince,
   memberPeriods,
   isStopped,
-  uid,
   priceAt,
+  fnv1a,
 } from './billing.ts';
 import { bundleView, resolveState } from './bundle.ts';
 import { chargeBaseOrNaN, convertOn, toBaseAt, toBaseOrNaN } from './fx.ts';
@@ -324,8 +325,9 @@ export function carRule(state: AppState, s: Subscription, today: string): CarRul
   }
   const top = [...counts.values()].sort((a, b) => b.n - a.n)[0];
   if (top) return top.rule;
-  const months = Math.max(1, Math.round(cycleMonths(s)));
-  const fee = toBaseAt(state, s.price / Math.max(1, s.share?.seats ?? 1), s.currency, undefined, ccy);
+  const cur = currentPhase(s, today);
+  const months = Math.max(1, Math.round(cycleMonths(cur)));
+  const fee = toBaseAt(state, currentPrice(s, today) / Math.max(1, s.share?.seats ?? 1), cur.currency, undefined, ccy);
   return { billEvery: months, fee: Math.round(fee * 100) / 100, currency: ccy };
 }
 
@@ -395,7 +397,9 @@ export function waiveExemptSpan(s: Subscription, m: ShareMember, from: string, t
     .periods.filter((p) => p.from < from && !isSettled(p) && p.due > 0)
     .map((p) => p.key);
   if (!keys.length) return m;
-  return { ...m, ...putRecord(m, 'waiver', { id: uid(), date: today, periods: keys }, memberPeriods(s, m, from, collectCurrency)) };
+  // 确定性 ID：同一成员、同一组期次重算（预演与确认、网页与 MCP）得到同一条免收，不靠随机数
+  const id = `w${fnv1a(`exempt:${m.id}:${keys.join(',')}`).toString(36)}`;
+  return { ...m, ...putRecord(m, 'waiver', { id, date: today, periods: keys }, memberPeriods(s, m, from, collectCurrency)) };
 }
 
 /**

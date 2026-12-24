@@ -22,6 +22,7 @@ import {
   validateMethod,
 } from '../../shared/ledger-edit.ts';
 import { PERSON_COLOR_PATTERN, personColor, personLink } from '../../shared/people.ts';
+import { installedForAi } from '../plugins/discovery.ts';
 import { state, findSub, findPerson, methodRef, commit, writeLedger, type Tool, type ToolCtx } from './tool-kit.ts';
 
 const action = (values: string[]) => ({ type: 'string', enum: values });
@@ -229,7 +230,7 @@ export const ledgerTools = (connectionInfo: (ctx: ToolCtx, st: AppState, today: 
     inputSchema: obj({}),
     async run(_a, ctx) {
       const { st, today } = await state(ctx);
-      return { ...safeSettings(st), connection: connectionInfo(ctx, st, today) };
+      return { ...safeSettings(st), connection: connectionInfo(ctx, st, today), ...(await installedForAi(ctx)) };
     },
   },
   {

@@ -1,0 +1,351 @@
+{
+  "title": "Plugins",
+  "back": "Voltar aos ajustes",
+  "browse": "Explorar plugins",
+  "origin": {
+    "official": "Oficial",
+    "thirdParty": "De terceiros"
+  },
+  "tab": {
+    "browse": "Explorar",
+    "installed": "Instalados",
+    "installedCount": "Instalados ({count})"
+  },
+  "market": {
+    "all": "Todos",
+    "official": "Plugins oficiais",
+    "thirdParty": "Plugins de terceiros",
+    "installed": "Instalado",
+    "desc": {
+      "nordTheme": "Tema ártico em tons azulados, claro e escuro",
+      "monthlyBudgetCard": "Mostra quanto do orçamento mensal suas assinaturas usam",
+      "barkWebhook": "Envia lembretes ao iPhone pelo Bark",
+      "bankCsvImporter": "Converte o CSV do banco em assinaturas",
+      "fxProviderAdapter": "Sincroniza câmbio de um provedor externo",
+      "carpoolBundle": "Agrupe planos compartilhados, divida o preço e receba de uma vez",
+      "carpoolCalendar": "Calendário de pagamentos recebidos e pendentes dos compartilhamentos"
+    },
+    "github": "Comunidade do GitHub",
+    "unreviewed": "Não revisado",
+    "search": "Buscar",
+    "stale": "Cópia offline",
+    "revoked": "Revogado",
+    "updateTo": "Atualizar para {version}",
+    "officialBy": "Oficial Calends",
+    "registry": "Catálogo de terceiros",
+    "quickPrompt": "Já sabe qual quer?",
+    "empty": "Nenhum plugin encontrado",
+    "stars": "{count} estrelas",
+    "category": "Categoria"
+  },
+  "cat": {
+    "appearance": "Aparência",
+    "views": "Cartões e páginas",
+    "notify": "Notificações",
+    "data": "Importação e câmbio"
+  },
+  "kind": {
+    "theme": "Tema",
+    "card": "Cartão",
+    "notify": "Aviso",
+    "fx": "Câmbio",
+    "import": "Importar",
+    "github": "GitHub",
+    "page": "Página"
+  },
+  "registry": {
+    "custom": "Registro personalizado",
+    "load": "Carregar",
+    "url": "URL do registro",
+    "key": "Chave pública Ed25519",
+    "community": "Carregar registro da comunidade",
+    "empty": "Nenhum plugin neste registro"
+  },
+  "installed": {
+    "empty": "Nenhum plugin instalado"
+  },
+  "tier": "Nível {tier}",
+  "enabled": "Plugin ativado",
+  "disabled": "Plugin desativado",
+  "uninstall": "Desinstalar",
+  "uninstallConfirm": "Confirmar desinstalação",
+  "uninstalled": "Plugin desinstalado",
+  "card": {
+    "source": "De {name}",
+    "failed": "Não foi possível calcular este cartão",
+    "unsupported": "Este navegador não consegue executar cartões de plugin com segurança",
+    "badge": "Plugin"
+  },
+  "cap": {
+    "data": "Lê",
+    "writes": "Grava",
+    "contexts": "Executa em",
+    "egress": "Envia para",
+    "none": "Nenhum",
+    "ownAddress": "O endereço que você informar",
+    "title": "Permissões",
+    "scope": {
+      "overviewSummary": "Resumo geral",
+      "subscriptionsSummary": "Assinaturas",
+      "subscriptionsCharges": "Histórico de cobranças",
+      "methodsSummary": "Formas de pagamento",
+      "fxRates": "Taxas de câmbio",
+      "publicProjected": "Dados da página pública",
+      "peopleSummary": "Membros",
+      "shareSummary": "Resumo compartilhado",
+      "shareCollections": "Recebimentos compartilhados",
+      "pluginKv": "Armazenamento do plugin",
+      "pluginEntity": "Campos da assinatura",
+      "pluginRecords": "Registros do plugin",
+      "proposalWrite": "Propostas de alteração",
+      "app": "No aplicativo",
+      "public": "Página pública",
+      "cron": "Tarefas agendadas"
+    }
+  },
+  "config": {
+    "title": "Configuração",
+    "saved": "Configuração salva",
+    "secretSet": "Salvo",
+    "sheetTitle": "Configurar {name}",
+    "enterValue": "Inserir valor"
+  },
+  "field": {
+    "author": "Autor",
+    "enabled": "Ativo",
+    "invalid": "Valor inválido",
+    "none": "Nenhum",
+    "tier": "Nível",
+    "version": "Versão",
+    "source": "Origem"
+  },
+  "install": {
+    "section": "Instalar",
+    "file": "Instalar de arquivo",
+    "paste": "Colar JSON do plugin",
+    "next": "Revisar permissões",
+    "title": "Instalar {name}",
+    "upgradeTitle": "Atualizar {name}",
+    "confirm": "Instalar",
+    "upgrade": "Atualizar",
+    "done": "Plugin instalado",
+    "upgraded": "Plugin atualizado",
+    "sourceChanged": "A origem muda: a entrega de eventos e o acesso MCP são desligados e os segredos salvos são apagados",
+    "badJson": "Não é um arquivo de plugin válido",
+    "sheetTitle": "Instalar plugin",
+    "upgradeSheetTitle": "Atualizar plugin"
+  },
+  "risk": {
+    "high": "Risco alto",
+    "low": "Risco baixo",
+    "reason": {
+      "executable-data-read": "Executa código que pode ler os dados do registro",
+      "data-read-with-egress": "Pode ler dados e enviar solicitações para fora",
+      "webhook-fixed-destination": "Envia lembretes para um servidor fixo",
+      "proposal-write": "Pode propor alterações no registro, e cada uma precisa da sua confirmação",
+      "remote-hooks": "Envia dados para o servidor próprio do plugin",
+      "member-pii-read": "Pode ler nomes de membros e status de cobranças",
+      "mcp-records-read": "Permite que assistentes de IA leiam os registros salvos",
+      "mcp-tools": "Se você permitir, assistentes de IA podem alterar seu registro com as ações dele"
+    }
+  },
+  "upgrade": {
+    "expanded": "Esta versão pede mais permissões que {from}"
+  },
+  "safe": {
+    "on": "Modo seguro: plugins desligados nesta sessão",
+    "exit": "Sair do modo seguro"
+  },
+  "theme": {
+    "title": "Tema",
+    "default": "Padrão",
+    "saved": "Tema atualizado"
+  },
+  "status": {
+    "enabled": "Ativo",
+    "disabled": "Desativado",
+    "missing_assets": "Arquivos ausentes, reinstale",
+    "error": "Erro",
+    "unsupported": "Não compatível com esta versão do Calends"
+  },
+  "webhook": {
+    "test": "Enviar teste",
+    "sent": "Teste enviado",
+    "failed": "O teste falhou"
+  },
+  "nav": {
+    "section": "Plugins"
+  },
+  "page": {
+    "readsData": "Lê dados do registro"
+  },
+  "proposal": {
+    "title": "Revisar alteração",
+    "reject": "Recusar",
+    "confirm": "Confirmar",
+    "target": "Assinatura",
+    "new": "Nova",
+    "removed": "Removidos: {count}",
+    "settledPast": "Cobranças anteriores registradas",
+    "action": {
+      "create_subscription": "Adicionar assinatura",
+      "update_subscription": "Editar assinatura",
+      "record_payment": "Registrar pagamento",
+      "record_receivable": "Registrar recebimento",
+      "set_share": "Configurar compartilhamento",
+      "save_share_member": "Salvar membro"
+    },
+    "field": {
+      "name": "Nome",
+      "price": "Preço",
+      "currency": "Moeda",
+      "cycle": "Ciclo de cobrança",
+      "start": "Data de início",
+      "status": "Status",
+      "category": "Categoria",
+      "methodId": "Forma de pagamento",
+      "notes": "Notas",
+      "tags": "Tags",
+      "url": "Site",
+      "payments": "Pagamentos",
+      "phases": "Histórico do plano",
+      "share": "Compartilhamento",
+      "billingStart": "Início da cobrança",
+      "settledBefore": "Pago antes de"
+    },
+    "batchCount": "{count} etapas",
+    "createdPeople": "Pessoas novas na sua lista",
+    "share": {
+      "role": "Papel no compartilhamento",
+      "roleOwner": "Eu organizo",
+      "roleMember": "Eu participo",
+      "seats": "Vagas",
+      "since": "Compartilhado desde",
+      "collectFrom": "Data-base de cobrança",
+      "rule": "Valor do plano",
+      "ruleFee": "Segue o valor do plano",
+      "customFee": "Valor próprio",
+      "memberAdded": "Novo membro: {name}",
+      "memberFee": "Mudança de valor: {name}",
+      "memberRule": "Regra de valor: {name}",
+      "memberPerson": "Pessoa vinculada: {name}",
+      "receipt": "Recebimento: {name}",
+      "waiver": "Isenção: {name}",
+      "waiverCount": "Períodos isentos: {count}",
+      "exempt": "Ocupa uma vaga, não paga",
+      "joined": "Entra em {date}",
+      "from": "A partir de {date}",
+      "date": "Data: {date}",
+      "first": {
+        "prorate": "Primeiro período proporcional",
+        "full": "Primeiro período com valor cheio",
+        "free": "Primeiro período grátis"
+      },
+      "firstAmount": "Primeiro período: {amount}",
+      "opening": "Quitado antes do registro: {count} períodos",
+      "periods": "Cobre {list}"
+    },
+    "on": "Ativado",
+    "off": "Desativado"
+  },
+  "remote": {
+    "title": "Remoto",
+    "signingSecret": "Segredo de assinatura",
+    "fx": "Câmbio",
+    "fxSync": "Sincronizar agora",
+    "fxRollback": "Remover cotações do plugin",
+    "fxSynced": "Câmbio sincronizado",
+    "fxRolledBack": "Cotações do plugin removidas",
+    "fxSkipped": "Nenhuma cotação nova foi salva"
+  },
+  "outbox": {
+    "title": "Entrega de eventos",
+    "on": "Entrega de eventos ativada",
+    "off": "Entrega de eventos desativada",
+    "dead": "Entregas com falha: {count}",
+    "retry": "Tentar de novo",
+    "clear": "Limpar",
+    "retried": "Colocado na fila de novo",
+    "cleared": "Limpo"
+  },
+  "github": {
+    "install": "Instalar do GitHub",
+    "ref": "Repositório"
+  },
+  "rollback": {
+    "to": "Reverter para {version}",
+    "title": "Reverter {name}",
+    "action": "Reverter",
+    "done": "Revertido para {version}",
+    "assetsMissing": "Arquivos da versão anterior estão faltando",
+    "sourceChanged": "A versão anterior vem de outra fonte; a entrega de eventos e o acesso MCP serão desativados",
+    "schemaNewer": "{collection} tem registros mais novos que a versão anterior"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "Acesso de leitura MCP",
+    "writeToken": "Permitir tokens de escrita",
+    "tools": "Permitir que a IA execute ações"
+  },
+  "detail": {
+    "what": "O que faz",
+    "when": "Quando usar",
+    "type": "Tipo",
+    "risk": "Risco",
+    "officialNote": "Mantido e auditado pelo Calends.",
+    "thirdPartyNote": "Plugins de terceiros rodam em sandbox isolada. Revise as permissões antes de instalar.",
+    "guide": {
+      "nordTheme": {
+        "what1": "Aplica a paleta azul ártico Nord nos modos claro e escuro.",
+        "what2": "Apenas tokens visuais, sem scripts, sem leitura de dados e sem requisições de rede.",
+        "when1": "Quando você prefere tons frios e confortáveis no lugar do visual monocromático padrão.",
+        "when2": "É aplicado na hora e pode ser revertido com um clique."
+      },
+      "monthlyBudgetCard": {
+        "what1": "Adiciona um cartão de orçamento mensal na visão geral com gasto, folga restante e percentual.",
+        "what2": "Opcionalmente exibe a contagem de assinaturas na sua página pública.",
+        "when1": "Quando você quer definir um teto mensal de assinaturas e acompanhar de relance.",
+        "when2": "Ajuste o valor do orçamento (padrão 100) nas configurações após instalar."
+      },
+      "carpoolBundle": {
+        "what1": "Agrupa vários planos compartilhados em um pacote de preço único e divide o valor entre as assinaturas por custo ou manualmente.",
+        "what2": "Adiciona membros e registra o pagamento em cada assinatura após sua confirmação, com um único comprovante para todos.",
+        "when1": "Quando uma pessoa paga vários serviços compartilhados juntos, como um pacote de mídia da família.",
+        "when2": "Fica na página Compartilhados entre Planos e Pessoas; um card no resumo mostra o que falta receber."
+      },
+      "carpoolCalendar": {
+        "what1": "Adiciona uma visão Calendário ao lado de Cards e Lista em Compartilhados, com pagamentos recebidos e pendentes por mês.",
+        "what2": "Registra um pagamento pendente com um toque após confirmar e permite anexar o comprovante que faltar.",
+        "when1": "Quando você quer ver quem pagou em que dia e quem está atrasado neste mês.",
+        "when2": "Antes de cobrar ou no fim do mês, para conferir os comprovantes."
+      }
+    }
+  },
+  "attach": {
+    "title": "Anexar comprovante",
+    "choose": "Escolher arquivo",
+    "confirm": "Anexar",
+    "cancel": "Cancelar",
+    "done": "Comprovante anexado"
+  },
+  "surface": {
+    "loading": "Carregando",
+    "queued": "Aguardando outra tela de plugin ser liberada",
+    "retry": "Tentar novamente",
+    "discard": "Descartar as alterações não salvas?",
+    "discardOk": "Descartar",
+    "invalid": "Digite um número válido",
+    "locked": "Resultado desconhecido. Confira seu livro antes de enviar de novo",
+    "source": "Do plugin {name} ({id})",
+    "failed": "Esta tela do plugin falhou",
+    "noCapacity": "Feche ou salve outra tela de plugin primeiro",
+    "suspended": "O plugin falhou várias vezes e foi desativado nesta visita",
+    "hung": "O plugin parou de responder e foi encerrado",
+    "flood": "O plugin enviou mensagens demais e foi encerrado",
+    "stopped": "O plugin está desativado",
+    "submitTimeout": "O plugin não atualizou a tempo. Nada foi enviado, tente novamente",
+    "submitChanged": "Os valores mudaram. Confira e toque de novo",
+    "reloadFailed": "Falha ao atualizar. Exibindo o conteúdo anterior",
+    "handlerFailed": "A ação não foi concluída"
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "title": "플러그인",
+  "back": "설정으로 돌아가기",
+  "browse": "플러그인 둘러보기",
+  "origin": {
+    "official": "공식",
+    "thirdParty": "서드파티"
+  },
+  "tab": {
+    "browse": "둘러보기",
+    "installed": "설치됨",
+    "installedCount": "설치됨 ({count})"
+  },
+  "market": {
+    "all": "전체",
+    "official": "공식 플러그인",
+    "thirdParty": "서드파티 플러그인",
+    "installed": "설치됨",
+    "desc": {
+      "nordTheme": "북극의 푸른빛 테마, 라이트와 다크",
+      "monthlyBudgetCard": "구독이 월 예산을 얼마나 쓰는지 표시",
+      "barkWebhook": "Bark로 iPhone에 알림 보내기",
+      "bankCsvImporter": "은행 거래내역 CSV를 구독으로 변환",
+      "fxProviderAdapter": "외부 제공자에서 환율 동기화",
+      "carpoolBundle": "여러 공유를 묶어 나누고 한 번에 수금",
+      "carpoolCalendar": "공유 수금과 미수를 월별 달력으로 보기"
+    },
+    "github": "GitHub 커뮤니티",
+    "unreviewed": "검토되지 않음",
+    "search": "검색",
+    "stale": "오프라인 사본",
+    "revoked": "철회됨",
+    "updateTo": "{version}(으)로 업데이트 가능",
+    "officialBy": "Calends 공식",
+    "registry": "서드파티 카탈로그",
+    "quickPrompt": "설치할 게 있나요?",
+    "empty": "일치하는 플러그인이 없습니다",
+    "stars": "스타 {count}",
+    "category": "카테고리"
+  },
+  "cat": {
+    "appearance": "외관과 테마",
+    "views": "카드와 페이지",
+    "notify": "알림",
+    "data": "가져오기와 환율"
+  },
+  "kind": {
+    "theme": "테마",
+    "card": "카드",
+    "notify": "알림",
+    "fx": "환율",
+    "import": "가져오기",
+    "github": "GitHub",
+    "page": "페이지"
+  },
+  "registry": {
+    "custom": "사용자 지정 레지스트리",
+    "load": "불러오기",
+    "url": "레지스트리 URL",
+    "key": "Ed25519 공개 키",
+    "community": "커뮤니티 레지스트리 불러오기",
+    "empty": "이 레지스트리에 플러그인이 없습니다"
+  },
+  "installed": {
+    "empty": "설치된 플러그인이 없습니다"
+  },
+  "tier": "등급 {tier}",
+  "enabled": "플러그인을 켰습니다",
+  "disabled": "플러그인을 껐습니다",
+  "uninstall": "제거",
+  "uninstallConfirm": "제거 확인",
+  "uninstalled": "플러그인을 제거했습니다",
+  "card": {
+    "source": "{name} 제공",
+    "failed": "이 카드를 계산하지 못했습니다",
+    "unsupported": "이 브라우저에서는 플러그인 카드를 안전하게 실행할 수 없습니다",
+    "badge": "플러그인"
+  },
+  "cap": {
+    "data": "읽기",
+    "writes": "쓰기",
+    "contexts": "실행 위치",
+    "egress": "전송 대상",
+    "none": "없음",
+    "ownAddress": "직접 입력한 주소",
+    "title": "권한",
+    "scope": {
+      "overviewSummary": "개요 요약",
+      "subscriptionsSummary": "구독 목록",
+      "subscriptionsCharges": "결제 내역",
+      "methodsSummary": "결제 수단",
+      "fxRates": "환율",
+      "publicProjected": "공개 페이지 데이터",
+      "peopleSummary": "구성원 목록",
+      "shareSummary": "공유 요약",
+      "shareCollections": "공유 정산 내역",
+      "pluginKv": "플러그인 키-값 저장소",
+      "pluginEntity": "구독 확장 필드",
+      "pluginRecords": "플러그인 레코드",
+      "proposalWrite": "장부 변경 제안",
+      "app": "앱 내",
+      "public": "공개 페이지",
+      "cron": "예약 작업"
+    }
+  },
+  "config": {
+    "title": "구성",
+    "saved": "구성을 저장했습니다",
+    "secretSet": "저장됨",
+    "sheetTitle": "{name} 설정",
+    "enterValue": "값 입력"
+  },
+  "field": {
+    "author": "작성자",
+    "enabled": "켜기",
+    "invalid": "잘못된 값",
+    "none": "없음",
+    "tier": "등급",
+    "version": "버전",
+    "source": "출처"
+  },
+  "install": {
+    "section": "설치",
+    "file": "파일에서 설치",
+    "paste": "플러그인 JSON 붙여넣기",
+    "next": "권한 확인",
+    "title": "{name} 설치",
+    "upgradeTitle": "{name} 업데이트",
+    "confirm": "설치",
+    "upgrade": "업데이트",
+    "done": "플러그인을 설치했습니다",
+    "upgraded": "플러그인을 업데이트했습니다",
+    "sourceChanged": "출처가 바뀝니다: 이벤트 전송과 MCP 접근이 꺼지고 저장된 비밀 값이 삭제됩니다",
+    "badJson": "올바른 플러그인 파일이 아닙니다",
+    "sheetTitle": "플러그인 설치",
+    "upgradeSheetTitle": "플러그인 업데이트"
+  },
+  "risk": {
+    "high": "높은 위험",
+    "low": "낮은 위험",
+    "reason": {
+      "executable-data-read": "장부 데이터를 읽는 코드를 실행합니다",
+      "data-read-with-egress": "데이터를 읽고 외부로 요청을 보낼 수 있습니다",
+      "webhook-fixed-destination": "고정된 서버로 알림을 보냅니다",
+      "proposal-write": "장부 변경을 제안할 수 있으며, 매번 확인이 필요합니다",
+      "remote-hooks": "데이터를 플러그인 자체 서버로 보냅니다",
+      "member-pii-read": "멤버 이름과 수금 상태를 읽을 수 있습니다",
+      "mcp-records-read": "AI 어시스턴트가 저장된 기록을 읽을 수 있습니다",
+      "mcp-tools": "허용하면 AI 어시스턴트가 이 작업으로 장부를 변경할 수 있습니다"
+    }
+  },
+  "upgrade": {
+    "expanded": "이 버전은 {from}보다 더 많은 권한을 요청합니다"
+  },
+  "safe": {
+    "on": "안전 모드: 이번 세션에서는 플러그인이 꺼져 있습니다",
+    "exit": "안전 모드 종료"
+  },
+  "theme": {
+    "title": "테마",
+    "default": "기본값",
+    "saved": "테마를 변경했습니다"
+  },
+  "status": {
+    "enabled": "켜짐",
+    "disabled": "꺼짐",
+    "missing_assets": "파일이 없습니다. 다시 설치하세요",
+    "error": "오류",
+    "unsupported": "이 Calends 버전에서 지원하지 않습니다"
+  },
+  "webhook": {
+    "test": "테스트 보내기",
+    "sent": "테스트를 보냈습니다",
+    "failed": "테스트에 실패했습니다"
+  },
+  "nav": {
+    "section": "플러그인"
+  },
+  "page": {
+    "readsData": "장부 데이터를 읽습니다"
+  },
+  "proposal": {
+    "title": "변경 확인",
+    "reject": "거절",
+    "confirm": "확인",
+    "target": "구독",
+    "new": "새 항목",
+    "removed": "삭제 {count}건",
+    "settledPast": "함께 기록되는 지난 결제",
+    "action": {
+      "create_subscription": "구독 추가",
+      "update_subscription": "구독 수정",
+      "record_payment": "결제 기록",
+      "record_receivable": "받을 돈 기록",
+      "set_share": "공유 설정",
+      "save_share_member": "공유 멤버 저장"
+    },
+    "field": {
+      "name": "이름",
+      "price": "가격",
+      "currency": "통화",
+      "cycle": "결제 주기",
+      "start": "시작일",
+      "status": "상태",
+      "category": "카테고리",
+      "methodId": "결제 수단",
+      "notes": "메모",
+      "tags": "태그",
+      "url": "웹사이트",
+      "payments": "결제 내역",
+      "phases": "요금제 기록",
+      "share": "공유",
+      "billingStart": "청구 시작일",
+      "settledBefore": "이전 납부 완료일"
+    },
+    "batchCount": "총 {count}단계",
+    "createdPeople": "명단에 추가될 사람",
+    "share": {
+      "role": "공유 역할",
+      "roleOwner": "내가 운영",
+      "roleMember": "참여 중",
+      "seats": "좌석",
+      "since": "공유 시작일",
+      "collectFrom": "수금 기준일",
+      "rule": "플랜 요금",
+      "ruleFee": "플랜 요금 따름",
+      "customFee": "개별 요금",
+      "memberAdded": "새 멤버: {name}",
+      "memberFee": "요금 변경: {name}",
+      "memberRule": "요금 규칙: {name}",
+      "memberPerson": "연결된 사람: {name}",
+      "receipt": "수금: {name}",
+      "waiver": "면제: {name}",
+      "waiverCount": "면제 기간: {count}",
+      "exempt": "자리만 차지, 결제 없음",
+      "joined": "{date} 참여",
+      "from": "{date}부터 적용",
+      "date": "날짜: {date}",
+      "first": {
+        "prorate": "첫 기간 일할 계산",
+        "full": "첫 기간 전액",
+        "free": "첫 기간 무료"
+      },
+      "firstAmount": "첫 기간: {amount}",
+      "opening": "기록 전 정산: {count}개 기간",
+      "periods": "대상 {list}"
+    },
+    "on": "켬",
+    "off": "끔"
+  },
+  "remote": {
+    "title": "원격",
+    "signingSecret": "서명 비밀 키",
+    "fx": "환율",
+    "fxSync": "지금 동기화",
+    "fxRollback": "플러그인 환율 취소",
+    "fxSynced": "환율을 동기화했습니다",
+    "fxRolledBack": "플러그인 환율을 취소했습니다",
+    "fxSkipped": "새 환율이 저장되지 않았습니다"
+  },
+  "outbox": {
+    "title": "이벤트 전송",
+    "on": "이벤트 전송을 켰습니다",
+    "off": "이벤트 전송을 껐습니다",
+    "dead": "전송 실패 {count}건",
+    "retry": "다시 시도",
+    "clear": "비우기",
+    "retried": "다시 대기열에 넣었습니다",
+    "cleared": "비웠습니다"
+  },
+  "github": {
+    "install": "GitHub에서 설치",
+    "ref": "저장소"
+  },
+  "rollback": {
+    "to": "{version}(으)로 롤백",
+    "title": "{name} 롤백",
+    "action": "롤백",
+    "done": "{version}(으)로 롤백했습니다",
+    "assetsMissing": "이전 버전의 파일이 없습니다",
+    "sourceChanged": "이전 버전은 다른 출처입니다. 이벤트 전송과 MCP 접근이 꺼집니다",
+    "schemaNewer": "{collection}에 이전 버전보다 새로운 레코드가 있습니다"
+  },
+  "mcp": {
+    "title": "MCP",
+    "read": "MCP 읽기 접근",
+    "writeToken": "쓰기 토큰 허용",
+    "tools": "AI의 작업 실행 허용"
+  },
+  "detail": {
+    "what": "주요 기능",
+    "when": "이럴 때 사용하세요",
+    "type": "유형",
+    "risk": "위험도",
+    "officialNote": "Calends 공식 팀에서 유지 관리 및 검토합니다.",
+    "thirdPartyNote": "서드파티 플러그인은 격리된 샌드박스에서 실행됩니다. 설치 전에 권한을 확인하세요.",
+    "guide": {
+      "nordTheme": {
+        "what1": "라이트 모드와 다크 모드 모두에 Nord 북극 블루 색상 테마를 적용합니다.",
+        "what2": "실행 스크립트나 네트워크 요청이 전혀 없는 순수 스타일 테마입니다.",
+        "when1": "기본 무채색 대신 차분하고 눈이 편안한 블루 톤 화면을 원할 때.",
+        "when2": "언제든 한 번의 클릭으로 기본 색상으로 되돌릴 수 있는 테마가 필요할 때."
+      },
+      "monthlyBudgetCard": {
+        "what1": "개요 화면에 월간 예산 카드를 추가해 월 지출액, 남은 여유분, 예산 사용률을 보여줍니다.",
+        "what2": "공개 페이지를 켠 경우 공개 구독 수 카드도 함께 제공할 수 있습니다.",
+        "when1": "매달 구독 지출 상한선을 두고 초과 여부를 한눈에 확인하고 싶을 때.",
+        "when2": "설치 후 설정에서 원하는 월간 예산 금액(기본값 100)을 자유롭게 지정할 수 있습니다."
+      },
+      "carpoolBundle": {
+        "what1": "여러 공유 구독을 하나의 묶음으로 만들고 비용 비율 또는 직접 지정으로 가격을 나눕니다.",
+        "what2": "멤버 추가와 묶음 수금은 확인 후 각 구독에 한 번에 기록되며, 이미지 한 장을 모든 수금의 증빙으로 쓸 수 있습니다.",
+        "when1": "한 사람이 여러 공유 서비스를 한꺼번에 낼 때(가족 미디어 묶음 등).",
+        "when2": "공유 페이지의 구독과 사람 사이에서 열고, 개요 카드에서 남은 미수를 확인합니다."
+      },
+      "carpoolCalendar": {
+        "what1": "공유 페이지의 카드, 목록 옆에 달력 보기를 추가해 월별 수금과 미수를 보여 줍니다.",
+        "what2": "미수는 확인 후 한 번에 기록하고, 이미지가 없는 수금에는 나중에 증빙을 추가할 수 있습니다.",
+        "when1": "이번 달 누가 언제 냈고 누가 연체했는지 보고 싶을 때.",
+        "when2": "독촉하기 전이나 월말에 모든 수금에 증빙이 있는지 확인할 때."
+      }
+    }
+  },
+  "attach": {
+    "title": "수령 증빙 첨부",
+    "choose": "파일 선택",
+    "confirm": "첨부",
+    "cancel": "취소",
+    "done": "증빙을 첨부했습니다"
+  },
+  "surface": {
+    "loading": "불러오는 중",
+    "queued": "다른 플러그인 화면이 비기를 기다리는 중",
+    "retry": "다시 시도",
+    "discard": "저장하지 않은 변경 사항을 버릴까요?",
+    "discardOk": "버리기",
+    "invalid": "올바른 숫자를 입력하세요",
+    "locked": "결과를 알 수 없습니다. 다시 제출하기 전에 장부를 확인하세요",
+    "source": "플러그인 {name} ({id})",
+    "failed": "플러그인 화면에 오류가 발생했습니다",
+    "noCapacity": "다른 플러그인 화면을 먼저 닫거나 저장하세요",
+    "suspended": "오류가 반복되어 이번 방문에서는 중지했습니다",
+    "hung": "플러그인이 응답하지 않아 중지했습니다",
+    "flood": "메시지가 너무 많아 플러그인을 중지했습니다",
+    "stopped": "플러그인이 꺼져 있습니다",
+    "submitTimeout": "플러그인이 제때 갱신되지 않아 제출하지 않았습니다. 다시 시도하세요",
+    "submitChanged": "금액이 바뀌었습니다. 확인 후 다시 누르세요",
+    "reloadFailed": "새로 고침에 실패해 이전 내용을 표시합니다",
+    "handlerFailed": "작업이 완료되지 않았습니다"
+  }
+}
